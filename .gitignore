@@ -29,7 +29,7 @@ venv/
 *.pem
 *.key
 secrets/
-data/
+/data/
 .runtime/
 *.db
 *.sqlite*

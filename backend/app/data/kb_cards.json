@@ -1,0 +1,617 @@
+[
+  {
+    "code": "KB-ALL",
+    "name": "ALL 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09922&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "국내 1%, 해외 2%와 생활 자동납부 할인을 한 장에 담은 카드",
+    "accent": "#FFBC00",
+    "tags": ["전가맹점", "해외", "자동납부"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "cash_advance"],
+    "rules": [
+      {"id": "all-domestic", "label": "국내 가맹점 1% 할인", "categories": ["all"], "rate_bps": 100},
+      {"id": "all-overseas", "label": "해외 가맹점 2% 할인", "categories": ["overseas"], "rate_bps": 200, "monthly_cap_krw": 40000},
+      {"id": "all-membership", "label": "쇼핑 멤버십 50% 할인", "categories": ["subscription"], "merchant_names": ["네이버플러스", "쿠팡 와우"], "rate_bps": 5000, "monthly_cap_krw": 3000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-WISH-DAILY",
+    "name": "WE:SH Daily 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 15000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09570&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "매일 쓰는 생활영역과 데일리 스탬프를 연결한 생활 카드",
+    "accent": "#FFCC45",
+    "tags": ["데일리", "커피", "편의점"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "utilities"],
+    "rules": [
+      {"id": "daily-base", "label": "국내 가맹점 0.5% 할인", "categories": ["all"], "rate_bps": 50},
+      {"id": "daily-life", "label": "편의점·커피·올리브영 10% 할인", "categories": ["convenience", "cafe", "beauty"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-MY-WISH",
+    "name": "My WE:SH 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 15000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09923&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "KB Pay와 음식·생활 영역을 집중 관리하는 대표 WE:SH 카드",
+    "accent": "#5B55E7",
+    "tags": ["KB Pay", "음식", "선택팩"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "apartment_fee"],
+    "rules": [
+      {"id": "mywish-kbpay", "label": "KB Pay 10% 할인", "categories": ["all"], "payment_methods": ["KB_PAY"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 400000},
+      {"id": "mywish-food", "label": "음식점·편의점 10% 할인", "categories": ["food", "convenience"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 400000},
+      {"id": "mywish-happy", "label": "배달·OTT·통신 5% 할인", "categories": ["delivery", "subscription", "telecom"], "rate_bps": 500, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-WISH-TOGETHER",
+    "name": "WE:SH Together 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 7000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09340&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "모임 생활영역 0.4%와 연간 리워드를 제공하는 카드",
+    "accent": "#805841",
+    "tags": ["모임", "음식", "연간리워드"],
+    "performance_exclusions": ["tax", "tuition", "gift_card"],
+    "rules": [
+      {"id": "together-group", "label": "모임 영역 0.4% 할인", "categories": ["food", "cafe", "convenience", "sports", "education", "online_shopping"], "rate_bps": 40},
+      {"id": "together-base", "label": "그 외 국내외 0.2% 할인", "categories": ["all"], "rate_bps": 20}
+    ]
+  },
+  {
+    "code": "KB-WISH-TRAVEL",
+    "name": "WE:SH Travel 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 25000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "해외결제와 여행 소비에 집중한 WE:SH 여행 카드",
+    "accent": "#73C7DB",
+    "tags": ["여행", "해외", "항공"],
+    "performance_exclusions": ["tax", "gift_card", "cash_advance"],
+    "rules": [
+      {"id": "wish-travel-overseas", "label": "해외 가맹점 2% 할인", "categories": ["overseas"], "rate_bps": 200, "monthly_cap_krw": 30000},
+      {"id": "wish-travel-booking", "label": "항공·숙박 10% 할인", "categories": ["travel", "accommodation"], "rate_bps": 1000, "monthly_cap_krw": 20000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-YOU-WITH",
+    "name": "YOU With 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 15000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "일상·가족·통신 소비를 함께 돌보는 생활 카드",
+    "accent": "#E98B75",
+    "tags": ["가족", "통신", "일상"],
+    "performance_exclusions": ["tax", "tuition", "gift_card"],
+    "rules": [
+      {"id": "you-with-life", "label": "일상 영역 5% 할인", "categories": ["cafe", "convenience", "food"], "rate_bps": 500, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000},
+      {"id": "you-with-family", "label": "가족 영역 10% 할인", "categories": ["education", "healthcare"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000},
+      {"id": "you-with-tel", "label": "통신요금 10% 할인", "categories": ["telecom"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-YOU-WISH-UP",
+    "name": "YOU Wish up 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09298&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "자주 쓰는 생활 영역의 할인율을 높인 YOU 시리즈 카드",
+    "accent": "#FF8A3D",
+    "tags": ["생활", "쇼핑", "배달"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "utilities"],
+    "rules": [
+      {"id": "wishup-daily", "label": "커피·편의점 10% 할인", "categories": ["cafe", "convenience"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000},
+      {"id": "wishup-digital", "label": "온라인쇼핑·배달 7% 할인", "categories": ["online_shopping", "delivery"], "rate_bps": 700, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-YOU-PRIME",
+    "name": "YOU Prime 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 30000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09771&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "생활비와 프리미엄 여가 소비를 함께 관리하는 카드",
+    "accent": "#242424",
+    "tags": ["프리미엄", "생활비", "여가"],
+    "performance_exclusions": ["tax", "tuition", "gift_card"],
+    "rules": [
+      {"id": "you-prime-base", "label": "국내외 가맹점 1% 할인", "categories": ["all"], "rate_bps": 100},
+      {"id": "you-prime-life", "label": "생활·여가 10% 할인", "categories": ["cafe", "food", "leisure", "sports"], "rate_bps": 1000, "monthly_cap_krw": 20000, "minimum_previous_spend_krw": 700000}
+    ]
+  },
+  {
+    "code": "KB-NEED-GLOBAL",
+    "name": "NEED Global 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09137&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "실적 조건 없이 해외 3.5%, 국내 0.5%를 제공하는 카드",
+    "accent": "#244B76",
+    "tags": ["해외", "무실적", "전가맹점"],
+    "performance_exclusions": ["tax", "gift_card", "cash_advance"],
+    "rules": [
+      {"id": "need-global-overseas", "label": "해외 가맹점 3.5% 할인", "categories": ["overseas"], "rate_bps": 350},
+      {"id": "need-global-domestic", "label": "국내 가맹점 0.5% 할인", "categories": ["all"], "rate_bps": 50}
+    ]
+  },
+  {
+    "code": "KB-KPASS-CREDIT",
+    "name": "K-패스카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 8000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09321&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "대중교통과 생활 이동을 연결하는 K-패스 신용카드",
+    "accent": "#3A78E0",
+    "tags": ["대중교통", "이동", "K-패스"],
+    "performance_exclusions": ["tax", "tuition", "gift_card"],
+    "rules": [
+      {"id": "kpass-credit-transit", "label": "대중교통 10% 할인", "categories": ["transit"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 300000},
+      {"id": "kpass-credit-life", "label": "통신·커피 5% 할인", "categories": ["telecom", "cafe"], "rate_bps": 500, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 300000}
+    ]
+  },
+  {
+    "code": "KB-MARATHON",
+    "name": "마라톤카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 30000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "러닝·스포츠와 건강 소비를 위한 특화 카드",
+    "accent": "#ED513A",
+    "tags": ["러닝", "스포츠", "건강"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "marathon-sports", "label": "러닝·스포츠 10% 할인", "categories": ["sports"], "rate_bps": 1000, "monthly_cap_krw": 20000, "minimum_previous_spend_krw": 400000},
+      {"id": "marathon-health", "label": "건강·편의 5% 할인", "categories": ["healthcare", "convenience"], "rate_bps": 500, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-AMEX-BLUE",
+    "name": "American Express Blue Card",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 19000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "매일 쓰는 생활 영역 중심의 American Express 카드",
+    "accent": "#2C75C8",
+    "tags": ["생활", "커피", "구독"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "amex-blue-life", "label": "생활 영역 7% 할인", "categories": ["cafe", "convenience", "delivery"], "rate_bps": 700, "monthly_cap_krw": 12000, "minimum_previous_spend_krw": 400000},
+      {"id": "amex-blue-sub", "label": "디지털 구독 10% 할인", "categories": ["subscription"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-AMEX-ROSE",
+    "name": "American Express Rose Gold Card",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 19000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "KB Pay와 쇼핑 소비를 위한 Rose Gold 카드",
+    "accent": "#D38C83",
+    "tags": ["KB Pay", "쇼핑", "뷰티"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "amex-rose-kbpay", "label": "KB Pay 10% 할인", "categories": ["all"], "payment_methods": ["KB_PAY"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000},
+      {"id": "amex-rose-shopping", "label": "쇼핑·뷰티 7% 할인", "categories": ["online_shopping", "beauty"], "rate_bps": 700, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-COUPANG-WOW",
+    "name": "쿠팡 와우 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09293&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "쿠팡 2%, 그 외 국내외 0.2% 쿠팡캐시 적립 카드",
+    "accent": "#5C2DCE",
+    "tags": ["쿠팡", "온라인쇼핑", "무실적"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "apartment_fee"],
+    "rules": [
+      {"id": "coupang-wow", "label": "쿠팡·쿠팡이츠·쿠팡플레이 2% 적립", "categories": ["online_shopping", "delivery", "subscription"], "merchant_names": ["쿠팡", "쿠팡이츠", "쿠팡플레이"], "rate_bps": 200, "monthly_cap_krw": 20000},
+      {"id": "coupang-base", "label": "그 외 국내외 0.2% 적립", "categories": ["all"], "rate_bps": 20, "monthly_cap_krw": 2000}
+    ]
+  },
+  {
+    "code": "KB-BIZ-PRIME",
+    "name": "Biz Prime 카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 30000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAM0101",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "사업자 국내 0.2~0.5%, Biz/Life 최대 10%, 해외 1.4% 카드",
+    "accent": "#3F454C",
+    "tags": ["사업자", "Biz", "해외"],
+    "performance_exclusions": ["cash_advance", "gift_card"],
+    "rules": [
+      {"id": "biz-prime-base", "label": "국내 가맹점 0.5% 적립", "categories": ["all"], "rate_bps": 50},
+      {"id": "biz-prime-biz", "label": "Biz·Life 영역 10% 할인", "categories": ["office", "telecom", "gas"], "rate_bps": 1000, "monthly_cap_krw": 30000, "minimum_previous_spend_krw": 700000},
+      {"id": "biz-prime-overseas", "label": "해외 가맹점 1.4% 적립", "categories": ["overseas"], "rate_bps": 140}
+    ]
+  },
+  {
+    "code": "KB-HERITAGE-SKYPASS",
+    "name": "HERITAGE Classic 스카이패스형",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 157000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09139&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "스카이패스 적립과 프리미엄 여행 혜택을 제공하는 카드",
+    "accent": "#756C5B",
+    "tags": ["스카이패스", "프리미엄", "라운지"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "transit"],
+    "rules": [
+      {"id": "heritage-mileage", "label": "1,500원당 1마일 상당 적립", "categories": ["all"], "rate_bps": 100, "minimum_previous_spend_krw": 500000},
+      {"id": "heritage-special", "label": "해외·항공 1,500원당 2마일 상당", "categories": ["overseas", "travel"], "rate_bps": 200, "minimum_previous_spend_krw": 500000}
+    ]
+  },
+  {
+    "code": "KB-GOODDAY",
+    "name": "굿데이카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 10000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09061&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "교통·통신·생활비를 단계별로 할인하는 생활 카드",
+    "accent": "#F4A72C",
+    "tags": ["교통", "통신", "마트"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "goodday-basic", "label": "주유·통신·교통 10% 할인", "categories": ["gas", "telecom", "transit"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 300000},
+      {"id": "goodday-life", "label": "마트·음식·카페 10% 할인", "categories": ["grocery", "food", "cafe"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 600000}
+    ]
+  },
+  {
+    "code": "KB-EASY-ON",
+    "name": "Easy on카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09272&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "Food·Music·Shopping on 영역을 선택해 할인받는 카드",
+    "accent": "#11A997",
+    "tags": ["선택형", "음식", "쇼핑"],
+    "performance_exclusions": ["tax", "gift_card", "tuition", "utilities"],
+    "rules": [
+      {"id": "easy-on-food", "label": "Food on 5% 할인", "categories": ["food", "cafe", "delivery"], "rate_bps": 500, "monthly_cap_krw": 15000, "minimum_previous_spend_krw": 500000},
+      {"id": "easy-on-digital", "label": "Music·Shopping on 5% 할인", "categories": ["subscription", "online_shopping"], "rate_bps": 500, "monthly_cap_krw": 15000, "minimum_previous_spend_krw": 500000}
+    ]
+  },
+  {
+    "code": "KB-TOKTOK-WITH",
+    "name": "톡톡 with카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 12000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=04434&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "간편결제와 구독 소비에 집중한 톡톡 시리즈 카드",
+    "accent": "#E94B76",
+    "tags": ["간편결제", "구독", "온라인"],
+    "performance_exclusions": ["tax", "gift_card", "tuition", "transit"],
+    "rules": [
+      {"id": "toktok-pay", "label": "간편결제 10% 할인", "categories": ["all"], "payment_methods": ["KB_PAY"], "rate_bps": 1000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000},
+      {"id": "toktok-sub", "label": "구독 20% 할인", "categories": ["subscription"], "rate_bps": 2000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 400000}
+    ]
+  },
+  {
+    "code": "KB-SKYPASS-PLATINUM",
+    "name": "스카이패스 KB국민 플래티늄카드",
+    "card_type": "CREDIT",
+    "annual_fee_krw": 20000,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=01513&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "국내외 가맹점에서 대한항공 마일리지를 적립하는 카드",
+    "accent": "#9A966C",
+    "tags": ["대한항공", "마일리지", "여행"],
+    "performance_exclusions": ["tax", "tuition", "gift_card", "apartment_fee"],
+    "rules": [
+      {"id": "skypass-base", "label": "1,500원당 1마일 상당 적립", "categories": ["all"], "rate_bps": 100},
+      {"id": "skypass-air", "label": "대한항공·해외 추가 적립", "categories": ["travel", "overseas"], "rate_bps": 150}
+    ]
+  },
+  {
+    "code": "KB-ON-THE-GO",
+    "name": "On the Go 체크카드",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09701&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "주유·커피·패스트푸드와 이동통신·보험을 위한 체크카드",
+    "accent": "#2479D5",
+    "tags": ["주유", "커피", "이동"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "onthego-move", "label": "주유·커피·패스트푸드 3% 할인", "categories": ["gas", "cafe", "fastfood"], "rate_bps": 300, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 200000},
+      {"id": "onthego-tel", "label": "이동통신 최대 5천원 할인", "categories": ["telecom"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000},
+      {"id": "onthego-insurance", "label": "보험 1만원 할인", "categories": ["insurance"], "fixed_krw": 10000, "minimum_amount_krw": 100000, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 200000}
+    ]
+  },
+  {
+    "code": "KB-YOUTH-CLUB",
+    "name": "Youth Club 체크카드",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=04124&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "만 18~29세의 OTT·앱·여가 또는 쇼핑·통신 소비를 위한 체크카드",
+    "accent": "#654CE5",
+    "tags": ["청년", "OTT", "선택팩"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "youth-ott", "label": "OTT·쇼핑멤버십 50% 할인", "categories": ["subscription"], "rate_bps": 5000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000},
+      {"id": "youth-app", "label": "앱스토어·통신 30% 할인", "categories": ["app_store", "telecom"], "rate_bps": 3000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000},
+      {"id": "youth-life", "label": "여가·편의·배달 20% 할인", "categories": ["leisure", "convenience", "delivery"], "rate_bps": 2000, "monthly_cap_krw": 4000, "minimum_previous_spend_krw": 200000}
+    ]
+  },
+  {
+    "code": "KB-NORI2-KBPAY",
+    "name": "노리2 체크카드(KB Pay)",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=07964&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "커피·앱·문화생활과 KB Pay 결제를 위한 대표 체크카드",
+    "accent": "#FFBC00",
+    "tags": ["KB Pay", "커피", "생활"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "nori2-cafe", "label": "스타벅스·커피빈 10% 할인", "categories": ["cafe"], "merchant_names": ["스타벅스", "커피빈"], "rate_bps": 1000, "monthly_cap_krw": 3000},
+      {"id": "nori2-mobile", "label": "구글플레이·앱스토어 10% 할인", "categories": ["app_store"], "rate_bps": 1000, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-culture", "label": "인터파크 티켓 10% 할인", "categories": ["leisure"], "merchant_names": ["인터파크"], "rate_bps": 1000, "monthly_cap_krw": 7000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-beauty", "label": "올리브영·미용실 5% 할인", "categories": ["beauty"], "rate_bps": 500, "monthly_cap_krw": 2000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-convenience", "label": "GS25·CU 5% 할인", "categories": ["convenience"], "merchant_names": ["GS25", "CU"], "rate_bps": 500, "monthly_cap_krw": 2000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-subscription", "label": "넷플릭스·유튜브 프리미엄 1천원 할인", "categories": ["subscription"], "fixed_krw": 1000, "monthly_cap_krw": 2000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-delivery", "label": "배달의민족·요기요 1천원 할인", "categories": ["delivery"], "merchant_names": ["배달의민족", "요기요"], "fixed_krw": 1000, "monthly_cap_krw": 1000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-telecom", "label": "이동통신 2,500원 할인", "categories": ["telecom"], "fixed_krw": 2500, "monthly_cap_krw": 2500, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-movie", "label": "CGV 4천원 할인", "categories": ["movie"], "merchant_names": ["CGV"], "fixed_krw": 4000, "minimum_amount_krw": 10000, "monthly_cap_krw": 8000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-amusement", "label": "에버랜드·롯데월드 1만5천원 할인", "categories": ["amusement"], "merchant_names": ["에버랜드", "롯데월드"], "fixed_krw": 15000, "monthly_cap_krw": 15000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-kbpay", "label": "KB Pay 추가 2% 할인", "stack_group": "KBPAY_ADDON", "categories": ["all"], "payment_methods": ["KB_PAY"], "rate_bps": 200, "monthly_cap_krw": 3000, "minimum_previous_spend_krw": 300000}
+    ]
+  },
+  {
+    "code": "KB-NORI2-GLOBAL",
+    "name": "노리2 체크카드(Global)",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "해외와 일상 소비를 함께 관리하는 노리2 체크카드",
+    "accent": "#1E68C6",
+    "tags": ["해외", "커피", "여행"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "nori2-global", "label": "해외 이용 2% 할인", "categories": ["overseas"], "rate_bps": 200, "monthly_cap_krw": 10000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-global-life", "label": "커피·편의점 5% 할인", "categories": ["cafe", "convenience"], "rate_bps": 500, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000}
+    ]
+  },
+  {
+    "code": "KB-NORI2-PLAY",
+    "name": "노리2 체크카드(Play)",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "게임·공연·영화와 일상 소비를 위한 노리2 체크카드",
+    "accent": "#8D4AD8",
+    "tags": ["게임", "문화", "여가"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "nori2-play", "label": "게임·공연·영화 10% 할인", "categories": ["app_store", "movie", "leisure"], "rate_bps": 1000, "monthly_cap_krw": 7000, "minimum_previous_spend_krw": 200000},
+      {"id": "nori2-play-life", "label": "커피·편의점 5% 할인", "categories": ["cafe", "convenience"], "rate_bps": 500, "monthly_cap_krw": 3000, "minimum_previous_spend_krw": 200000}
+    ]
+  },
+  {
+    "code": "KB-TRAVELERS-SPECIAL",
+    "name": "트래블러스 체크카드(스페셜)",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICAC0076?cooperationcode=09564&mainCC=a",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "해외 수수료 면제와 해외 가맹점·철도 혜택을 담은 체크카드",
+    "accent": "#2CB6A2",
+    "tags": ["환전", "해외", "철도"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "travelers-overseas", "label": "해외 가맹점 10% 할인", "categories": ["overseas"], "rate_bps": 1000, "monthly_cap_krw": 20000},
+      {"id": "travelers-rail", "label": "철도 5천원 할인", "categories": ["transit"], "fixed_krw": 5000, "minimum_amount_krw": 30000, "monthly_cap_krw": 5000}
+    ]
+  },
+  {
+    "code": "KB-TRAVELERS-TOSIM",
+    "name": "트래블러스 체크카드(토심이)",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAM0101",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "토심이 디자인으로 해외 수수료 부담을 낮춘 여행 체크카드",
+    "accent": "#B9895C",
+    "tags": ["토심이", "해외", "여행"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "tosim-overseas", "label": "해외 가맹점 5% 할인", "categories": ["overseas"], "rate_bps": 500, "monthly_cap_krw": 15000},
+      {"id": "tosim-travel", "label": "여행 예약 5% 할인", "categories": ["travel", "accommodation"], "rate_bps": 500, "monthly_cap_krw": 10000}
+    ]
+  },
+  {
+    "code": "KB-KPASS-CHECK",
+    "name": "K-패스 체크카드",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAM0101",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "대중교통 이용액을 포인트리로 적립하는 K-패스 체크카드",
+    "accent": "#2F7AE5",
+    "tags": ["K-패스", "교통", "적립"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "kpass-check-transit", "label": "대중교통 10% 적립", "categories": ["transit"], "rate_bps": 1000, "monthly_cap_krw": 2000, "minimum_previous_spend_krw": 200000},
+      {"id": "kpass-check-life", "label": "생활서비스 1% 적립", "categories": ["cafe", "convenience", "telecom"], "rate_bps": 100, "monthly_cap_krw": 4000, "minimum_previous_spend_krw": 200000}
+    ]
+  },
+  {
+    "code": "KB-CHECKCHECK",
+    "name": "첵첵 체크카드",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "간편결제와 대중교통·편의 소비를 위한 체크카드",
+    "accent": "#F65A52",
+    "tags": ["간편결제", "교통", "편의"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "checkcheck-pay", "label": "간편결제 2% 적립", "categories": ["all"], "payment_methods": ["KB_PAY"], "rate_bps": 200, "monthly_cap_krw": 4000, "minimum_previous_spend_krw": 300000},
+      {"id": "checkcheck-life", "label": "교통·편의점 2% 적립", "categories": ["transit", "convenience"], "rate_bps": 200, "monthly_cap_krw": 4000, "minimum_previous_spend_krw": 300000}
+    ]
+  },
+  {
+    "code": "KB-OUR-NEIGHBORHOOD",
+    "name": "우리동네 체크카드",
+    "card_type": "CHECK",
+    "annual_fee_krw": 0,
+    "recommendation_eligible": true,
+    "policy_version": "2026-07-29.1",
+    "effective_from": "2026-07-29",
+    "source_url": "https://card.kbcard.com/CRD/DVIEW/HCAMCXPRICACD0020",
+    "source_checked_at": "2026-07-29",
+    "source_sha256": "",
+    "description": "동네 음식점·카페·생활 가맹점 소비를 돌려주는 체크카드",
+    "accent": "#4BAF73",
+    "tags": ["동네", "음식", "생활"],
+    "performance_exclusions": ["tax", "gift_card", "tuition"],
+    "rules": [
+      {"id": "neighborhood-food", "label": "동네 음식점·카페 5% 적립", "categories": ["food", "cafe"], "rate_bps": 500, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000},
+      {"id": "neighborhood-life", "label": "생활가맹점 3% 적립", "categories": ["convenience", "healthcare", "local"], "rate_bps": 300, "monthly_cap_krw": 5000, "minimum_previous_spend_krw": 200000}
+    ]
+  }
+]
