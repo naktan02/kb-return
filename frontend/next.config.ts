@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   experimental: {
+    cpus: 1,
     optimizePackageImports: ["lucide-react", "motion"],
   },
   async rewrites() {

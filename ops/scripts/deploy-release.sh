@@ -33,7 +33,7 @@ ln -sfn /mnt/server_storage/kbreturn/.env "$release_dir/.env"
 
 cd "$release_dir"
 docker compose -f docker-compose.yml -f docker-compose.production.yml config --quiet
-docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
+COMPOSE_PARALLEL_LIMIT=1 docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
 docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --remove-orphans
 ./ops/scripts/verify.sh http://127.0.0.1:18080 "$release_sha"
 

@@ -6,6 +6,7 @@ RUN npm ci
 FROM node:24-alpine AS builder
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_OPTIONS=--max-old-space-size=1536
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
@@ -24,4 +25,3 @@ COPY --from=builder --chown=kbreturn:kbreturn /app/.next/static ./.next/static
 USER kbreturn
 EXPOSE 3000
 CMD ["node", "server.js"]
-
