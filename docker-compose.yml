@@ -179,4 +179,6 @@ networks:
   internal:
     name: kbreturn-internal
     driver: bridge
-
+    ipam:
+      config:
+        - subnet: 10.206.0.0/24
