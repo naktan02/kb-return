@@ -1,0 +1,18 @@
+{
+  "name": "KB Re:Turn",
+  "short_name": "Re:Turn",
+  "description": "놓친 혜택을 되돌리는 KB 금융습관 코치",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#ffbc00",
+  "icons": [
+    {
+      "src": "/brand/kb-symbol.jpg",
+      "sizes": "654x160",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
+

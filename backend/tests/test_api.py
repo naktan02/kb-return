@@ -1,0 +1,91 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+import time
+from uuid import uuid4
+
+import httpx
+import pytest
+
+from app.main import app
+
+
+@pytest.fixture
+async def client():
+    async with app.router.lifespan_context(app):
+        transport = httpx.ASGITransport(app=app)
+        async with httpx.AsyncClient(
+            transport=transport, base_url="http://testserver"
+        ) as test_client:
+            yield test_client
+
+
+@pytest.mark.asyncio
+async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -> None:
+    demo = await client.post("/api/v1/demo/session")
+    assert demo.status_code == 201
+    payload = demo.json()
+    headers = {"Authorization": f"Bearer {payload['access_token']}"}
+
+    replay_list = await client.get("/api/v1/user/replays", headers=headers)
+    assert replay_list.status_code == 200
+    assert len(replay_list.json()["items"]) == 3
+
+    detail = await client.get(f"/api/v1/user/replays/{payload['first_replay_id']}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["candidates"][0]["card_code"] == "KB-NORI2-KBPAY"
+    assert detail.json()["candidates"][0]["missed_benefit_krw"] == 2000
+
+    cards = await client.get("/api/v1/user/cards", headers=headers)
+    assert cards.status_code == 200
+    assert len(cards.json()["items"]) == 30
+
+
+@pytest.mark.asyncio
+async def test_payment_event_is_idempotent(client: httpx.AsyncClient) -> None:
+    now = int(time.time())
+    event = {
+        "source_system": "TEST",
+        "source_event_id": f"evt-{uuid4()}",
+        "event_type": "APPROVAL",
+        "user_id": str(uuid4()),
+        "approval_id": f"approval-{uuid4()}",
+        "occurred_at": "2026-07-29T03:00:00Z",
+        "merchant_name": "테스트 카페",
+        "merchant_category": "cafe",
+        "mcc": "5814",
+        "amount_krw": 20000,
+        "actual_reward_krw": 0,
+        "payment_method": "OTHER_CARD",
+        "issuer_code": "OTHER",
+    }
+    body = json.dumps(event, separators=(",", ":")).encode()
+    signature = hmac.new(
+        b"test-hmac-secret",
+        str(now).encode() + b"." + body,
+        hashlib.sha256,
+    ).hexdigest()
+    headers = {
+        "Content-Type": "application/json",
+        "X-Timestamp": str(now),
+        "X-Signature": f"sha256={signature}",
+        "X-Idempotency-Key": f"idem-{uuid4()}",
+    }
+    first = await client.post("/api/v1/internal/payment-events", content=body, headers=headers)
+    second = await client.post("/api/v1/internal/payment-events", content=body, headers=headers)
+    assert first.status_code == 202
+    assert second.status_code == 202
+    assert first.json()["duplicate"] is False
+    assert second.json()["duplicate"] is True
+    assert first.json()["replay_id"] == second.json()["replay_id"]
+
+
+@pytest.mark.asyncio
+async def test_health_contract(client: httpx.AsyncClient) -> None:
+    live = await client.get("/health/live")
+    ready = await client.get("/health/ready")
+    assert live.status_code == 200
+    assert ready.status_code == 200
+    assert ready.json()["card_policy_count"] == 30

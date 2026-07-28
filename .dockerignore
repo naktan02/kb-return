@@ -1,0 +1,15 @@
+.git
+.github
+.asset-preview
+**/.next
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/test-results
+**/playwright-report
+*.woff
+*.woff2
+.env
+.env.*
+artifacts
+

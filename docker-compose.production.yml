@@ -1,0 +1,13 @@
+services:
+  gateway:
+    networks:
+      internal:
+      aegis-origin:
+        aliases:
+          - kbreturn-gateway
+
+networks:
+  aegis-origin:
+    external: true
+    name: aegis-origin
+

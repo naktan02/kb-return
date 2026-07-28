@@ -1,0 +1,423 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Iterable
+
+import qrcode
+from PIL import Image, ImageDraw, ImageFont
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.util import Inches, Pt
+from reportlab.lib.colors import HexColor
+from reportlab.lib.pagesizes import landscape
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+
+
+ROOT = Path(__file__).resolve().parents[1]
+ARTIFACTS = ROOT / "artifacts"
+PDF_OUTPUT = ROOT / "output" / "pdf"
+SHOT_DIR = ROOT / "output" / "playwright" / "mobile"
+CARD_DIR = ROOT / "frontend" / "public" / "cards"
+BRAND_DIR = ROOT / "frontend" / "public" / "brand"
+LIVE_URL = "https://kbreturn.825722.xyz/"
+
+KB_YELLOW = "FFBC00"
+KB_YELLOW_PALE = "FFE899"
+CHARCOAL = "262626"
+IVORY = "F7F5EF"
+WARM_GRAY = "8A8175"
+GREEN = "007A55"
+WHITE = "FFFFFF"
+PPT_FONT = "Malgun Gothic"
+
+FONT_REGULAR = Path("C:/Windows/Fonts/malgun.ttf")
+FONT_BOLD = Path("C:/Windows/Fonts/malgunbd.ttf")
+
+SLIDES = [
+    (
+        "놓친 혜택은 되돌리고,\n다음 결제는 더 똑똑하게.",
+        "타사 카드 결제 한 건을 30종 KB국민카드 정책으로 다시 계산하는 Benefit Intelligence",
+        ["KB AI Challenge 2026", "KB Re:Turn"],
+    ),
+    (
+        "혜택이 있어도\n고객은 놓칩니다.",
+        "카드 혜택은 실적·한도·제외조건·결제수단에 흩어져 있어 결제 순간의 최선 선택으로 이어지지 않습니다.",
+        ["문제 정의", "결제 후 후회", "복잡한 정책"],
+    ),
+    (
+        "한 건의 결제를\n반사실적으로 리플레이",
+        "실제 받은 혜택을 원장값으로 보존하고, 동일 거래를 KB국민카드로 결제했다면 받을 수 있었던 혜택을 재현합니다.",
+        ["실제 혜택 0원", "KB 예상 혜택 2,000원", "놓친 혜택 +2,000원"],
+    ),
+    (
+        "90초 안에 완주하는\n모바일 고객 여정",
+        "원탭 데모 → 건별 리플레이 → 월간 누적 → 다음 방문 카드 → 소비 코치 → 발급하러 가기",
+        ["한 화면 한 행동", "실제 카드 이미지", "굵은 숫자 계층"],
+    ),
+    (
+        "30종을 마케팅 문구가 아닌\n정책 원장으로 모델링",
+        "신용 20종·체크 10종의 실적, 한도, 횟수, 제외조건, KB Pay, 선택팩, 연회비, 정책 기준시점을 버전 관리합니다.",
+        ["정책 30종", "결정론 계산", "공식 출처 추적"],
+    ),
+    (
+        "AI가 금액을\n상상하지 않도록.",
+        "금액과 카드 순위는 결정론 규칙 엔진이 계산합니다. LLM은 의도 해석과 자연어 설명만 담당하고 실패 시 규칙 기반으로 폴백합니다.",
+        ["Rules decide", "LLM explains", "Schema validates"],
+    ),
+    (
+        "금융권 정합성 언어로\n끝까지 추적합니다.",
+        "승인·취소·정정·원승인, Inbox 멱등성, Outbox, 계산원장 버전, 대사차이, 재처리, 마감까지 업무 상태를 보존합니다.",
+        ["append-only", "at-least-once", "exactly-once outcome"],
+    ),
+    (
+        "같은 입력과 정책이면\n항상 같은 계산 해시",
+        "정책 버전, 적용·미적용 규칙, 한도 전후값, 실적 부족액, 입력·출력 해시와 공식 출처를 고객과 운영자가 함께 확인합니다.",
+        ["설명 가능성", "감사 가능성", "재현 가능성"],
+    ),
+    (
+        "한국조폐공사 공공데이터를\n지도 추천에 연결",
+        "지역사랑상품권 카드 가맹점 기본정보를 정규화·마스킹·출처 추적하고, 매장별 보유 KB카드의 잔여 한도를 반영합니다.",
+        ["공공데이터포털 REST", "PostGIS", "MapLibre"],
+    ),
+    (
+        "추가 소비를 만들지 않는\n혜택 소진 네비게이션",
+        "전월실적과 혜택한도의 남은 양을 보여주고, 고객이 입력한 예정 지출 안에서만 카드와 금액을 배분합니다.",
+        ["과소비 방지", "보유 카드 우선", "한도 소진율"],
+    ),
+    (
+        "비비는 광고 캐릭터가 아닌\n금융습관 코치",
+        "놓치면 아쉬워하고, 잘 챙기면 월말 성적표와 보상을 전달합니다. 비교 집단은 30명 미만일 때 비공개 처리합니다.",
+        ["혜택 포착률", "월간 순혜택", "동년배 백분위"],
+    ),
+    (
+        "모듈러 모놀리스로\n빠르고 안전하게 출시",
+        "Next.js · FastAPI · PostgreSQL/PostGIS · Redis · Nginx를 Docker로 격리하고, RLS·HMAC·보안 헤더·헬스체크를 적용합니다.",
+        ["Web", "API + Worker", "Ledger + Cache"],
+    ),
+    (
+        "평가 기준 100점을\n구현 장면으로 증명",
+        "문제 정의 15 · 활용 가능성 15 · 창의성/효과 20 · 기술 적정성 20 · 계획 구체성 15 · 실현 가능성 15",
+        ["136 backend tests", "4 frontend tests", "Playwright E2E"],
+    ),
+    (
+        "놓친 혜택을\n다음 행동으로 되돌립니다.",
+        "지금 모바일 실서비스에서 KB Re:Turn의 90초 데모를 확인해 보세요.",
+        ["kbreturn.825722.xyz", "KB AI Challenge 2026"],
+    ),
+]
+
+
+def ensure_dirs() -> None:
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    PDF_OUTPUT.mkdir(parents=True, exist_ok=True)
+
+
+def rgb(hex_value: str) -> RGBColor:
+    return RGBColor.from_string(hex_value)
+
+
+def add_rect(slide, x, y, w, h, fill: str, radius: bool = False):
+    shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE
+    shape = slide.shapes.add_shape(shape_type, x, y, w, h)
+    shape.fill.solid()
+    shape.fill.fore_color.rgb = rgb(fill)
+    shape.line.fill.background()
+    return shape
+
+
+def add_text(
+    slide,
+    text: str,
+    x,
+    y,
+    w,
+    h,
+    size: int,
+    color: str,
+    bold: bool = False,
+    align=PP_ALIGN.LEFT,
+):
+    box = slide.shapes.add_textbox(x, y, w, h)
+    frame = box.text_frame
+    frame.clear()
+    frame.word_wrap = True
+    frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    paragraph = frame.paragraphs[0]
+    paragraph.alignment = align
+    paragraph.space_after = Pt(0)
+    run = paragraph.add_run()
+    run.text = text
+    run.font.name = PPT_FONT
+    run.font.size = Pt(size)
+    run.font.bold = bold
+    run.font.color.rgb = rgb(color)
+    return box
+
+
+def crop_to_ratio(path: Path, ratio: float) -> Path:
+    image = Image.open(path).convert("RGB")
+    width, height = image.size
+    current = width / height
+    if current > ratio:
+        new_width = int(height * ratio)
+        left = (width - new_width) // 2
+        crop = image.crop((left, 0, left + new_width, height))
+    else:
+        new_height = int(width / ratio)
+        top = max(0, (height - new_height) // 2)
+        crop = image.crop((0, top, width, top + new_height))
+    out = ARTIFACTS / f"_crop_{path.stem}.jpg"
+    crop.save(out, quality=92)
+    return out
+
+
+def build_qr() -> Path:
+    qr = qrcode.QRCode(version=None, box_size=10, border=1)
+    qr.add_data(LIVE_URL)
+    qr.make(fit=True)
+    image = qr.make_image(fill_color="#262626", back_color="#FFBC00").convert("RGB")
+    path = ARTIFACTS / "_live_qr.png"
+    image.save(path)
+    return path
+
+
+def add_slide_footer(slide, number: int, dark: bool) -> None:
+    color = WHITE if dark else CHARCOAL
+    add_text(slide, "KB Re:Turn · KB AI Challenge 2026", Inches(0.62), Inches(7.12), Inches(4.8), Inches(0.22), 8, color, True)
+    add_text(slide, f"{number:02d}", Inches(12.25), Inches(7.12), Inches(0.45), Inches(0.22), 8, color, True, PP_ALIGN.RIGHT)
+
+
+def build_ppt() -> Path:
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+    qr_path = build_qr()
+    screenshots = {
+        2: SHOT_DIR / "replay-card-mobile.png",
+        3: SHOT_DIR / "replay-card-mobile.png",
+        4: SHOT_DIR / "cards-mobile.png",
+        8: SHOT_DIR / "map-mobile.png",
+        9: SHOT_DIR / "navigator-mobile.png",
+        10: SHOT_DIR / "report-mobile.png",
+    }
+    cards = [
+        CARD_DIR / "KB-NORI2-KBPAY.png",
+        CARD_DIR / "KB-ALL.png",
+        CARD_DIR / "KB-MY-WESH.png",
+    ]
+    for idx, (title, subtitle, tags) in enumerate(SLIDES):
+        slide = prs.slides.add_slide(blank)
+        dark = idx in {5, 6, 7, 11}
+        bg = CHARCOAL if dark else (KB_YELLOW if idx in {0, 13} else IVORY)
+        add_rect(slide, 0, 0, prs.slide_width, prs.slide_height, bg)
+
+        if idx == 0:
+            add_text(slide, "KB AI Challenge 2026", Inches(0.72), Inches(0.55), Inches(4.0), Inches(0.35), 12, CHARCOAL, True)
+            add_text(slide, "KB Re:Turn", Inches(0.72), Inches(1.05), Inches(5.5), Inches(0.65), 34, CHARCOAL, True)
+            add_text(slide, title, Inches(0.72), Inches(1.82), Inches(7.2), Inches(2.25), 39, CHARCOAL, True)
+            add_text(slide, subtitle, Inches(0.76), Inches(4.35), Inches(6.45), Inches(1.0), 15, CHARCOAL)
+            for i, card in enumerate(cards):
+                if card.exists():
+                    slide.shapes.add_picture(str(card), Inches(8.0 + i * 0.95), Inches(1.35 + i * 1.25), width=Inches(3.55))
+            bibi = BRAND_DIR / "starfriends-bibi.png"
+            if bibi.exists():
+                slide.shapes.add_picture(str(bibi), Inches(10.85), Inches(4.95), width=Inches(1.5))
+        elif idx == 13:
+            add_text(slide, "KB Re:Turn", Inches(0.72), Inches(0.6), Inches(4), Inches(0.5), 18, CHARCOAL, True)
+            add_text(slide, title, Inches(0.72), Inches(1.35), Inches(7.4), Inches(2.0), 42, CHARCOAL, True)
+            add_text(slide, subtitle, Inches(0.76), Inches(3.55), Inches(6.7), Inches(0.75), 16, CHARCOAL)
+            slide.shapes.add_picture(str(qr_path), Inches(9.1), Inches(1.3), width=Inches(2.75), height=Inches(2.75))
+            add_text(slide, LIVE_URL.replace("https://", ""), Inches(8.3), Inches(4.25), Inches(4.3), Inches(0.5), 16, CHARCOAL, True, PP_ALIGN.CENTER)
+            add_rect(slide, Inches(8.85), Inches(5.02), Inches(3.2), Inches(0.64), CHARCOAL, True)
+            add_text(slide, "90초 데모 시작", Inches(8.85), Inches(5.05), Inches(3.2), Inches(0.6), 15, WHITE, True, PP_ALIGN.CENTER)
+        else:
+            ink = WHITE if dark else CHARCOAL
+            muted = "C6C0B7" if dark else WARM_GRAY
+            accent = KB_YELLOW if dark else GREEN
+            add_text(slide, f"{idx:02d} / INSIGHT", Inches(0.72), Inches(0.45), Inches(3.2), Inches(0.3), 10, accent, True)
+            add_text(slide, title, Inches(0.72), Inches(0.95), Inches(6.6), Inches(1.45), 31, ink, True)
+            add_text(slide, subtitle, Inches(0.76), Inches(2.58), Inches(5.95), Inches(1.1), 13, muted)
+            for tag_idx, tag in enumerate(tags):
+                y = 4.12 + tag_idx * 0.58
+                add_rect(slide, Inches(0.74), Inches(y), Inches(0.12), Inches(0.12), accent, True)
+                add_text(slide, tag, Inches(1.02), Inches(y - 0.13), Inches(4.9), Inches(0.38), 13, ink, True)
+
+            shot = screenshots.get(idx)
+            if shot and shot.exists():
+                crop = crop_to_ratio(shot, 0.56)
+                slide.shapes.add_picture(str(crop), Inches(8.32), Inches(0.55), width=Inches(3.2), height=Inches(5.72))
+                add_rect(slide, Inches(8.16), Inches(0.39), Inches(3.52), Inches(6.04), "111111" if dark else WHITE, True)
+                slide.shapes._spTree.remove(slide.shapes[-2]._element)
+                slide.shapes.add_picture(str(crop), Inches(8.32), Inches(0.55), width=Inches(3.2), height=Inches(5.72))
+            elif idx == 5:
+                add_text(slide, "RULES\nDECIDE", Inches(8.1), Inches(1.15), Inches(4.2), Inches(1.6), 31, KB_YELLOW, True, PP_ALIGN.CENTER)
+                add_text(slide, "↓", Inches(9.7), Inches(2.75), Inches(1), Inches(0.5), 24, WHITE, True, PP_ALIGN.CENTER)
+                add_text(slide, "LLM\nEXPLAINS", Inches(8.1), Inches(3.25), Inches(4.2), Inches(1.6), 31, WHITE, True, PP_ALIGN.CENTER)
+            elif idx == 6:
+                stages = ["RECEIVED", "NORMALIZED", "MATCHED", "CALCULATED", "NOTIFIED"]
+                for stage_idx, stage in enumerate(stages):
+                    y = 1.05 + stage_idx * 0.95
+                    add_rect(slide, Inches(8.0), Inches(y), Inches(3.95), Inches(0.58), KB_YELLOW if stage_idx == 3 else "444444", True)
+                    add_text(slide, stage, Inches(8.18), Inches(y + 0.04), Inches(3.55), Inches(0.42), 12, CHARCOAL if stage_idx == 3 else WHITE, True, PP_ALIGN.CENTER)
+            elif idx == 7:
+                add_text(slide, "INPUT", Inches(8.0), Inches(1.35), Inches(1.5), Inches(0.4), 13, KB_YELLOW, True)
+                add_text(slide, "a18f…9c02", Inches(8.0), Inches(1.8), Inches(3.8), Inches(0.7), 24, WHITE, True)
+                add_text(slide, "POLICY", Inches(8.0), Inches(3.05), Inches(1.5), Inches(0.4), 13, KB_YELLOW, True)
+                add_text(slide, "2026.07.29.1", Inches(8.0), Inches(3.5), Inches(3.8), Inches(0.7), 24, WHITE, True)
+                add_text(slide, "RESULT", Inches(8.0), Inches(4.75), Inches(1.5), Inches(0.4), 13, KB_YELLOW, True)
+                add_text(slide, "d83e…11af", Inches(8.0), Inches(5.2), Inches(3.8), Inches(0.7), 24, WHITE, True)
+            elif idx == 11:
+                for box_idx, label in enumerate(["NEXT.JS\nMOBILE WEB", "FASTAPI\nAPI + WORKER", "POSTGIS\nLEDGER", "REDIS\nCACHE"]):
+                    x = 7.55 + (box_idx % 2) * 2.5
+                    y = 1.3 + (box_idx // 2) * 2.1
+                    add_rect(slide, Inches(x), Inches(y), Inches(2.15), Inches(1.45), "3A3A3A", True)
+                    add_text(slide, label, Inches(x + 0.12), Inches(y + 0.25), Inches(1.9), Inches(0.9), 12, WHITE, True, PP_ALIGN.CENTER)
+        add_slide_footer(slide, idx + 1, dark)
+
+    path = ARTIFACTS / "KB_ReTurn_발표자료.pptx"
+    prs.save(path)
+    return path
+
+
+def pdf_text(c: canvas.Canvas, text: str, x: float, y: float, size: float, color: str, bold: bool = False) -> None:
+    c.setFillColor(HexColor(f"#{color}"))
+    c.setFont("KBPDF-Bold" if bold else "KBPDF", size)
+    for line_idx, line in enumerate(text.splitlines()):
+        c.drawString(x, y - line_idx * size * 1.18, line)
+
+
+def build_pdf() -> Path:
+    pdfmetrics.registerFont(TTFont("KBPDF", str(FONT_REGULAR)))
+    pdfmetrics.registerFont(TTFont("KBPDF-Bold", str(FONT_BOLD)))
+    width, height = landscape((960, 540))
+    path = PDF_OUTPUT / "KB_ReTurn_발표자료.pdf"
+    c = canvas.Canvas(str(path), pagesize=(width, height))
+    qr_path = build_qr()
+    screenshots = {
+        2: SHOT_DIR / "replay-card-mobile.png",
+        3: SHOT_DIR / "replay-card-mobile.png",
+        4: SHOT_DIR / "cards-mobile.png",
+        8: SHOT_DIR / "map-mobile.png",
+        9: SHOT_DIR / "navigator-mobile.png",
+        10: SHOT_DIR / "report-mobile.png",
+    }
+    for idx, (title, subtitle, tags) in enumerate(SLIDES):
+        dark = idx in {5, 6, 7, 11}
+        bg = CHARCOAL if dark else (KB_YELLOW if idx in {0, 13} else IVORY)
+        c.setFillColor(HexColor(f"#{bg}"))
+        c.rect(0, 0, width, height, fill=1, stroke=0)
+        ink = WHITE if dark else CHARCOAL
+        accent = KB_YELLOW if dark else GREEN
+        pdf_text(c, "KB Re:Turn · KB AI Challenge 2026", 52, 502, 10, ink, True)
+        pdf_text(c, title, 52, 420, 34 if idx not in {0, 13} else 39, ink, True)
+        pdf_text(c, subtitle, 56, 270, 14, "C6C0B7" if dark else WARM_GRAY)
+        for tag_idx, tag in enumerate(tags):
+            c.setFillColor(HexColor(f"#{accent}"))
+            c.roundRect(56, 185 - tag_idx * 38, 9, 9, 4, fill=1, stroke=0)
+            pdf_text(c, tag, 80, 185 - tag_idx * 38, 13, ink, True)
+        if idx == 13:
+            c.drawImage(str(qr_path), 690, 175, 180, 180, mask="auto")
+            pdf_text(c, LIVE_URL.replace("https://", ""), 670, 145, 14, CHARCOAL, True)
+        elif idx == 0:
+            for card_idx, card in enumerate(
+                [CARD_DIR / "KB-NORI2-KBPAY.png", CARD_DIR / "KB-ALL.png", CARD_DIR / "KB-MY-WESH.png"]
+            ):
+                if card.exists():
+                    c.drawImage(str(card), 650 + card_idx * 42, 260 - card_idx * 65, 230, 145, mask="auto", preserveAspectRatio=True)
+        elif idx in screenshots and screenshots[idx].exists():
+            crop = crop_to_ratio(screenshots[idx], 0.56)
+            c.setFillColor(HexColor("#FFFFFF" if not dark else "#111111"))
+            c.roundRect(724, 44, 204, 452, 18, fill=1, stroke=0)
+            c.drawImage(str(crop), 736, 56, 180, 428, mask="auto", preserveAspectRatio=False)
+        c.setFillColor(HexColor(f"#{ink}"))
+        c.setFont("KBPDF-Bold", 8)
+        c.drawRightString(910, 26, f"{idx + 1:02d}")
+        c.showPage()
+    c.save()
+    return path
+
+
+def fit_font(text: str, max_width: int, start: int, bold: bool = True) -> ImageFont.FreeTypeFont:
+    path = FONT_BOLD if bold else FONT_REGULAR
+    size = start
+    while size > 18:
+        font = ImageFont.truetype(str(path), size)
+        if font.getlength(text) <= max_width:
+            return font
+        size -= 2
+    return ImageFont.truetype(str(path), size)
+
+
+def build_cardnews() -> Path:
+    image = Image.new("RGB", (1080, 1350), f"#{IVORY}")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 1080, 530), fill=f"#{KB_YELLOW}")
+    draw.rectangle((0, 1180, 1080, 1350), fill=f"#{CHARCOAL}")
+    regular = ImageFont.truetype(str(FONT_REGULAR), 34)
+    medium = ImageFont.truetype(str(FONT_BOLD), 34)
+    title = ImageFont.truetype(str(FONT_BOLD), 76)
+    amount = ImageFont.truetype(str(FONT_BOLD), 96)
+    small = ImageFont.truetype(str(FONT_BOLD), 24)
+    draw.text((70, 58), "KB AI Challenge 2026 · KB Re:Turn", font=small, fill=f"#{CHARCOAL}")
+    draw.text((70, 135), "카페 결제 20,000원,\n놓친 혜택은?", font=title, fill=f"#{CHARCOAL}", spacing=6)
+    draw.text((70, 350), "+2,000원", font=amount, fill=f"#{CHARCOAL}")
+    cardnews_subtitle = "노리2 체크카드(KB Pay)였다면"
+    draw.text(
+        (72, 465),
+        cardnews_subtitle,
+        font=fit_font(cardnews_subtitle, 540, 34),
+        fill=f"#{CHARCOAL}",
+    )
+
+    card_path = CARD_DIR / "KB-NORI2-KBPAY.png"
+    if card_path.exists():
+        card = Image.open(card_path).convert("RGBA")
+        card.thumbnail((380, 250))
+        image.paste(card, (625, 245), card)
+
+    draw.text((70, 595), "실제 받은 혜택", font=regular, fill=f"#{WARM_GRAY}")
+    draw.text((70, 650), "0원", font=amount, fill=f"#{CHARCOAL}")
+    draw.text((520, 595), "KB국민카드였다면", font=regular, fill=f"#{WARM_GRAY}")
+    draw.text((520, 650), "2,000원", font=amount, fill=f"#{GREEN}")
+    draw.line((70, 790, 1010, 790), fill="#D8D2C8", width=2)
+    draw.text((70, 845), "정책 적용 근거", font=medium, fill=f"#{CHARCOAL}")
+    bullets = [
+        "스타벅스·커피빈 10% 할인",
+        "전월실적과 당월 잔여한도 충족",
+        "정책 기준일 2026.07.29 · 공식 출처 추적",
+    ]
+    for idx, bullet in enumerate(bullets):
+        y = 915 + idx * 65
+        draw.ellipse((72, y + 8, 92, y + 28), fill=f"#{GREEN}")
+        draw.text((115, y), bullet, font=medium, fill=f"#{CHARCOAL}")
+    draw.text((70, 1228), "놓친 혜택은 되돌리고, 다음 결제는 더 똑똑하게.", font=medium, fill=f"#{WHITE}")
+    qr = Image.open(build_qr()).convert("RGB").resize((112, 112))
+    image.paste(qr, (890, 1205))
+    path = ARTIFACTS / "KB_ReTurn_카드뉴스_1080x1350.png"
+    image.save(path, optimize=True)
+    return path
+
+
+def clean_temporary_files() -> None:
+    for path in ARTIFACTS.glob("_*"):
+        path.unlink(missing_ok=True)
+
+
+def main() -> None:
+    ensure_dirs()
+    ppt = build_ppt()
+    pdf = build_pdf()
+    cardnews = build_cardnews()
+    clean_temporary_files()
+    print(f"created: {ppt}")
+    print(f"created: {pdf}")
+    print(f"created: {cardnews}")
+
+
+if __name__ == "__main__":
+    main()

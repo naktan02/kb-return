@@ -1,0 +1,146 @@
+export type DemoSession = {
+  access_token: string;
+  token_type: "bearer";
+  expires_at: string;
+  user: {
+    id: string;
+    name: string;
+    age_band: string;
+    gender: string;
+    job: string;
+    benefit_capture_rate: number;
+    cohort_percentile: number;
+    owned_cards: string[];
+    synthetic: boolean;
+  };
+  first_replay_id: string;
+};
+
+export type ReplayListItem = {
+  id: string;
+  transaction_id: string;
+  occurred_at: string;
+  merchant_name: string;
+  merchant_category: string;
+  amount_krw: number;
+  actual_reward_krw: number | null;
+  comparison_available: boolean;
+  top_card_code: string | null;
+  top_card_name: string | null;
+  missed_benefit_krw: number | null;
+  state: string;
+  policy_snapshot: string;
+};
+
+export type ReplayList = {
+  items: ReplayListItem[];
+  summary: {
+    monthly_missed_benefit_krw: number;
+    benefit_capture_rate: number;
+    replay_count: number;
+    as_of: string;
+  };
+};
+
+export type RuleTrace = {
+  rule_id: string;
+  label: string;
+  outcome: string;
+  reason: string;
+  raw_benefit_krw: number;
+  applied_benefit_krw: number;
+  cap_before_krw: number;
+  cap_after_krw: number;
+};
+
+export type Candidate = {
+  card_code: string;
+  card_name: string;
+  card_type: "CREDIT" | "CHECK";
+  expected_benefit_krw: number;
+  actual_reward_krw: number | null;
+  missed_benefit_krw: number | null;
+  annual_net_benefit_krw: number;
+  annual_fee_krw: number;
+  confidence: number;
+  policy_version: string;
+  source_url: string;
+  traces: RuleTrace[];
+  reason_codes: string[];
+  accent: string;
+  tags: string[];
+};
+
+export type ReplayDetail = {
+  id: string;
+  transaction: {
+    id: string;
+    approval_id: string;
+    occurred_at: string;
+    merchant_name: string;
+    merchant_category: string;
+    amount_krw: number;
+    actual_reward_krw: number | null;
+    issuer_code: string;
+    state: string;
+  };
+  comparison_available: boolean;
+  policy_snapshot: string;
+  input_hash: string;
+  output_hash: string;
+  candidates: Candidate[];
+  calculation_notice: string;
+};
+
+export type NavigatorData = {
+  as_of: string;
+  cards: Array<{
+    card_code: string;
+    card_name: string;
+    previous_month_spend_krw: number;
+    current_month_spend_krw: number;
+    next_tier_spend_krw: number;
+    remaining_to_tier_krw: number;
+    benefit_used_krw: number;
+    benefit_cap_krw: number;
+    benefit_remaining_krw: number;
+    capture_rate: number;
+    accent: string;
+    meters: Array<{ label: string; used_krw: number; cap_krw: number }>;
+  }>;
+  guidance: {
+    title: string;
+    body: string;
+    additional_spend_krw: number;
+  };
+};
+
+export type MerchantPlace = {
+  id: string;
+  name: string;
+  category: string;
+  merchant_category: string;
+  lat: number;
+  lng: number;
+  distance_m: number | null;
+  recommended_card: string;
+  card_code: string;
+  estimated_benefit_krw: number;
+  reason: string;
+  source?: string;
+};
+
+export type CardSummary = {
+  code: string;
+  name: string;
+  card_type: "CREDIT" | "CHECK";
+  annual_fee_krw: number;
+  description: string;
+  accent: string;
+  tags: string[];
+  policy_version: string;
+  source_url: string;
+  source_sha256: string;
+  recommendation_eligible: boolean;
+};
+

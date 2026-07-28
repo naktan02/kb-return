@@ -1,0 +1,201 @@
+"use client";
+
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ExternalLink,
+  Fingerprint,
+  Info,
+  ShieldCheck,
+} from "lucide-react";
+import { motion } from "motion/react";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
+import { AppShell } from "@/components/app-shell";
+import { CardVisual } from "@/components/card-visual";
+import { ErrorState, LoadingState } from "@/components/loading";
+import { useResource } from "@/hooks/use-resource";
+import { api, endpoints } from "@/lib/api";
+import { dateLabel, won } from "@/lib/format";
+
+export default function ReplayPage() {
+  const params = useParams<{ transactionId: string }>();
+  const router = useRouter();
+  const [showAudit, setShowAudit] = useState(false);
+  const { data, loading, error, refresh } = useResource(
+    () => endpoints.replay(params.transactionId),
+    [params.transactionId],
+  );
+
+  async function trackCta(cardCode: string) {
+    await api("/api/v1/user/recommendation-events", {
+      method: "POST",
+      body: JSON.stringify({
+        replay_id: params.transactionId,
+        card_code: cardCode,
+        event_type: "APPLICATION_CTA",
+      }),
+    }).catch(() => undefined);
+  }
+
+  return (
+    <AppShell title="놓친 혜택 리플레이" back>
+      {loading && <LoadingState label="거래시점 혜택을 재생하고 있어요" />}
+      {error && <ErrorState message={error} retry={refresh} />}
+      {data && data.candidates[0] && (
+        <div className="replayDetailPage">
+          <section className="transactionReceipt">
+            <span>{dateLabel(data.transaction.occurred_at)}</span>
+            <h1>{data.transaction.merchant_name}</h1>
+            <strong>{won(data.transaction.amount_krw)}</strong>
+            <small>타사 카드 · 승인 완료</small>
+          </section>
+
+          <div className="replayConnector">
+            <span>동일 거래를 KB국민카드로 다시 계산</span>
+            <ArrowDown size={19} />
+          </div>
+
+          <motion.section
+            className="benefitReveal"
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.16 }}
+          >
+            <span className="benefitRevealLabel">되돌릴 수 있었던 혜택</span>
+            <strong>+{won(data.candidates[0].missed_benefit_krw)}</strong>
+            <p>
+              실제 혜택 {won(data.transaction.actual_reward_krw)} → KB 예상 혜택{" "}
+              {won(data.candidates[0].expected_benefit_krw)}
+            </p>
+          </motion.section>
+
+          <section className="recommendedCardFeature">
+            <div className="recommendedCardVisual">
+              <CardVisual
+                name={data.candidates[0].card_name}
+                code={data.candidates[0].card_code}
+                accent={data.candidates[0].accent}
+                size="large"
+              />
+            </div>
+            <div className="recommendedCardCopy">
+              <span>이 거래의 1순위</span>
+              <h2>{data.candidates[0].card_name}</h2>
+              <p>
+                연회비를 제외해도 연간{" "}
+                <strong>{won(data.candidates[0].annual_net_benefit_krw)}</strong>{" "}
+                순혜택을 기대할 수 있어요.
+              </p>
+              <div className="tagRow">
+                {data.candidates[0].tags.map((tag) => (
+                  <span key={tag}>#{tag}</span>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="calculationProof">
+            <div className="sectionTitleRow">
+              <div>
+                <span>왜 이 금액인가요?</span>
+                <h2>정책 적용 순서</h2>
+              </div>
+              <ShieldCheck size={24} />
+            </div>
+            <ol>
+              {data.candidates[0].traces.map((trace) => (
+                <li
+                  key={trace.rule_id}
+                  className={trace.outcome === "APPLIED" ? "applied" : ""}
+                >
+                  <span>
+                    {trace.outcome === "APPLIED" ? <Check size={15} /> : "—"}
+                  </span>
+                  <div>
+                    <strong>{trace.label}</strong>
+                    <small>{trace.reason}</small>
+                  </div>
+                  {trace.outcome === "APPLIED" && (
+                    <em>{won(trace.applied_benefit_krw)}</em>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <button
+            className="auditDisclosure"
+            type="button"
+            onClick={() => setShowAudit((value) => !value)}
+            aria-expanded={showAudit}
+          >
+            <span>
+              <Fingerprint size={18} />
+              정책·계산 원장 확인
+            </span>
+            <ChevronDown className={showAudit ? "open" : ""} size={18} />
+          </button>
+          {showAudit && (
+            <div className="auditPanel">
+              <dl>
+                <div>
+                  <dt>정책 버전</dt>
+                  <dd>{data.candidates[0].policy_version}</dd>
+                </div>
+                <div>
+                  <dt>정책 스냅샷</dt>
+                  <dd>{data.policy_snapshot}</dd>
+                </div>
+                <div>
+                  <dt>입력 해시</dt>
+                  <dd>{data.input_hash.slice(0, 18)}…</dd>
+                </div>
+                <div>
+                  <dt>결과 해시</dt>
+                  <dd>{data.output_hash.slice(0, 18)}…</dd>
+                </div>
+              </dl>
+              <a
+                href={data.candidates[0].source_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                KB국민카드 공식 정책 원문 <ExternalLink size={14} />
+              </a>
+            </div>
+          )}
+
+          <div className="replayNotice">
+            <Info size={16} />
+            <p>{data.calculation_notice}</p>
+          </div>
+
+          <div className="stickyCta">
+            <button
+              className="secondaryAction"
+              type="button"
+              onClick={() =>
+                router.push(`/workspace/cards/${data.candidates[0].card_code}`)
+              }
+            >
+              혜택 자세히
+            </button>
+            <a
+              className="primaryAction"
+              href={data.candidates[0].source_url}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => void trackCta(data.candidates[0].card_code)}
+            >
+              발급하러 가기
+              <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </div>
+      )}
+    </AppShell>
+  );
+}

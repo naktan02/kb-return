@@ -1,0 +1,45 @@
+# KB Financial Group fonts are licensed runtime assets and must never enter Git.
+*.woff
+*.woff2
+fonts/
+
+# Local previews and generated caches
+.asset-preview/
+.next/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+output/
+tmp/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+data/
+.runtime/
+*.db
+*.sqlite*
+
+# Generated deliverables that are rebuilt from scripts
+artifacts/rendered/
+artifacts/screenshots/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

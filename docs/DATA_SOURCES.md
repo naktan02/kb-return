@@ -1,0 +1,67 @@
+# 데이터 출처 원장
+
+## KB국민카드 정책
+
+- 기준일: 2026-07-29
+- 정책 버전: `2026-07-29.1`
+- 상위 출처: [KB국민카드 카드 한눈에보기](https://card.kbcard.com/CRD/DVIEW/HCAM0101)
+- 상세 출처: `backend/app/data/kb_cards.json`의 상품별 `source_url`
+- 무결성: 실행 시 각 정규화 정책문서와 30종 스냅샷 SHA-256 생성
+- 운영 원칙: 상세 상품 안내장·약관 2인 대사 전에는 공모전 데모 정책으로 취급
+
+| No. | 코드 | 상품 | 구분 |
+| ---: | --- | --- | --- |
+| 1 | KB-ALL | ALL 카드 | 신용 |
+| 2 | KB-WISH-DAILY | WE:SH Daily 카드 | 신용 |
+| 3 | KB-MY-WISH | My WE:SH 카드 | 신용 |
+| 4 | KB-WISH-TOGETHER | WE:SH Together 카드 | 신용 |
+| 5 | KB-WISH-TRAVEL | WE:SH Travel 카드 | 신용 |
+| 6 | KB-YOU-WITH | YOU With 카드 | 신용 |
+| 7 | KB-YOU-WISH-UP | YOU Wish up 카드 | 신용 |
+| 8 | KB-YOU-PRIME | YOU Prime 카드 | 신용 |
+| 9 | KB-NEED-GLOBAL | NEED Global 카드 | 신용 |
+| 10 | KB-KPASS-CREDIT | K-패스카드 | 신용 |
+| 11 | KB-MARATHON | 마라톤카드 | 신용 |
+| 12 | KB-AMEX-BLUE | American Express Blue Card | 신용 |
+| 13 | KB-AMEX-ROSE | American Express Rose Gold Card | 신용 |
+| 14 | KB-COUPANG-WOW | 쿠팡 와우 카드 | 신용 |
+| 15 | KB-BIZ-PRIME | Biz Prime 카드 | 신용 |
+| 16 | KB-HERITAGE-SKYPASS | HERITAGE Classic 스카이패스형 | 신용 |
+| 17 | KB-GOODDAY | 굿데이카드 | 신용 |
+| 18 | KB-EASY-ON | Easy on카드 | 신용 |
+| 19 | KB-TOKTOK-WITH | 톡톡 with카드 | 신용 |
+| 20 | KB-SKYPASS-PLATINUM | 스카이패스 KB국민 플래티늄카드 | 신용 |
+| 21 | KB-ON-THE-GO | On the Go 체크카드 | 체크 |
+| 22 | KB-YOUTH-CLUB | Youth Club 체크카드 | 체크 |
+| 23 | KB-NORI2-KBPAY | 노리2 체크카드(KB Pay) | 체크 |
+| 24 | KB-NORI2-GLOBAL | 노리2 체크카드(Global) | 체크 |
+| 25 | KB-NORI2-PLAY | 노리2 체크카드(Play) | 체크 |
+| 26 | KB-TRAVELERS-SPECIAL | 트래블러스 체크카드(스페셜) | 체크 |
+| 27 | KB-TRAVELERS-TOSIM | 트래블러스 체크카드(토심이) | 체크 |
+| 28 | KB-KPASS-CHECK | K-패스 체크카드 | 체크 |
+| 29 | KB-CHECKCHECK | 첵첵 체크카드 | 체크 |
+| 30 | KB-OUR-NEIGHBORHOOD | 우리동네 체크카드 | 체크 |
+
+정책 변경 시 기존 행을 덮어쓰지 않고 새 `policy_version`과 유효기간을 추가한다. 발급 중단이 확인되면 과거 계산 재현은 유지하고 신규 추천만 차단한다.
+
+## 한국조폐공사 가맹점
+
+| 항목 | 내용 |
+| --- | --- |
+| 출처기관 | 한국조폐공사 |
+| 데이터셋 | 카드 가맹점 기본정보 V3 |
+| 포털 형식 | JSON/XML |
+| 기준시점 | API의 `crtr_ymd` |
+| 지역 | `emd_cd` 법정동 앞 8자리 |
+| 무결성 | 페이지별 원문 SHA-256 |
+| 갱신 | 운영자 승인 범위의 스냅샷 배치 |
+| 라이선스 확인 | 공공데이터포털 이용조건을 배포 전 재확인 |
+
+## 브랜드 자산
+
+| 자산 | 출처 | 저장 정책 |
+| --- | --- | --- |
+| KB CI | KB금융그룹 CI 소개 | 공식 웹 자산, 임의 변형 금지 |
+| 스타프렌즈 | KB금융그룹 캐릭터 소개 | 공식 웹 자산, 제한 사용 |
+| 30종 카드 이미지 | KB국민카드 상품별 `img1.kbcard.com/ST/.../product/*_img.png` | 2026-07-29 상품명 대사 후 저장 |
+| KBFG WOFF | 사내 제공 | Git 제외, 런타임 읽기 전용 마운트 |

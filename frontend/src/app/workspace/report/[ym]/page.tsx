@@ -1,0 +1,178 @@
+"use client";
+
+import { Download, LockKeyhole, Sparkles, TrendingUp } from "lucide-react";
+import { useParams } from "next/navigation";
+import { AppShell } from "@/components/app-shell";
+import { StarCoach } from "@/components/brand";
+import { ErrorState, LoadingState } from "@/components/loading";
+import { useResource } from "@/hooks/use-resource";
+import { api } from "@/lib/api";
+import { won } from "@/lib/format";
+
+type Report = {
+  year_month: string;
+  captured_benefit_krw: number;
+  missed_benefit_krw: number;
+  potential_benefit_krw: number;
+  capture_rate: number;
+  previous_month_capture_rate: number;
+  cohort: {
+    label: string;
+    sample_size: number;
+    percentile: number;
+    message: string;
+  };
+  character: {
+    name: string;
+    mood: string;
+    message: string;
+    unlocked_item: string;
+  };
+  category_rows: Array<{
+    category: string;
+    captured_krw: number;
+    missed_krw: number;
+  }>;
+  privacy: string;
+};
+
+function downloadCardNews(report: Report) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  context.fillStyle = "#ffbc00";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = "#262626";
+  context.font = "800 44px 'KBFG Text', sans-serif";
+  context.fillText("KB Re:Turn", 80, 100);
+  context.font = "400 70px 'KBFG Text', sans-serif";
+  context.fillText("7월 혜택 성적표", 80, 230);
+  context.font = "800 156px 'KBFG Text', sans-serif";
+  context.fillText(`${report.capture_rate}%`, 80, 440);
+  context.font = "600 38px 'KBFG Text', sans-serif";
+  context.fillText("혜택 포착률", 86, 500);
+  context.fillStyle = "#ffffff";
+  context.fillRect(80, 580, 920, 500);
+  context.fillStyle = "#262626";
+  context.font = "500 38px 'KBFG Text', sans-serif";
+  context.fillText("이번 달 받은 혜택", 130, 665);
+  context.font = "800 72px 'KBFG Text', sans-serif";
+  context.fillText(won(report.captured_benefit_krw), 130, 760);
+  context.fillStyle = "#147a56";
+  context.font = "700 34px 'KBFG Text', sans-serif";
+  context.fillText(report.cohort.message, 130, 845);
+  context.fillStyle = "#262626";
+  context.font = "400 29px 'KBFG Text', sans-serif";
+  context.fillText(report.character.message, 130, 940);
+  context.fillStyle = "#6b6963";
+  context.font = "400 24px 'KBFG Text', sans-serif";
+  context.fillText("합성 소비데이터 기반 데모 · 실제 발급 전 상품설명서 확인", 80, 1250);
+  const link = document.createElement("a");
+  link.download = `KB-ReTurn-${report.year_month}-cardnews.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+export default function ReportPage() {
+  const params = useParams<{ ym: string }>();
+  const { data, loading, error, refresh } = useResource(
+    () => api<Report>(`/api/v1/user/reports/monthly/${params.ym}`),
+    [params.ym],
+  );
+
+  return (
+    <AppShell title="월간 Re:Turn" back action={<Sparkles size={20} />}>
+      {loading && <LoadingState label="월간 성적표를 만들고 있어요" />}
+      {error && <ErrorState message={error} retry={refresh} />}
+      {data && (
+        <div className="reportPage">
+          <section className="reportHero">
+            <span>2026년 7월</span>
+            <h1>
+              혜택을
+              <br />
+              <strong>{data.capture_rate}%</strong> 챙겼어요
+            </h1>
+            <p>{data.character.message}</p>
+            <StarCoach pose={1} />
+            <div className="reportDelta">
+              <TrendingUp size={17} />
+              지난달보다 +{data.capture_rate - data.previous_month_capture_rate}%p
+            </div>
+          </section>
+
+          <section className="reportBenefitTotal">
+            <div>
+              <span>받은 혜택</span>
+              <strong>{won(data.captured_benefit_krw)}</strong>
+            </div>
+            <div>
+              <span>놓친 혜택</span>
+              <strong>{won(data.missed_benefit_krw)}</strong>
+            </div>
+            <p>
+              전체 가능 혜택 <strong>{won(data.potential_benefit_krw)}</strong>
+            </p>
+          </section>
+
+          <section className="cohortFeature">
+            <span>{data.cohort.label}</span>
+            <h2>
+              비슷한 고객 중
+              <br />
+              <strong>상위 {data.cohort.percentile}%</strong>
+            </h2>
+            <div className="cohortTrack">
+              <i style={{ width: `${100 - data.cohort.percentile}%` }} />
+              <b style={{ left: `${100 - data.cohort.percentile}%` }}>나</b>
+            </div>
+            <p>
+              <LockKeyhole size={14} />
+              {data.privacy} · 표본 {data.cohort.sample_size.toLocaleString()}명
+            </p>
+          </section>
+
+          <section className="categoryReport">
+            <h2>카테고리별 성적</h2>
+            {data.category_rows.map((row) => {
+              const total = row.captured_krw + row.missed_krw;
+              return (
+                <div key={row.category}>
+                  <span>{row.category}</span>
+                  <i>
+                    <b style={{ width: `${(row.captured_krw / total) * 100}%` }} />
+                  </i>
+                  <strong>{won(row.captured_krw)}</strong>
+                  <small>-{won(row.missed_krw)}</small>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="unlockedReward">
+            <div className="rewardVisual">
+              <span>KB</span>
+            </div>
+            <div>
+              <span>이번 달 습관 보상</span>
+              <h2>{data.character.unlocked_item}</h2>
+              <p>혜택 포착률 60%를 넘어 코치 아이템이 열렸어요.</p>
+            </div>
+          </section>
+
+          <button
+            className="downloadCardNews"
+            type="button"
+            onClick={() => downloadCardNews(data)}
+          >
+            <Download size={18} />
+            내 성적표 카드뉴스 저장
+          </button>
+        </div>
+      )}
+    </AppShell>
+  );
+}
+
