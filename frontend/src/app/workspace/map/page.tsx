@@ -298,7 +298,7 @@ export default function MapPage() {
               <ShieldCheck size={15} />
               <div>
                 <strong>우리 주변에는 어떤 혜택이 숨어 있을까요?</strong>
-                <span>가까운 곳부터 하나씩 눌러 같이 찾아봐요.</span>
+                <span>마음에 드는 곳을 콕 눌러 같이 찾아봐요.</span>
               </div>
             </div>
 

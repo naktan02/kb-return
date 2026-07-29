@@ -505,7 +505,7 @@ export default function LandingPage() {
           </svg>
           <div className="mapLiveStamp">
             <i />
-            <span>주변 혜택 탐색 중</span>
+            <span>우리 동네 혜택 찾는 중</span>
           </div>
           <div className="mapCoverageStamp">
             <strong>1km</strong>
@@ -619,11 +619,11 @@ export default function LandingPage() {
         <div className="sectionLead sectionLeadLight">
           <p className="eyebrow">BENEFIT NAVIGATION</p>
           <RevealHeading reduced={reduced}>
-            혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
+            가까운 곳에서 혜택을 받아 볼까요?
           </RevealHeading>
           <p>
-            지금 있는 곳 주변을 업종별로 살펴보고, 매장을 누르면 내 보유
-            KB카드 중 혜택이 가장 큰 카드를 바로 확인할 수 있어요.
+            가고 싶은 곳을 업종별로 둘러보고 콕 눌러 보세요. 내 카드 중 잘
+            맞는 카드를 먼저 골라드릴게요.
           </p>
           <div className="mapCategoryPreview" aria-label="혜택처 업종 미리보기">
             {MAP_PREVIEW_SCENARIO_INDICES.map((scenarioIndex) => {
@@ -646,14 +646,14 @@ export default function LandingPage() {
           </div>
           <div className="mapChecks">
             <span>
-              <Check size={17} /> GPS 주변 혜택처 확인
+              <Check size={17} /> 내 주변 혜택을 차곡차곡 보여줘요
             </span>
             <span>
-              <Check size={17} /> 보유 카드 혜택 1순위 안내
+              <Check size={17} /> 내 카드 중 잘 맞는 카드를 먼저 골라줘요
             </span>
           </div>
           <button className="mapExploreButton" type="button" onClick={enterExperience}>
-            내 주변 혜택처 보기
+            우리 동네 혜택 보러 가기
             <ArrowRight size={19} />
           </button>
         </div>
