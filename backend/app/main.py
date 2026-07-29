@@ -1,3 +1,9 @@
+"""FastAPI 애플리케이션을 조립하는 구성 루트.
+
+라우터, 보안 미들웨어, 관측 지표, 시작·종료 자원을 한곳에서 연결한다. 실제 업무
+규칙은 하위 계층에 두어 웹 서버와 워커가 같은 정책 코드를 재사용하게 한다.
+"""
+
 from __future__ import annotations
 
 import time
@@ -24,6 +30,8 @@ from app.services.policies import synchronize_catalog
 from app.services.synthetic_activity import SCENARIOS
 
 logger = structlog.get_logger()
+# 지표의 path는 FastAPI가 받은 실제 경로를 사용한다. 운영 대시보드에서 상태코드와
+# 지연을 함께 볼 수 있도록 요청 수와 히스토그램을 같은 라벨 축으로 맞춘다.
 REQUESTS = Counter(
     "kbreturn_http_requests_total",
     "HTTP requests",
@@ -38,7 +46,11 @@ LATENCY = Histogram(
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """시작 시 저장소·정책 투영을 준비하고 종료 시 연결 풀을 정리한다."""
+
     settings = get_settings()
+    # SQLite는 로컬·테스트 편의를 위한 경로다. 운영 PostgreSQL의 스키마 변경은
+    # Alembic이 담당하므로 create_all을 호출하지 않는다.
     if settings.database_url.startswith("sqlite"):
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
@@ -82,6 +94,8 @@ app.add_middleware(
 
 @app.middleware("http")
 async def request_context(request: Request, call_next):
+    """요청 추적 ID, 보안 헤더, 처리시간 지표를 모든 응답에 일관되게 적용한다."""
+
     request_id = request.headers.get("X-Request-ID") or str(uuid4())
     request.state.request_id = request_id
     started = time.perf_counter()
@@ -102,6 +116,8 @@ async def request_context(request: Request, call_next):
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+    """Pydantic 오류를 RFC 7807 형태로 바꿔 클라이언트 오류 처리를 통일한다."""
+
     return JSONResponse(
         status_code=422,
         media_type="application/problem+json",
@@ -119,6 +135,8 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
 
 @app.get("/health/live", include_in_schema=False)
 async def live() -> dict:
+    """프로세스가 HTTP 요청을 받을 수 있는지만 확인한다."""
+
     return {
         "status": "ok",
         "service": "kbreturn-api",
@@ -128,6 +146,8 @@ async def live() -> dict:
 
 @app.get("/health/ready", include_in_schema=False)
 async def ready() -> JSONResponse:
+    """DB와 핵심 카탈로그가 실제 요청을 처리할 준비가 됐는지 확인한다."""
+
     try:
         async with SessionLocal() as session:
             await session.execute(text("SELECT 1"))
@@ -164,6 +184,8 @@ async def ready() -> JSONResponse:
 
 @app.get("/metrics", include_in_schema=False)
 async def metrics() -> PlainTextResponse:
+    """Prometheus 수집기가 읽는 표준 텍스트 지표."""
+
     return PlainTextResponse(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 

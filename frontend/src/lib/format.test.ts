@@ -1,3 +1,4 @@
+/** 원화 표기에서 null과 0원을 구분하고 큰 금액 축약이 안정적인지 검증한다. */
 import { describe, expect, it } from "vitest";
 import { compactWon, won } from "./format";
 
@@ -15,4 +16,3 @@ describe("금액 표기", () => {
     expect(compactWon(18500)).toBe("1.9만원");
   });
 });
-

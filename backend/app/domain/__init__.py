@@ -1,1 +1,1 @@
-"""Deterministic card policy and benefit calculation domain."""
+"""결정론적 카드 정책과 혜택 계산 도메인."""

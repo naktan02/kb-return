@@ -1,3 +1,4 @@
+# 운영에서만 기존 Aegis/Cloudflare Tunnel 제어면에 gateway 별칭을 노출한다.
 services:
   gateway:
     networks:
@@ -7,7 +8,7 @@ services:
           - kbreturn-gateway
 
 networks:
+  # 네트워크 생성·Tunnel 관리는 플랫폼 쪽에서 담당하므로 external로 참조만 한다.
   aegis-origin:
     external: true
     name: aegis-origin
-

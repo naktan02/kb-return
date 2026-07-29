@@ -1,3 +1,5 @@
+"""30종 정책 엔진의 실적·한도·제외·취소·결정성 경계를 검증하는 Golden Test."""
+
 from __future__ import annotations
 
 from datetime import date

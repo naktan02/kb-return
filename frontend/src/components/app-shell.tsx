@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 로그인 이후 모든 업무 화면이 공유하는 모바일 앱 골격이다.
+ * 상단 제목과 하단 5개 탐색의 위치를 고정하고, 현재 경로에 맞는 활성 상태와
+ * 안전영역 패딩을 한 곳에서 관리해 페이지마다 하단바가 뜨는 현상을 막는다.
+ */
 import {
   Bot,
   ChevronLeft,
@@ -44,6 +49,8 @@ export function AppShell({
     let cancelled = false;
     async function ensureSession() {
       try {
+        // workspace URL로 바로 들어온 새 탭도 별도 인증 폼 없이 열리도록 저장된
+        // 토큰이 없을 때만 기본 합성 세션을 만든다.
         if (!getToken()) await startDemo();
         if (!cancelled) setReady(true);
       } catch (error) {
@@ -56,11 +63,14 @@ export function AppShell({
     }
     void ensureSession();
     return () => {
+      // 세션 생성 응답이 페이지 이탈 뒤 도착해 상태를 갱신하지 않게 한다.
       cancelled = true;
     };
   }, []);
 
   if (!ready) {
+    // 인증 확인 전에 헤더·하단바를 먼저 그리면 레이아웃이 순간 이동하므로
+    // 공통 로딩 상태 뒤 셸 전체를 한 번에 표시한다.
     return (
       <main className="standaloneLoading">
         {authError ? (

@@ -1,3 +1,5 @@
+"""공식 출처가 있는 비교 그룹만 예상 위치를 만들고 추정 표시를 남기는지 검증한다."""
+
 from app.domain.cohorts import build_benefit_cohorts
 
 

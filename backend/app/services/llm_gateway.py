@@ -1,3 +1,10 @@
+"""허용된 합성 소비 활동 중 하나를 고르는 제한된 AI 의사결정 경계.
+
+LLM은 서버가 제공한 활동의 인덱스만 선택할 수 있다. 카드·금액·가맹점을 생성하지
+못하며, JSON Schema 오류나 시간초과가 나면 동일 입력에 재현 가능한 로컬 점수
+모델로 즉시 전환한다.
+"""
+
 from __future__ import annotations
 
 import json
@@ -47,6 +54,8 @@ CATEGORY_ACTIVE_HOURS = {
 
 
 class ActivityChoice(BaseModel):
+    """LLM이 반환할 수 있는 최소 출력 계약."""
+
     activity_index: int = Field(ge=0)
     confidence: float = Field(ge=0, le=1)
     rationale_code: str = Field(min_length=2, max_length=40, pattern=r"^[A-Z0-9_]+$")
@@ -54,6 +63,8 @@ class ActivityChoice(BaseModel):
 
 @dataclass(frozen=True)
 class ActivityDecision:
+    """선택 결과와 재현·감사를 위한 모델/프롬프트 버전."""
+
     activity_index: int
     confidence: float
     rationale_code: str
@@ -70,10 +81,14 @@ def local_contextual_activity_decision(
     sequence: int,
     hour_kst: int,
 ) -> ActivityDecision:
+    """취향·시간대·순환 탐색을 조합한 항상 사용 가능한 로컬 선택기."""
+
     if not activities:
         raise ValueError("at least one approved activity is required")
     preferences = {str(value) for value in persona.get("preferences", [])}
     scores: list[tuple[int, float, bool, bool]] = []
+    # 순번 기반 탐색 후보를 매번 하나 넣어 취향이 강한 시나리오도 같은 가맹점만
+    # 반복하지 않게 한다. 마지막 미세 점수는 동률 순서를 안정화한다.
     exploration_index = sequence % len(activities)
     for index, activity in enumerate(activities):
         category = str(activity.get("category", ""))
@@ -113,6 +128,8 @@ async def choose_synthetic_activity(
     sequence: int,
     hour_kst: int,
 ) -> ActivityDecision:
+    """승인된 LLM을 우선 사용하되 어떤 오류에서도 로컬 결정으로 끝낸다."""
+
     fallback = local_contextual_activity_decision(
         persona=persona,
         activities=activities,
@@ -122,6 +139,8 @@ async def choose_synthetic_activity(
     if not (settings.llm_enabled and settings.llm_base_url and settings.llm_model and activities):
         return fallback
 
+    # maximum을 후보 마지막 인덱스로 고정한다. Pydantic 검증과 배열 범위 확인도
+    # 다시 수행해 게이트웨이가 strict 옵션을 무시해도 허용 목록 밖으로 나갈 수 없다.
     schema = {
         "type": "object",
         "additionalProperties": False,
@@ -200,5 +219,7 @@ async def choose_synthetic_activity(
             source="LLM_JSON_SCHEMA",
             model=settings.llm_model,
         )
+    # 네트워크·응답 구조·스키마 오류는 정상적인 폴백 조건이다. 결제 활동 워커를
+    # 중단시키지 않고, 호출자가 source 필드로 어떤 모델이 선택했는지 확인하게 한다.
     except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
         return fallback

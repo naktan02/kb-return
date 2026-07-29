@@ -1,3 +1,9 @@
+"""환경변수를 타입이 있는 실행 설정으로 변환한다.
+
+개발·테스트·운영의 차이는 코드 분기가 아니라 이 설정 객체로 표현한다. API 키와
+서명 비밀값은 ``SecretStr``로 유지해 객체를 로그로 출력해도 원문이 새지 않게 한다.
+"""
+
 from __future__ import annotations
 
 from functools import lru_cache
@@ -7,6 +13,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """프로세스 전체에서 공유하는 검증된 환경 설정."""
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -44,17 +52,25 @@ class Settings(BaseSettings):
 
     @property
     def allowed_host_list(self) -> list[str]:
+        """쉼표 설정을 TrustedHostMiddleware가 요구하는 목록으로 바꾼다."""
+
         return [part.strip() for part in self.allowed_hosts.split(",") if part.strip()]
 
     @property
     def komsco_emd_code_list(self) -> list[str]:
+        """공공데이터 동기화 대상 법정동 코드를 빈 값 없이 분리한다."""
+
         return [part.strip() for part in self.komsco_sync_emd_codes.split(",") if part.strip()]
 
     @property
     def is_production(self) -> bool:
+        """운영에서만 허용하거나 금지할 동작의 명시적 판정값."""
+
         return self.app_env.lower() == "production"
 
 
 @lru_cache
 def get_settings() -> Settings:
+    """환경변수 해석을 프로세스 시작 후 한 번만 수행한다."""
+
     return Settings()

@@ -1,3 +1,7 @@
+/*
+ * 지도 화면에만 필요한 GPS 안내와 폴백 주소 스타일.
+ * NAVER SDK가 사용하는 전역 선택자와 분리해 이름 충돌을 막는다.
+ */
 .desktopGpsNotice {
   position: absolute;
   top: 62px;

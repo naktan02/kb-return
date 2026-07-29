@@ -926,6 +926,7 @@ KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 
 
 ### 기술 문서
 
+- [코드 독해 가이드](docs/CODE_GUIDE.md)
 - [개발명세](docs/DEVELOPMENT_SPEC.md)
 - [아키텍처와 정합성](docs/ARCHITECTURE.md)
 - [API·이벤트 계약](docs/API.md)

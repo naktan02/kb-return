@@ -1,3 +1,4 @@
+/** 카드 코드별 실제 이미지 선택과 알 수 없는 코드의 대체 표시를 검증한다. */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { CardVisual } from "./card-visual";

@@ -1,1 +1,1 @@
-"""Core configuration and cross-cutting concerns."""
+"""환경설정과 보안처럼 계층 전체가 공유하는 기반 기능."""

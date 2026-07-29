@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# 외부 Tunnel을 거치기 전 origin에서 생존·준비·첫 화면·배포 SHA를 확인한다.
 base_url="${1:-http://127.0.0.1:18080}"
 expected_version="${2:-}"
 
 fetch() {
+  # 컨테이너 시작 직후의 짧은 연결 실패는 재시도하되 각 요청의 최대시간은 제한한다.
   curl \
     --fail \
     --silent \

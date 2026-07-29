@@ -1,3 +1,7 @@
+/**
+ * 서버가 확정한 값의 한국어 표시 형식만 담당한다.
+ * 금액 계산이나 반올림은 하지 않으며 null은 0원이 아닌 '비교 불가'로 구분한다.
+ */
 export function won(value: number | null | undefined): string {
   if (value === null || value === undefined) return "비교 불가";
   return `${new Intl.NumberFormat("ko-KR").format(value)}원`;
@@ -27,4 +31,3 @@ export const categoryIcon: Record<string, string> = {
   convenience: "＋",
   food: "●",
 };
-

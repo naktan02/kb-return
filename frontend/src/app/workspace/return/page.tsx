@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 로그인 직후 보이는 개인화 홈이다.
+ * 최근 혜택, 누적 흐름, 지도·코치 다음 행동을 연결하되 모든 금액은
+ * replays API가 확정한 계산 결과를 그대로 표시한다.
+ */
 import {
   ArrowUpRight,
   Bell,
@@ -30,6 +35,8 @@ export default function ReturnHome() {
   const user = getStoredUser();
 
   useEffect(() => {
+    // 합성 결제가 백그라운드에서 추가될 수 있어 목록만 조용히 갱신한다.
+    // 전체 로딩 화면을 다시 띄우지 않아 읽던 위치와 터치 흐름을 유지한다.
     const timer = window.setInterval(() => void refreshSilently(), 8_000);
     return () => window.clearInterval(timer);
   }, [refreshSilently]);

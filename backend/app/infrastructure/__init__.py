@@ -1,1 +1,1 @@
-"""Persistence and external gateway adapters."""
+"""DB 저장과 외부 시스템 연계 어댑터."""

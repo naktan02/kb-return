@@ -1,3 +1,9 @@
+"""NAVER Static Map을 서버 측에서 가져오는 비밀키 보호 프록시.
+
+브라우저 SDK가 차단되거나 인증에 실패해도 지도 맥락을 유지하기 위한 폴백이다.
+Client Secret은 서버 요청 헤더에만 넣고 브라우저 응답에는 포함하지 않는다.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Sequence

@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 서비스 가치를 설명하고 '혜택 살펴보러 가기'로 연결하는 공개 소개 화면이다.
+ * 자동 순환 혜택 장면과 지도 미리보기는 같은 activeScenarioIndex를 공유해
+ * 어느 영역을 보더라도 카드·가맹점·금액이 서로 어긋나지 않게 한다.
+ */
 import {
   ArrowRight,
   Check,
@@ -27,6 +32,8 @@ import { CardVisual } from "@/components/card-visual";
 import { LANDING_BENEFIT_SCENARIOS } from "@/lib/landing-benefit-scenarios";
 
 const SCENARIO_ROTATION_MS = 4_800;
+// 지도 아래의 좁은 업종 버튼에는 열 장면을 모두 넣지 않는다. 핵심 업종 다섯 개만
+// 노출하되 인덱스로 원본 장면을 참조해 카드·금액 데이터가 복제되지 않게 한다.
 const MAP_PREVIEW_SCENARIO_INDICES = [0, 2, 7, 8, 9] as const;
 
 function formatKrw(amount: number): string {
@@ -44,6 +51,8 @@ function RisingLine({
   accent?: boolean;
   reduced: boolean | null;
 }) {
+  // 단어를 한꺼번에 투명도 전환하지 않고 순차 진입시켜 첫 화면의 메시지 계층을
+  // 만든다. reduced-motion에서는 초기 이동값을 제거해 내용이 즉시 보인다.
   return (
     <span className={`heroTitleLine ${accent ? "heroTitleAccent" : ""}`}>
       {text.split(" ").map((word, index) => (
@@ -72,6 +81,8 @@ function RevealHeading({
   children: string;
   reduced: boolean | null;
 }) {
+  // 아래 섹션 제목은 스크롤할 때 한 번만 등장한다. 재진입 때마다 반복하면
+  // 긴 소개 화면을 읽을 때 시선이 흔들리므로 viewport.once를 유지한다.
   return (
     <motion.h2
       initial={reduced ? false : { opacity: 0, y: 44, filter: "blur(7px)" }}
@@ -96,6 +107,8 @@ export default function LandingPage() {
     activeScenario.kbBenefitKrw - activeScenario.actualBenefitKrw;
 
   useEffect(() => {
+    // 수동으로 장면을 바꿀 때 rotationEpoch를 올려 4.8초 타이머를 처음부터 다시
+    // 시작한다. 클릭 직후 자동 전환돼 사용자가 선택한 내용을 놓치지 않게 한다.
     if (reduced || scenarioPaused) return;
     const timer = window.setInterval(() => {
       setActiveScenarioIndex(
@@ -135,6 +148,7 @@ export default function LandingPage() {
         style={{ scaleX: reduced ? 0 : scrollYProgress }}
         aria-hidden="true"
       />
+      {/* 1. 첫 화면: 제품 한 문장과 대표 혜택 장면으로 진입 행동을 만든다. */}
       <section className="landingHero">
         <header className="landingNav">
           <KBBrand />
@@ -245,6 +259,7 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 2. 실제 결제와 KB카드 이용 시 금액을 열 가지 장면으로 순환 비교한다. */}
       <motion.section
         className="landingMoment"
         initial={reduced ? false : { opacity: 0, y: 56 }}
@@ -370,6 +385,7 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
+      {/* 3. 고객이 체감하는 세 단계만 보여주고 내부 기술 용어는 노출하지 않는다. */}
       <motion.section
         className="landingSystem"
         id="how-it-works"
@@ -423,6 +439,7 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
+      {/* 4. 캐릭터는 장식이 아니라 상황별 다음 행동을 알려주는 역할로 소개한다. */}
       <motion.section
         className="landingCrew"
         initial={reduced ? false : { opacity: 0 }}
@@ -443,6 +460,7 @@ export default function LandingPage() {
         <StarFriendsCrew />
       </motion.section>
 
+      {/* 5. 혜택처 미리보기는 위 비교 영역과 같은 장면 상태를 공유한다. */}
       <motion.section
         className="landingMap"
         initial={reduced ? false : { opacity: 0, y: 42 }}
@@ -640,6 +658,7 @@ export default function LandingPage() {
         </div>
       </motion.section>
 
+      {/* 6. 마지막 CTA는 소개를 모두 읽은 사용자의 단일 다음 행동이다. */}
       <motion.section
         className="landingFinal"
         initial={reduced ? false : { opacity: 0, y: 44 }}

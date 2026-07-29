@@ -1,1 +1,1 @@
-"""Application services orchestrating transactional use cases."""
+"""여러 계층을 업무 트랜잭션으로 조정하는 애플리케이션 서비스."""

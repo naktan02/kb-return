@@ -1,3 +1,5 @@
+"""네 가지 합성 고객 세션이 서로 분리되고 초기 결제 원장을 만드는지 검증한다."""
+
 from __future__ import annotations
 
 from types import SimpleNamespace

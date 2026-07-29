@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 서버 카탈로그에서 발급 가능한 KB국민카드를 탐색하는 화면이다.
+ * CREDIT/CHECK 필터는 표시만 좁히며 카드 정책이나 추천 순위는 변경하지 않는다.
+ */
 import { CheckCircle2, Filter, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";

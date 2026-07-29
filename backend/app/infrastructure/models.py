@@ -1,3 +1,9 @@
+"""원장, 현재 상태, 정책, 후속 작업을 저장하는 SQLAlchemy 모델.
+
+``*_events``와 계산 실행은 이력을 보존하는 원장이고 ``*_current``는 빠른 조회를
+위한 투영이다. 취소·정정이 와도 과거 행을 덮어쓰지 않는 차이를 유지해야 한다.
+"""
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -20,6 +26,8 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 def utcnow() -> datetime:
+    """DB 기본값으로 사용할 시간대 정보가 포함된 UTC 현재 시각."""
+
     return datetime.now(UTC)
 
 
@@ -27,6 +35,8 @@ class Base(DeclarativeBase):
     pass
 
 
+# 고객이 '살펴보러 가기'에서 만든 합성 세션. persona에는 실제 개인정보 대신
+# 시나리오 코드, 연령대, 관심사, 보유 카드 코드만 저장한다.
 class DemoSession(Base):
     __tablename__ = "demo_sessions"
 
@@ -39,6 +49,8 @@ class DemoSession(Base):
 
 
 class CardProduct(Base):
+    """변하지 않는 카드 상품 식별정보와 현재 발급 가능 상태."""
+
     __tablename__ = "card_products"
 
     code: Mapped[str] = mapped_column(String(50), primary_key=True)
@@ -54,6 +66,8 @@ class CardProduct(Base):
 
 
 class CardPolicyVersion(Base):
+    """기준일과 시스템 등록일을 함께 보존하는 정책 스냅샷."""
+
     __tablename__ = "card_policy_versions"
     __table_args__ = (
         UniqueConstraint("card_code", "policy_version", name="uq_card_policy_version"),
@@ -73,6 +87,8 @@ class CardPolicyVersion(Base):
 
 
 class PaymentTransactionEvent(Base):
+    """승인·취소·정정을 받은 순서 그대로 보존하는 append-only 원장."""
+
     __tablename__ = "payment_transaction_events"
     __table_args__ = (
         UniqueConstraint("source_system", "source_event_id", name="uq_payment_source_event"),
@@ -103,6 +119,8 @@ class PaymentTransactionEvent(Base):
 
 
 class PaymentTransactionCurrent(Base):
+    """원승인별 최신 상태를 빠르게 읽기 위한 변경 가능한 조회 투영."""
+
     """Mutable projection of the immutable payment-event ledger."""
 
     __tablename__ = "payment_transactions_current"
@@ -130,6 +148,8 @@ class PaymentTransactionCurrent(Base):
 
 
 class BenefitCalculationRun(Base):
+    """한 거래를 특정 정책 스냅샷으로 계산한 실행 단위."""
+
     __tablename__ = "benefit_calculation_runs"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -149,6 +169,8 @@ class BenefitCalculationRun(Base):
 
 
 class BenefitCalculationEntry(Base):
+    """계산 실행 안에서 카드별 순위·금액·규칙 흔적을 보존하는 행."""
+
     __tablename__ = "benefit_calculation_entries"
     __table_args__ = (UniqueConstraint("run_id", "card_code", name="uq_calculation_run_card"),)
 
@@ -167,6 +189,8 @@ class BenefitCalculationEntry(Base):
 
 
 class InboxMessage(Base):
+    """같은 외부 이벤트의 중복 업무 처리를 차단하는 수신 기록."""
+
     __tablename__ = "inbox_messages"
 
     idempotency_key: Mapped[str] = mapped_column(String(120), primary_key=True)
@@ -176,6 +200,8 @@ class InboxMessage(Base):
 
 
 class OutboxMessage(Base):
+    """DB commit 이후 워커가 수행할 후속 작업을 유실 없이 보관한다."""
+
     __tablename__ = "outbox_messages"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -191,6 +217,8 @@ class OutboxMessage(Base):
 
 
 class RecommendationEvent(Base):
+    """추천 노출·열람·숨김·발급 이동을 상품 개선 지표로 남긴다."""
+
     __tablename__ = "recommendation_events"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -203,6 +231,8 @@ class RecommendationEvent(Base):
 
 
 class ReconciliationRun(Base):
+    """운영 점검 시점의 수신·계산·안내 건수 합계를 보존한다."""
+
     __tablename__ = "reconciliation_runs"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -217,6 +247,8 @@ class ReconciliationRun(Base):
 
 
 class AuditEvent(Base):
+    """주체·행위·대상·배포 버전과 전후 해시를 남기는 감사 기록."""
+
     __tablename__ = "audit_events"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -234,6 +266,8 @@ class AuditEvent(Base):
 
 
 class PublicMerchantSyncRun(Base):
+    """한국조폐공사 API를 기준일·법정동 단위로 읽은 작업 결과."""
+
     __tablename__ = "public_merchant_sync_runs"
     __table_args__ = (Index("ix_public_sync_scope", "provider_code", "criterion_date", "emd_code"),)
 
@@ -257,6 +291,8 @@ class PublicMerchantSyncRun(Base):
 
 
 class PublicMerchantRecord(Base):
+    """외부 필드와 원문 해시를 보존하는 공공 가맹점 수신 원장."""
+
     __tablename__ = "public_merchant_records"
     __table_args__ = (
         UniqueConstraint("source_name", "source_record_key", name="uq_public_merchant_source_key"),
@@ -286,6 +322,8 @@ class PublicMerchantRecord(Base):
 
 
 class MerchantPlace(Base):
+    """지도 검색에 필요한 이름·업종·검증 좌표를 모은 조회용 가맹점."""
+
     __tablename__ = "merchant_places"
     __table_args__ = (
         UniqueConstraint("canonical_key", name="uq_merchant_place_canonical_key"),

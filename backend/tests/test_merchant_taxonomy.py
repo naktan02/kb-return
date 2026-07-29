@@ -1,3 +1,5 @@
+"""여러 공공 가맹점 업종명이 안정적인 내부 분류로 합쳐지는지 검증한다."""
+
 from app.domain.merchant_taxonomy import (
     MERCHANT_CATEGORIES,
     normalize_merchant_category,

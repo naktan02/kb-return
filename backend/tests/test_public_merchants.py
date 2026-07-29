@@ -1,3 +1,5 @@
+"""한국조폐공사 응답 정규화·마스킹·신규/재관측 저장 흐름을 검증한다."""
+
 from __future__ import annotations
 
 from app.infrastructure.komsco import mask_phone, normalize_public_record

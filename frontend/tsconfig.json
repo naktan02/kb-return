@@ -1,4 +1,5 @@
 {
+  // Next.js 앱과 Vitest가 공유하는 엄격한 TypeScript 경계다.
   "compilerOptions": {
     "target": "ES2022",
     "lib": [

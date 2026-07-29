@@ -1,3 +1,5 @@
+"""NAVER Static Map 프록시가 비밀키를 보호하고 장애를 안전하게 변환하는지 검증한다."""
+
 from __future__ import annotations
 
 import httpx

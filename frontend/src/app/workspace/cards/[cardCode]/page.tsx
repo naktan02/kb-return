@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 카드 한 종의 정책 요약, 연회비를 뺀 예상 혜택, 공식 출처를 보여주는 화면이다.
+ * URL 카드 코드는 서버에서 다시 검증하며 발급 이동 가능 여부도 서버 응답을 따른다.
+ */
 import { ArrowUpRight, Check, ExternalLink, Info, ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";

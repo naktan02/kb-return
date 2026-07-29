@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 보유 카드별 이번 달 이용금액과 다음 달 혜택 조건을 한 흐름으로 보여준다.
+ * 막대 길이는 서버 금액의 비율만 시각화하며 한도·실적 금액을 화면에서 추정하지 않는다.
+ */
 import { ChevronRight, CircleCheck, Target } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";

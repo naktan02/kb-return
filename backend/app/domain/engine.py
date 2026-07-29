@@ -1,3 +1,10 @@
+"""KB국민카드 정책을 외부 상태 없이 재현하는 결정론적 혜택 계산기.
+
+동일한 거래·정책 스냅샷에는 동일한 후보 순위와 계산 해시를 반환한다. 금액 계산은
+``Decimal``과 원 단위 정수만 사용하고, LLM이나 네트워크 호출은 이 계층에 들어오지
+않는다.
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -32,16 +39,18 @@ CATEGORY_MONTHLY_FREQUENCY = {
 
 @dataclass(frozen=True)
 class Evaluation:
+    """규칙 하나의 적용 금액과 고객에게 설명할 판정 흔적."""
+
     benefit_krw: int
     trace: RuleTrace
 
 
 class BenefitEngine:
-    """Pure deterministic benefit calculator.
+    """정책 스냅샷만으로 동작하는 순수 혜택 계산기.
 
-    The engine never calls external services and never uses binary floating point.
-    A card's mutually-exclusive rules are evaluated and the highest eligible benefit
-    is selected, which prevents base/special discount double counting.
+    외부 서비스나 현재 시각을 참조하지 않고 이진 부동소수점도 사용하지 않는다.
+    같은 중복적용 그룹의 규칙은 가장 큰 한 건만 채택하여 기본 할인과 특별 할인이
+    이중으로 더해지는 일을 막는다.
     """
 
     def __init__(self, catalog: PolicyCatalog) -> None:
@@ -49,6 +58,12 @@ class BenefitEngine:
 
     @staticmethod
     def _matches(rule: BenefitRule, tx: TransactionContext) -> tuple[bool, str]:
+        """금액을 계산하기 전에 정책 조건을 빠른 실패 순서로 판정한다.
+
+        제외업종처럼 명백한 차단 조건을 먼저 확인하고, 업종·가맹점·결제수단·금액·
+        전월실적 순으로 내려간다. 첫 실패 사유는 그대로 설명 화면에 노출된다.
+        """
+
         if tx.merchant_category in rule.excluded_categories:
             return False, "혜택 제외 업종"
         if (
@@ -78,7 +93,11 @@ class BenefitEngine:
 
     @staticmethod
     def _calculate_rule(rule: BenefitRule, tx: TransactionContext) -> Evaluation:
+        """규칙 하나를 평가하고 한도 적용 전후 값을 포함한 흔적을 만든다."""
+
         matched, reason = BenefitEngine._matches(rule, tx)
+        # 이미 사용한 한도는 거래 컨텍스트가 전달한다. 음수 잔여한도가 계산으로
+        # 번지지 않도록 0에서 막고, 미적용 규칙에도 동일한 기준값을 남긴다.
         cap_before = max(
             0,
             rule.monthly_cap_krw - tx.cap_used_by_rule.get(rule.id, 0),
@@ -96,9 +115,11 @@ class BenefitEngine:
                 ),
             )
 
-        variable = (Decimal(tx.amount_krw) * Decimal(rule.rate_bps) / Decimal(10_000)).quantize(
-            Decimal("1"), rounding=ROUND_DOWN
-        )
+        # rate_bps는 1% = 100으로 저장한다. Decimal로 곱한 뒤 원 단위에서
+        # 내림하여 실행 환경에 따른 반올림 차이를 없앤다.
+        variable = (
+            Decimal(tx.amount_krw) * Decimal(rule.rate_bps) / Decimal(10_000)
+        ).quantize(Decimal("1"), rounding=ROUND_DOWN)
         raw_benefit = int(variable) + rule.fixed_krw
         applied = min(raw_benefit, cap_before) if rule.monthly_cap_krw else raw_benefit
         return Evaluation(
@@ -116,6 +137,10 @@ class BenefitEngine:
         )
 
     def evaluate_card(self, card: CardPolicy, tx: TransactionContext) -> CandidateResult:
+        """거래 한 건에 카드 한 종의 모든 규칙을 적용한다."""
+
+        # 카드 공통 실적 제외업종을 각 혜택 규칙의 제외조건과 합쳐 단일 판정 경로로
+        # 보낸다. 원본 정책 객체는 스냅샷이므로 model_copy로만 확장한다.
         evaluations = [
             self._calculate_rule(
                 rule.model_copy(
@@ -132,6 +157,8 @@ class BenefitEngine:
         grouped: dict[str, list[tuple[int, Evaluation]]] = {}
         for index, evaluation in enumerate(evaluations):
             grouped.setdefault(card.rules[index].stack_group, []).append((index, evaluation))
+        # 서로 다른 stack_group은 더할 수 있지만 같은 그룹은 가장 큰 규칙만
+        # 적용한다. 결과가 같은 경우 선언 순서를 유지해 해시가 흔들리지 않는다.
         winning_indexes = {
             max(group, key=lambda item: item[1].benefit_krw)[0] for group in grouped.values()
         }
@@ -152,6 +179,8 @@ class BenefitEngine:
                 )
             )
         actual = tx.actual_reward_krw
+        # 실제 수혜액이 없는 거래는 0원으로 추정하지 않는다. None을 유지해야
+        # 화면에서 '비교 불가'로 구분되고 과장된 놓친 혜택이 생성되지 않는다.
         missed = None if actual is None else max(0, expected - actual)
         frequency = CATEGORY_MONTHLY_FREQUENCY.get(tx.merchant_category, 4)
         projected_monthly_benefit = 0
@@ -167,6 +196,8 @@ class BenefitEngine:
                     projected = min(projected, monthly_cap)
                 projected_group_values.append(max(0, projected))
             projected_monthly_benefit += max(projected_group_values, default=0)
+        # 연간값은 정밀한 미래 예측이 아니라 신규 발급 후보의 보조 정렬값이다.
+        # 월 한도를 먼저 적용한 뒤 12개월 혜택에서 연회비를 차감한다.
         annual_net = max(
             0,
             projected_monthly_benefit * 12 - card.annual_fee_krw,
@@ -205,6 +236,8 @@ class BenefitEngine:
         )
 
     def rank(self, tx: TransactionContext) -> list[CandidateResult]:
+        """발급 가능한 KB국민카드만 계산해 고객 가치 순서로 정렬한다."""
+
         candidates = [
             self.evaluate_card(card, tx)
             for card in self.catalog.cards
@@ -212,6 +245,9 @@ class BenefitEngine:
         ]
         return sorted(
             candidates,
+            # 우선순위: 이번 거래의 추가 혜택 → 낮은 연회비 → 연간 순혜택 →
+            # 신뢰도 → 카드 코드. 마지막 카드 코드는 완전 동률에서도 정렬과
+            # 결과 해시를 재현하기 위한 안정화 키다.
             key=lambda item: (
                 item.missed_benefit_krw if item.missed_benefit_krw is not None else -1,
                 -item.annual_fee_krw,
@@ -225,6 +261,8 @@ class BenefitEngine:
     def calculation_hash(
         self, tx: TransactionContext, candidates: list[CandidateResult]
     ) -> tuple[str, str]:
+        """입력·결과를 정규 직렬화해 재계산 비교용 SHA-256을 만든다."""
+
         input_payload = {
             "transaction": tx.model_dump(mode="json"),
             "policy_snapshot": self.catalog.snapshot_id,

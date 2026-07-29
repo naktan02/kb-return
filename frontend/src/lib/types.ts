@@ -1,3 +1,7 @@
+/**
+ * 백엔드 OpenAPI 응답 중 화면이 사용하는 필드를 TypeScript 계약으로 옮긴다.
+ * 금액 필드는 표시 전용이며, 이 타입에 계산 getter나 정책 기본값을 넣지 않는다.
+ */
 export type ScenarioCode =
   | "young_professional"
   | "family_manager"

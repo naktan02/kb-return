@@ -3,6 +3,8 @@
 Revision ID: ${up_revision}
 Revises: ${down_revision | comma,n}
 Create Date: ${create_date}
+
+새 마이그레이션은 과거 계산원장을 수정하지 않고 확장 후 축소 순서로 작성한다.
 """
 from typing import Sequence, Union
 
@@ -22,4 +24,3 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     ${downgrades if downgrades else "pass"}
-

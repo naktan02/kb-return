@@ -1,3 +1,10 @@
+"""네 가지 합성 고객의 생활 패턴에 따라 지속적인 결제 이벤트를 만든다.
+
+활동 후보·금액·카드·가맹점은 검수된 시나리오 안에서만 선택한다. AI는 후보 순서를
+정할 수 있지만 원장에 없는 소비를 만들어낼 수 없으며, 생성 이벤트는
+``SYNTHETIC_ACTIVITY_BOT`` 출처로 명확히 구분한다.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -23,6 +30,8 @@ SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
 
 @dataclass(frozen=True)
 class CardInstrument:
+    """합성 결제에 사용할 검수된 카드 식별정보."""
+
     issuer_code: str
     product_code: str
     label: str
@@ -32,6 +41,8 @@ class CardInstrument:
 
 @dataclass(frozen=True)
 class ActivityTemplate:
+    """가맹점·업종·금액·결제수단이 확정된 소비 활동 후보."""
+
     merchant_name: str
     category: str
     mcc: str
@@ -42,6 +53,8 @@ class ActivityTemplate:
 
 @dataclass(frozen=True)
 class SyntheticScenario:
+    """한 합성 고객의 공개 프로필과 선택 가능한 생활 패턴."""
+
     code: str
     display_name: str
     scenario_name: str
@@ -87,6 +100,8 @@ class SyntheticScenario:
 
 
 def comparison_instrument(code: str) -> CardInstrument:
+    """타사 비교 카탈로그에서 공개 허용된 표시정보만 가져온다."""
+
     product = get_comparison_catalog().by_code[code]
     return CardInstrument(
         issuer_code=product.issuer_code,
@@ -98,6 +113,8 @@ def comparison_instrument(code: str) -> CardInstrument:
 
 
 def kb_instrument(code: str, label: str, payment_method: str = "KB_CARD") -> CardInstrument:
+    """보유 KB카드를 합성 결제수단으로 표현한다."""
+
     return CardInstrument(
         issuer_code="KB_CARD",
         product_code=code,
@@ -222,10 +239,14 @@ SCENARIOS: dict[str, SyntheticScenario] = {
 
 
 def get_scenario(code: str | None) -> SyntheticScenario:
+    """알 수 없는 코드는 기본 직장인 시나리오로 안전하게 정규화한다."""
+
     return SCENARIOS.get(code or "", SCENARIOS["young_professional"])
 
 
 def public_scenarios() -> list[dict]:
+    """로그인 화면에 필요한 정보만 내보내고 내부 활동 후보는 숨긴다."""
+
     return [
         {
             "code": scenario.code,
@@ -250,6 +271,12 @@ def build_synthetic_event(
     occurred_at: datetime,
     activity_index: int | None = None,
 ) -> PaymentEventIn:
+    """선택된 활동을 실제 수신 API와 동일한 결제 이벤트 계약으로 만든다.
+
+    source_event_id와 approval_id에 시나리오·순번을 넣어 같은 주기의 재시도가
+    별도 결제로 불어나지 않게 한다.
+    """
+
     selected_index = (
         sequence % len(scenario.activities) if activity_index is None else activity_index
     )
@@ -286,6 +313,8 @@ async def generate_synthetic_activity_once(
     *,
     now: datetime | None = None,
 ) -> int:
+    """활성 합성 세션별로 필요한 다음 결제를 최대 한 건 생성한다."""
+
     active_settings = settings or get_settings()
     if not active_settings.synthetic_activity_enabled:
         return 0
@@ -325,6 +354,8 @@ async def generate_synthetic_activity_once(
                 or 0
             )
             scenario = get_scenario(demo_session.persona.get("scenario_code"))
+            # AI가 반환하는 것은 activities 안의 인덱스뿐이다. 아래에서 다시 배열을
+            # 조회하므로 모델이 임의 금액이나 카드명을 넣어도 원장에 반영되지 않는다.
             decision = await choose_synthetic_activity(
                 active_settings,
                 persona={

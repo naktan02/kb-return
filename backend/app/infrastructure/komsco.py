@@ -1,3 +1,9 @@
+"""한국조폐공사 카드 가맹점 API를 내부 레코드로 바꾸는 외부 연계 어댑터.
+
+페이지·필드명이 바뀌는 외부 계약의 차이를 이 모듈에서 흡수한다. 서비스 키는
+요청에만 사용하고 저장하지 않으며, 전화번호는 적재 전에 마스킹한다.
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -13,11 +19,15 @@ from app.core.config import Settings
 
 
 class KomscoGatewayError(RuntimeError):
+    """외부 응답 상세나 서비스 키를 노출하지 않는 공공데이터 연계 오류."""
+
     pass
 
 
 @dataclass(frozen=True)
 class KomscoPage:
+    """한 페이지의 정규 레코드와 원응답 검증 해시."""
+
     page: int
     per_page: int
     total_count: int
@@ -26,10 +36,10 @@ class KomscoPage:
 
 
 class KomscoCardFranchiseGateway:
-    """Adapter for 한국조폐공사 카드 가맹점 기본정보 `/cardV3`.
+    """한국조폐공사 카드 가맹점 기본정보 ``/cardV3`` 어댑터.
 
-    The service key is intentionally held as SecretStr and is never included in
-    log fields or exception messages.
+    서비스 키는 ``SecretStr`` 원문을 호출 직전에만 꺼내며 로그 필드나 예외
+    메시지에 포함하지 않는다.
     """
 
     def __init__(self, settings: Settings) -> None:
@@ -44,6 +54,8 @@ class KomscoCardFranchiseGateway:
         criterion_date: str,
         emd_code: str,
     ) -> KomscoPage:
+        """한 지역·기준일의 페이지를 조회하고 두 응답 형식을 하나로 맞춘다."""
+
         service_key = self.settings.komsco_service_key.get_secret_value()
         if not service_key:
             raise KomscoGatewayError("KOMSCO_SERVICE_KEY가 구성되지 않았습니다.")
@@ -68,6 +80,8 @@ class KomscoCardFranchiseGateway:
         except (httpx.HTTPError, ValueError) as exc:
             raise KomscoGatewayError("공공데이터 API 응답을 처리하지 못했습니다.") from exc
 
+        # 공공데이터포털의 표준 data 응답과 원기관의 response.body.items 응답이
+        # 환경에 따라 다르게 올 수 있어 두 모양을 모두 허용한다.
         records = payload.get("data")
         if not isinstance(records, list):
             nested = payload.get("response", {}).get("body", {})
@@ -129,6 +143,8 @@ MINIMIZED_RAW_FIELDS = {
 
 
 def first_value(record: dict[str, Any], keys: tuple[str, ...]) -> str:
+    """기관별 후보 필드 중 처음 발견한 비어 있지 않은 값을 읽는다."""
+
     for key in keys:
         value = record.get(key)
         if value is not None and str(value).strip():
@@ -137,10 +153,14 @@ def first_value(record: dict[str, Any], keys: tuple[str, ...]) -> str:
 
 
 def normalized_space(value: str) -> str:
+    """검색 키가 흔들리지 않게 연속 공백과 앞뒤 공백을 정리한다."""
+
     return re.sub(r"\s+", " ", value).strip()
 
 
 def decimal_or_none(value: str) -> Decimal | None:
+    """좌표 후보를 Decimal로 읽고 지리 좌표 범위 밖 값은 버린다."""
+
     if not value:
         return None
     try:
@@ -151,6 +171,8 @@ def decimal_or_none(value: str) -> Decimal | None:
 
 
 def mask_phone(value: str) -> str | None:
+    """연락처의 가운데 자리를 적재 전에 제거한다."""
+
     digits = re.sub(r"\D", "", value)
     if len(digits) < 8:
         return None
@@ -164,6 +186,8 @@ def normalize_public_record(
     criterion_date: str,
     emd_code: str,
 ) -> dict[str, Any] | None:
+    """외부 가맹점 한 행을 출처 원장과 지도 투영에 공통인 형태로 바꾼다."""
+
     name = normalized_space(first_value(record, NAME_KEYS))
     road = normalized_space(first_value(record, ROAD_ADDRESS_KEYS))
     detail = normalized_space(first_value(record, DETAIL_ADDRESS_KEYS))
@@ -181,6 +205,8 @@ def normalize_public_record(
     source_record_key = hashlib.sha256(
         f"{provider_code}|{criterion_date}|{emd_code}|{name.casefold()}|{address.casefold()}".encode()
     ).hexdigest()
+    # 원문 재현에 불필요한 사업자번호와 연락처는 raw_payload에서도 제거한다.
+    # raw_hash는 수신 원문으로 먼저 계산해 제공처 변경 감지는 가능하게 유지한다.
     minimized_raw_payload = {
         key: value for key, value in record.items() if key not in MINIMIZED_RAW_FIELDS
     }

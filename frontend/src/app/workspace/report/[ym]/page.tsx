@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 월간 혜택 성적과 공인 통계 기반 비교 그룹을 보여주고 카드뉴스를 저장한다.
+ * 비교 수치는 추정 여부와 출처를 함께 표시하며 실제 KB 회원 분포처럼 표현하지 않는다.
+ */
 import { Download, ExternalLink, LockKeyhole, Sparkles, TrendingUp } from "lucide-react";
 import { motion } from "motion/react";
 import { useParams } from "next/navigation";
@@ -61,6 +65,8 @@ type Report = {
 };
 
 function downloadCardNews(report: Report) {
+  // 외부 이미지나 폰트 파일을 직접 읽지 않는 Canvas로 만들어 CORS 실패를 피한다.
+  // API가 확정한 금액·비교 문구만 그리며 화면에서 통계를 다시 계산하지 않는다.
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1350;
@@ -93,6 +99,7 @@ function downloadCardNews(report: Report) {
   context.fillStyle = "#6b6963";
   context.font = "400 24px 'KBFG Text', sans-serif";
   context.fillText("개인정보 입력 없는 소비 프로필 · 발급 전 상품설명서 확인", 80, 1250);
+  // 임시 링크는 DOM에 붙이지 않아도 브라우저 다운로드를 시작할 수 있다.
   const link = document.createElement("a");
   link.download = `KB-ReTurn-${report.year_month}-cardnews.png`;
   link.href = canvas.toDataURL("image/png");

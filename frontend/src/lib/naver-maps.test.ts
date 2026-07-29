@@ -1,3 +1,4 @@
+/** 지도 SDK 동시 적재, 인증 실패 이벤트, 재시도 가능한 초기화를 검증한다. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { NaverMapsApi } from "./naver-maps";
 

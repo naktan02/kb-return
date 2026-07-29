@@ -1,3 +1,4 @@
+/** 한국 좌표 범위와 데스크톱 안내 판정의 경계값을 검증한다. */
 import { describe, expect, it } from "vitest";
 import {
   isLikelyDesktopBrowser,

@@ -1,3 +1,5 @@
+"""합성 소비 봇의 허용 활동 선택, 중복 방지, LLM 폴백을 검증한다."""
+
 from __future__ import annotations
 
 import json

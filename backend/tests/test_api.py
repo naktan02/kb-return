@@ -1,3 +1,5 @@
+"""세션 생성부터 리플레이·카드·운영 API까지 공개 계약의 주요 흐름을 검증한다."""
+
 from __future__ import annotations
 
 import hashlib

@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * NAVER Maps 브라우저 SDK와 서버 정적 지도 폴백을 겹쳐 운용한다.
+ * 지도 객체·마커·이벤트 리스너의 생명주기를 React 상태와 분리해 관리하며,
+ * SDK가 실패해도 부모의 가맹점 목록과 카드 추천은 계속 사용할 수 있다.
+ */
 import { MapPinned } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MerchantPlace } from "@/lib/types";
@@ -45,11 +50,13 @@ export function MerchantMap({
   const staticMapUrl = `/api/v1/public/naver-map/static?${staticMapSearch.toString()}`;
 
   const clearMap = () => {
+    // NAVER 객체는 React가 자동 정리할 수 없는 외부 자원이다. 마커를 지도에서
+    // 분리하고 리스너·지도 참조를 비워 재진입 때 이전 객체가 남지 않게 한다.
     markersRef.current.forEach((marker) => {
       try {
         marker.setMap(null);
       } catch {
-        // An authorization failure can invalidate an SDK object mid-cleanup.
+        // 인증 실패 순간 SDK 객체가 이미 무효화될 수 있으므로 정리 오류는 무시한다.
       }
     });
     markersRef.current = [];
@@ -57,7 +64,7 @@ export function MerchantMap({
       userMarkerRef.current?.setMap(null);
       mapRef.current?.destroy();
     } catch {
-      // The static map remains available even when the dynamic SDK is invalid.
+      // 동적 SDK가 무효여도 아래 정적 지도 이미지는 계속 사용할 수 있다.
     }
     userMarkerRef.current = null;
     mapRef.current = null;
@@ -65,6 +72,8 @@ export function MerchantMap({
   };
 
   useEffect(() => {
+    // 지도 인스턴스는 마운트 때 한 번만 만든다. 중심점 변경은 아래 effect에서
+    // setCenter로 반영해야 매 위치 변경마다 SDK와 모든 마커를 다시 만들지 않는다.
     const clientId = getNaverMapsClientId();
     if (!clientId) {
       setMapError("가까운 지점과 카드 추천은 그대로 확인할 수 있어요.");
@@ -108,6 +117,7 @@ export function MerchantMap({
   }, []); // 지도 인스턴스는 한 번만 생성하고 이후 좌표는 별도 동기화한다.
 
   useEffect(() => {
+    // NAVER SDK의 전역 인증 실패 콜백을 컴포넌트 상태로 연결한다.
     const useStaticMap = () => {
       clearMap();
       setMapReady(false);
@@ -119,6 +129,7 @@ export function MerchantMap({
   }, []);
 
   useEffect(() => {
+    // 사용자 위치가 바뀌면 지도 중심과 현재 위치 마커만 교체한다.
     const maps = apiRef.current;
     const map = mapRef.current;
     if (!maps || !map) return;
@@ -135,6 +146,8 @@ export function MerchantMap({
   }, [center.lat, center.lng, locationKind, mapReady]);
 
   useEffect(() => {
+    // 가맹점 목록이나 선택 상태가 바뀔 때 마커와 클릭 리스너를 한 묶음으로
+    // 다시 만든다. 화면 성능과 SDK 객체 상한을 위해 서버 계약과 같은 150개로 제한한다.
     const maps = apiRef.current;
     const map = mapRef.current;
     if (!maps || !map) return;

@@ -1,1 +1,1 @@
-"""HTTP API surface."""
+"""인증·입력 검증·응답 조립을 담당하는 HTTP API 계층."""

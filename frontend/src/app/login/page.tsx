@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 네 가지 합성 고객 중 하나를 고르고 버튼 한 번으로 세션을 만드는 진입 화면이다.
+ * 아이디·비밀번호를 받지 않으며, 전환 애니메이션 중 중복 클릭을 막은 뒤
+ * 서버가 발급한 토큰과 사용자 정보만 브라우저 저장소에 보관한다.
+ */
 import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -54,12 +59,15 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   async function submit() {
+    // API 처리 중 중복 세션이 만들어지지 않도록 첫 클릭 이후 버튼을 잠근다.
+    // 토큰 저장이 끝난 뒤에만 leaving 상태를 켜 실패 화면이 쓸려나가지 않게 한다.
     if (loading) return;
     setLoading(true);
     setError(null);
     try {
       await startDemo(scenarioCode);
       setLeaving(true);
+      // 모션 감소 사용자는 즉시, 나머지는 노란 전환면이 화면을 덮는 시점에 이동한다.
       window.setTimeout(() => router.push("/workspace/return"), reduced ? 40 : 620);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "로그인하지 못했습니다.");

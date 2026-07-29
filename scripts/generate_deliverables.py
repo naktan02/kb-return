@@ -1,8 +1,13 @@
+"""앱과 같은 메시지·색상으로 발표자료, PDF, 카드뉴스를 재생성한다.
+
+생성 산출물은 수동 편집본이 아니라 이 스크립트를 단일 원천으로 삼는다. 실행 환경의
+KB 전용 WOFF를 읽거나 복사하지 않고, 배포 가능한 시스템 글꼴만 사용한다.
+"""
+
 from __future__ import annotations
 
 import shutil
 from pathlib import Path
-from typing import Iterable
 
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
@@ -19,6 +24,8 @@ from reportlab.pdfgen import canvas
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# 입력 자산과 출력 디렉터리를 저장소 루트 기준으로 고정해 실행 위치가 달라도
+# 다른 프로젝트 파일을 덮어쓰지 않게 한다.
 ARTIFACTS = ROOT / "artifacts"
 PDF_OUTPUT = ROOT / "output" / "pdf"
 SHOT_DIR = ROOT / "output" / "playwright" / "mobile"
@@ -113,15 +120,21 @@ SLIDES = [
 
 
 def ensure_dirs() -> None:
+    """생성물 디렉터리만 만들고 기존 제출 파일은 먼저 지우지 않는다."""
+
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     PDF_OUTPUT.mkdir(parents=True, exist_ok=True)
 
 
 def rgb(hex_value: str) -> RGBColor:
+    """공통 6자리 HEX를 python-pptx 색상 객체로 바꾼다."""
+
     return RGBColor.from_string(hex_value)
 
 
 def add_rect(slide, x, y, w, h, fill: str, radius: bool = False):
+    """테두리 없는 브랜드 면을 만들고 후속 텍스트 배치에 반환한다."""
+
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE
     shape = slide.shapes.add_shape(shape_type, x, y, w, h)
     shape.fill.solid()
@@ -142,6 +155,8 @@ def add_text(
     bold: bool = False,
     align=PP_ALIGN.LEFT,
 ):
+    """슬라이드 텍스트 상자의 글꼴·굵기·정렬을 일관되게 적용한다."""
+
     box = slide.shapes.add_textbox(x, y, w, h)
     frame = box.text_frame
     frame.clear()
@@ -160,6 +175,8 @@ def add_text(
 
 
 def crop_to_ratio(path: Path, ratio: float) -> Path:
+    """화면 캡처를 늘이지 않고 중앙 기준 목표 비율로 잘라 임시 파일에 둔다."""
+
     image = Image.open(path).convert("RGB")
     width, height = image.size
     current = width / height
@@ -177,6 +194,8 @@ def crop_to_ratio(path: Path, ratio: float) -> Path:
 
 
 def build_qr() -> Path:
+    """실서비스 URL을 가리키는 고대비 QR 이미지를 생성한다."""
+
     qr = qrcode.QRCode(version=None, box_size=10, border=1)
     qr.add_data(LIVE_URL)
     qr.make(fit=True)
@@ -187,12 +206,16 @@ def build_qr() -> Path:
 
 
 def add_slide_footer(slide, number: int, dark: bool) -> None:
+    """모든 발표 슬라이드에 저작권과 페이지 번호를 같은 위치에 넣는다."""
+
     color = WHITE if dark else CHARCOAL
     add_text(slide, "KB Re:Turn · KB AI Challenge 2026", Inches(0.62), Inches(7.12), Inches(4.8), Inches(0.22), 8, color, True)
     add_text(slide, f"{number:02d}", Inches(12.25), Inches(7.12), Inches(0.45), Inches(0.22), 8, color, True, PP_ALIGN.RIGHT)
 
 
 def build_ppt() -> Path:
+    """SLIDES 원고와 실제 앱 캡처로 16:9 발표자료를 만든다."""
+
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -251,8 +274,8 @@ def build_ppt() -> Path:
             shot = screenshots.get(idx)
             if shot and shot.exists():
                 crop = crop_to_ratio(shot, 0.56)
-                # Device-grade black edge: rounded chassis, display inset,
-                # sensor island, home indicator, and subtle side controls.
+                # 실제 기기처럼 보이도록 둥근 검은 섀시, 안쪽 화면, 센서 영역,
+                # 홈 인디케이터와 얇은 측면 버튼을 별도 레이어로 그린다.
                 add_rect(slide, Inches(8.14), Inches(0.30), Inches(3.56), Inches(6.18), "0A0A0A", True)
                 add_rect(slide, Inches(8.08), Inches(1.48), Inches(0.07), Inches(0.58), "171717", True)
                 add_rect(slide, Inches(8.08), Inches(2.20), Inches(0.07), Inches(0.82), "171717", True)
@@ -297,6 +320,8 @@ def build_ppt() -> Path:
 
 
 def pdf_text(c: canvas.Canvas, text: str, x: float, y: float, size: float, color: str, bold: bool = False) -> None:
+    """PDF에서 한글 등록 글꼴과 브랜드 색상을 적용해 한 줄을 그린다."""
+
     c.setFillColor(HexColor(f"#{color}"))
     c.setFont("KBPDF-Bold" if bold else "KBPDF", size)
     for line_idx, line in enumerate(text.splitlines()):
@@ -304,6 +329,8 @@ def pdf_text(c: canvas.Canvas, text: str, x: float, y: float, size: float, color
 
 
 def build_pdf() -> Path:
+    """발표자료와 같은 원고를 공유하는 인쇄용 PDF를 만든다."""
+
     pdfmetrics.registerFont(TTFont("KBPDF", str(FONT_REGULAR)))
     pdfmetrics.registerFont(TTFont("KBPDF-Bold", str(FONT_BOLD)))
     width, height = landscape((960, 540))
@@ -361,6 +388,8 @@ def build_pdf() -> Path:
 
 
 def fit_font(text: str, max_width: int, start: int, bold: bool = True) -> ImageFont.FreeTypeFont:
+    """카드뉴스 문장이 영역을 넘지 않을 때까지 글꼴 크기를 줄인다."""
+
     path = FONT_BOLD if bold else FONT_REGULAR
     size = start
     while size > 18:
@@ -372,6 +401,8 @@ def fit_font(text: str, max_width: int, start: int, bold: bool = True) -> ImageF
 
 
 def build_cardnews() -> Path:
+    """모바일 공유 비율 1080×1350의 개인화 혜택 카드뉴스를 만든다."""
+
     image = Image.new("RGB", (1080, 1350), f"#{IVORY}")
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 1080, 530), fill=f"#{KB_YELLOW}")
@@ -422,11 +453,15 @@ def build_cardnews() -> Path:
 
 
 def clean_temporary_files() -> None:
+    """중앙 크롭 등 재생성 가능한 임시 이미지만 제거한다."""
+
     for path in ARTIFACTS.glob("_*"):
         path.unlink(missing_ok=True)
 
 
 def main() -> None:
+    """발표자료·PDF·카드뉴스를 순서대로 생성하고 임시 파일을 정리한다."""
+
     ensure_dirs()
     ppt = build_ppt()
     pdf = build_pdf()

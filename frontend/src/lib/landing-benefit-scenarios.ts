@@ -1,3 +1,8 @@
+/**
+ * 소개 화면에서 순환하는 열 가지 검수 장면이다.
+ * 카드 코드·이미지·가맹점·금액·지도 좌표 비율을 한 객체에 묶어
+ * 거래 비교 영역과 지도 영역이 항상 같은 장면을 보여주게 한다.
+ */
 export type LandingBenefitScenario = {
   id: string;
   persona: string;

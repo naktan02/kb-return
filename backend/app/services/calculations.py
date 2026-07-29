@@ -1,3 +1,10 @@
+"""결제 이벤트 한 건을 원장·혜택 계산·후속 작업까지 일관되게 처리한다.
+
+수신 원장, 현재 상태 투영, 계산 결과, Outbox, 감사기록은 마지막 한 번의 commit으로
+저장한다. 이 경계를 나누면 결제는 남았지만 후속 안내가 사라질 수 있으므로 외부
+메시지 발행은 이 함수 안에서 직접 수행하지 않는다.
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -28,6 +35,8 @@ from app.infrastructure.models import (
 
 
 def payload_digest(payload: dict) -> str:
+    """키 순서와 날짜 표현을 정규화한 뒤 감사 가능한 SHA-256을 반환한다."""
+
     return hashlib.sha256(
         json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode()
     ).hexdigest()
@@ -41,6 +50,14 @@ async def ingest_and_calculate(
     request_id: str,
     previous_month_spend_krw: int = 450_000,
 ) -> tuple[PaymentTransactionEvent, BenefitCalculationRun, list[CandidateResult], bool]:
+    """결제 이벤트를 한 번만 업무 처리하고 계산 결과까지 원자적으로 저장한다.
+
+    마지막 bool은 이미 처리한 중복 요청인지 나타낸다. 중복인 경우 새 계산이나
+    메시지를 만들지 않고 최초 결과를 그대로 복원해 반환한다.
+    """
+
+    # PostgreSQL에서는 요청 사용자를 세션 변수로 전달해 RLS 조건을 활성화한다.
+    # SQLite 단위 테스트에는 해당 함수가 없으므로 dialect를 확인한 뒤 실행한다.
     if session.bind is not None and session.bind.dialect.name == "postgresql":
         await session.execute(
             text("SELECT set_config('app.current_user_id', :user_id, true)"),
@@ -52,6 +69,8 @@ async def ingest_and_calculate(
         )
     )
     if existing:
+        # 네트워크 재시도로 같은 요청이 들어와도 저장 행을 늘리지 않는다. 계산원장
+        # 최신 버전과 후보를 읽어 최초 요청과 같은 응답을 재구성한다.
         run = await session.scalar(
             select(BenefitCalculationRun)
             .where(BenefitCalculationRun.transaction_event_id == existing.id)
@@ -86,6 +105,8 @@ async def ingest_and_calculate(
         ]
         return existing, run, candidates, True
 
+    # payload_hash는 민감한 원문을 로그로 남기지 않고 같은 입력인지 확인하기 위한
+    # 값이다. Inbox와 수신 원장을 flush해 이후 행들이 안정적인 ID를 참조하게 한다.
     payload = event.model_dump(mode="json")
     digest = payload_digest(payload)
     transaction = PaymentTransactionEvent(
@@ -117,6 +138,8 @@ async def ingest_and_calculate(
     session.add(transaction)
     await session.flush()
 
+    # 취소·정정은 새 승인처럼 보이면 안 된다. 원승인 키로 현재 상태 투영을 찾아
+    # 최신 이벤트만 가리키게 하되, 앞서 저장한 이벤트 원장 행은 수정하지 않는다.
     projection_approval_id = (
         event.original_approval_id
         if event.event_type != EventType.APPROVAL and event.original_approval_id
@@ -145,6 +168,8 @@ async def ingest_and_calculate(
         )
     await session.flush()
 
+    # 엔진에는 원장 모델을 직접 넘기지 않고 정책 계산에 필요한 값만 담은 불변
+    # 컨텍스트를 전달한다. 취소금액은 음수일 수 있어 비교 계산 기준은 절댓값이다.
     tx_context = TransactionContext(
         transaction_id=transaction.id,
         merchant_name=event.merchant_name,
@@ -157,6 +182,8 @@ async def ingest_and_calculate(
     engine = BenefitEngine(catalog)
     candidates = engine.rank(tx_context)
     if event.event_type != EventType.APPROVAL:
+        # 취소·정정은 원거래의 효과를 되돌리는 사건이므로 신규 추천을 만들지 않는다.
+        # 후보 형태는 응답 계약을 유지하되 금액을 0으로 만들고 사유를 명시한다.
         candidates = [
             candidate.model_copy(
                 update={
@@ -194,6 +221,8 @@ async def ingest_and_calculate(
     session.add(run)
     await session.flush()
 
+    # 계산 결과를 JSON 한 덩어리로 저장하지 않고 카드별 불변 행으로 남겨 순위와
+    # 근거를 조회할 수 있게 한다. 재계산 시에는 기존 행 수정 대신 새 run을 만든다.
     for rank, candidate in enumerate(candidates, start=1):
         session.add(
             BenefitCalculationEntry(
@@ -212,6 +241,8 @@ async def ingest_and_calculate(
 
     if event.event_type == EventType.APPROVAL:
         current.processing_state = "CALCULATED"
+    # 외부 알림을 여기서 바로 보내지 않는다. 업무 데이터와 같은 트랜잭션에
+    # Outbox를 기록하면 commit 직후 프로세스가 종료돼도 워커가 다시 처리할 수 있다.
     outbox = OutboxMessage(
         aggregate_type="benefit_replay",
         aggregate_id=str(run.id),
@@ -227,6 +258,8 @@ async def ingest_and_calculate(
     )
     session.add(outbox)
 
+    # 감사 이벤트는 입력·출력 원문 대신 검증 가능한 해시와 식별자만 저장한다.
+    # 현재 구현의 시작 해시는 0이며, 후속 확장 시 사용자/집계 단위 체인으로 잇는다.
     previous_hash = "0" * 64
     audit_payload = {
         "transaction_id": str(transaction.id),
@@ -249,6 +282,7 @@ async def ingest_and_calculate(
             details=audit_payload,
         )
     )
+    # 이 commit 하나가 수신 원장, 계산원장, Outbox, 감사기록의 정합성 경계다.
     await session.commit()
     return transaction, run, candidates, False
 
@@ -256,6 +290,8 @@ async def ingest_and_calculate(
 async def get_replay_rows(
     session: AsyncSession, user_id: UUID
 ) -> list[tuple[BenefitCalculationRun, PaymentTransactionEvent]]:
+    """고객 소유권 조건으로 최신 혜택 내역과 원거래를 함께 조회한다."""
+
     rows = (
         await session.execute(
             select(BenefitCalculationRun, PaymentTransactionEvent)
@@ -273,6 +309,8 @@ async def get_replay_rows(
 async def get_replay_detail(
     session: AsyncSession, user_id: UUID, run_id: UUID, catalog: PolicyCatalog
 ) -> tuple[BenefitCalculationRun, PaymentTransactionEvent, list[CandidateResult]] | None:
+    """한 고객의 계산원장과 카드별 근거를 도메인 결과로 복원한다."""
+
     row = (
         await session.execute(
             select(BenefitCalculationRun, PaymentTransactionEvent)

@@ -1,7 +1,7 @@
 # KB Financial Group fonts are licensed runtime assets and must never enter Git.
 *.woff
 *.woff2
-fonts/
+/fonts/
 
 # Local previews and generated caches
 .asset-preview/

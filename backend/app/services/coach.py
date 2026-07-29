@@ -1,3 +1,9 @@
+"""사용자가 입력한 예정 소비를 보유 KB카드의 이용 구간에 맞춰 배분한다.
+
+입력한 총액을 넘는 지출을 만들지 않으며, 금액과 카드 코드는 규칙 기반으로
+확정한다. 자연어 모델을 붙이더라도 이 구조화된 결과를 변경할 수 없다.
+"""
+
 from __future__ import annotations
 
 import re
@@ -28,6 +34,8 @@ PERFORMANCE_GAPS = {
 
 
 def build_coach_plan(request: CoachPlanRequest) -> dict:
+    """자연어의 업종·금액 힌트를 허용된 카드 배분안으로 변환한다."""
+
     prompt = request.prompt.strip()
     selected = []
     seen = set()
@@ -36,6 +44,8 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
             selected.append((keyword, card_name, card_code))
             seen.add(card_code)
     if not selected:
+        # 업종 단서를 찾지 못해도 임의 상품을 생성하지 않고 검수된 생활비 기본
+        # 조합으로 안내한다.
         selected = [
             ("생활비", "My WE:SH 카드", "KB-MY-WISH"),
             ("나머지", "ALL 카드", "KB-ALL"),
@@ -45,6 +55,8 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
         int(value.replace(",", "")) * 10_000 for value in re.findall(r"(\d[\d,]*)\s*만", prompt)
     ]
     declared = sum(amounts)
+    # 문장에 적힌 합계가 API budget보다 크면 서버 budget을 상한으로 사용한다.
+    # 이후 나눗셈 나머지는 첫 배분에만 더해 총액 보존을 보장한다.
     budget = min(request.budget_krw, declared) if declared else request.budget_krw
     unit = budget // len(selected)
     remainder = budget - unit * len(selected)

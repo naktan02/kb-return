@@ -1,3 +1,7 @@
+/**
+ * 데이터 읽기 화면이 공유하는 로딩·오류 상태다.
+ * 오류 문구와 다시 시도 동작을 페이지마다 다르게 구현하지 않도록 한곳에 모은다.
+ */
 import { StarFriend } from "./brand";
 
 export function LoadingState({ label = "받을 수 있는 혜택을 찾고 있어요" }: { label?: string }) {

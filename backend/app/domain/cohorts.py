@@ -1,3 +1,10 @@
+"""공인 통계 기반 비교 그룹과 고객의 예상 혜택 위치를 계산한다.
+
+실사용자 분포를 보유하지 않은 상태에서 가짜 회원 수를 만들지 않는다. 공개된
+소비 규모·결제수단 통계를 기준 분포로 변환하고, 출처와 추정 방법을 응답에 함께
+전달할 수 있도록 원장을 유지한다.
+"""
+
 from __future__ import annotations
 
 import math
@@ -49,6 +56,8 @@ PUBLIC_SOURCE_LEDGER = (
 
 @dataclass(frozen=True)
 class PublicBenchmark:
+    """한 비교 그룹의 보정 중앙값과 공개 출처 연결정보."""
+
     code: str
     label: str
     source_available: bool
@@ -57,8 +66,8 @@ class PublicBenchmark:
     source_ids: tuple[str, ...]
 
 
-# These are outputs from replaying representative public-data spending baskets
-# against the versioned KB policy catalog. They are not KB member statistics.
+# 공공데이터의 대표 소비 바구니를 버전 고정 KB 정책에 적용한 결과다.
+# KB 회원 통계가 아니며 화면에서도 '공식 통계 기반 예상 위치'로만 표현한다.
 AGE_SIMULATION_OUTPUTS = {
     "20대": 55,
     "30대": 58,
@@ -75,12 +84,16 @@ ALL_SIMULATION_OUTPUT = 54
 
 
 def _top_percent(capture_rate: int, benchmark: PublicBenchmark) -> int:
+    """로지스틱 곡선으로 혜택 포착률을 상위 비율의 완만한 추정치로 바꾼다."""
+
     distance = (capture_rate - benchmark.simulated_capture_midpoint) / benchmark.spread
     percentile = round(100 / (1 + math.exp(distance)))
     return max(1, min(99, percentile))
 
 
 def _assessment(top_percent: int) -> str:
+    """수치만 제시하지 않고 고객이 이해할 수 있는 네 단계 문장으로 바꾼다."""
+
     if top_percent <= 20:
         return "공개 통계 그룹과 비교하면 혜택을 매우 잘 챙기는 편이에요."
     if top_percent <= 40:
@@ -91,6 +104,8 @@ def _assessment(top_percent: int) -> str:
 
 
 def _result(capture_rate: int, benchmark: PublicBenchmark) -> dict:
+    """표본 출처가 있는 그룹만 예상 위치를 만들고 방법·버전을 함께 반환한다."""
+
     if not benchmark.source_available:
         return {
             "code": benchmark.code,
@@ -120,6 +135,8 @@ def _result(capture_rate: int, benchmark: PublicBenchmark) -> dict:
 
 
 def build_benefit_cohorts(age_band: str, gender: str, capture_rate: int) -> list[dict]:
+    """연령대·성별·전체의 세 비교 그룹을 동일 계산 기준으로 만든다."""
+
     age_midpoint = AGE_SIMULATION_OUTPUTS.get(age_band)
     gender_midpoint = GENDER_SIMULATION_OUTPUTS.get(gender)
     all_midpoint = ALL_SIMULATION_OUTPUT

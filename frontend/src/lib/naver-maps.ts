@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * NAVER Maps SDK의 필요한 표면만 타입으로 선언하고 스크립트를 한 번만 적재한다.
+ * 동시에 여러 지도 컴포넌트가 요청해도 같은 Promise를 공유하며 인증 실패는
+ * 전역 이벤트로 전달해 정적 지도 폴백을 즉시 활성화한다.
+ */
 declare global {
   interface Window {
     naver?: { maps?: NaverMapsApi };
@@ -40,6 +45,8 @@ export const NAVER_MAP_AUTH_FAILURE_EVENT =
   "kbreturn:naver-map-auth-failure";
 
 export function getNaverMapsClientId(): string | null {
+  // 브라우저 지도 키는 공개 Client ID만 허용한다. Client Secret은 서버 프록시의
+  // 환경변수에서만 읽으며 NEXT_PUBLIC 변수로 만들지 않는다.
   return process.env.NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID?.trim() || null;
 }
 
@@ -51,6 +58,7 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
     return Promise.reject(new Error("간편 지도로 전환했습니다."));
   }
   if (window.naver?.maps) return Promise.resolve(window.naver.maps);
+  // 여러 컴포넌트가 동시에 진입해도 script 태그와 초기화 Promise는 하나만 쓴다.
   if (pending) return pending;
 
   pending = new Promise<NaverMapsApi>((resolve, reject) => {
@@ -87,6 +95,8 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
     };
 
     window.navermap_authFailure = () => {
+      // NAVER가 호출하는 전역 콜백을 앱 이벤트로 바꾸면 이미 마운트된 지도도
+      // 오류를 감지해 정적 이미지로 전환할 수 있다.
       authFailed = true;
       window.dispatchEvent(new Event(NAVER_MAP_AUTH_FAILURE_EVENT));
       fail("간편 지도로 전환했습니다.");
@@ -94,6 +104,8 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
 
     const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
     if (existing) {
+      // 이전 페이지가 삽입한 스크립트가 아직 로딩 중일 수 있어 새 태그를 만들지
+      // 않고 load 이벤트에 합류한다.
       if (window.naver?.maps) {
         window.setTimeout(finishFromWindow, 450);
       } else {

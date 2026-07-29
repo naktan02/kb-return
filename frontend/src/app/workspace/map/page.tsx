@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 현재 위치 주변 가맹점을 업종별로 찾고 보유 KB카드 1순위를 보여주는 화면이다.
+ * GPS가 없거나 한국 범위를 벗어난 좌표이면 KB국민은행 본점을 사용하며,
+ * 지도 렌더링 실패와 가맹점 추천 목록은 서로 독립적으로 동작한다.
+ */
 import {
   ChevronRight,
   LocateFixed,
@@ -44,6 +49,8 @@ const CATEGORY_OPTIONS = [
   ["local", "지역 가맹점"],
 ] as const;
 
+// fallback은 권한 거부·좌표 오류·위치 API 미지원 상태를 모두 포함한다.
+// locating을 별도 상태로 둬 GPS 확인 중에 본점 주소가 확정 위치처럼 보이지 않게 한다.
 type LocationMode = "fallback" | "locating" | "gps";
 
 export default function MapPage() {
@@ -74,6 +81,8 @@ export default function MapPage() {
   );
 
   const useFallbackLocation = useCallback(() => {
+    // 위치를 얻지 못한 상태에서도 빈 지도를 보이지 않고, 사전에 합의한
+    // KB국민은행 본점 주변 혜택처를 즉시 다시 조회한다.
     setCenter({
       lat: KB_HEADQUARTERS_LOCATION.lat,
       lng: KB_HEADQUARTERS_LOCATION.lng,
@@ -82,6 +91,8 @@ export default function MapPage() {
   }, []);
 
   const showDesktopGpsNotice = useCallback(() => {
+    // User-Agent와 fine pointer를 함께 보되 이 판정으로 GPS를 버리지는 않는다.
+    // 데스크톱 브라우저 위치가 네트워크 기반일 수 있음을 짧게 알리는 용도다.
     const hasFinePointer =
       typeof window.matchMedia === "function" &&
       window.matchMedia("(pointer: fine)").matches;
@@ -104,6 +115,8 @@ export default function MapPage() {
     setLocationMode("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        // 잘못된 0,0 좌표나 해외 네트워크 추정값으로 국내 가맹점 API를 호출하지
+        // 않도록 한국 서비스 범위를 먼저 확인한다.
         if (!isUsableKoreaCoordinate(coords.latitude, coords.longitude)) {
           useFallbackLocation();
           return;
@@ -118,6 +131,8 @@ export default function MapPage() {
   }, [showDesktopGpsNotice, useFallbackLocation]);
 
   useEffect(() => {
+    // 첫 진입 시 한 번 위치를 확인한다. locate는 useCallback으로 안정화되어
+    // 관련 정책이 바뀔 때만 다시 실행된다.
     locate();
   }, [locate]);
 
@@ -131,10 +146,14 @@ export default function MapPage() {
   );
 
   useEffect(() => {
+    // 반경·업종·중심점이 바뀌면 이전 가맹점 상세를 닫는다. 새 목록에 없는
+    // 선택 항목이 지도 위에 남아 보이는 상태 불일치를 방지한다.
     setSelected(null);
   }, [category, radiusM, center.lat, center.lng]);
 
   useEffect(() => {
+    // 모바일 바텀시트 아래에서 선택 결과가 가려질 수 있어 카드가 생긴 뒤에만
+    // 자연스럽게 보이는 영역으로 이동한다.
     if (!selected) return;
     selectedRecommendation.current?.scrollIntoView({
       behavior: "smooth",

@@ -1,3 +1,10 @@
+"""KB Re:Turn의 HTTP API를 사용자 업무 흐름 순서로 조립한다.
+
+이 모듈은 인증된 입력을 애플리케이션 서비스에 전달하고 화면용 응답을 만드는
+어댑터다. 혜택 금액은 여기서 계산하지 않으며, 정책 판정은 반드시
+``BenefitEngine`` 또는 해당 서비스를 거친 결과만 사용한다.
+"""
+
 from __future__ import annotations
 
 import asyncio
@@ -58,14 +65,25 @@ from app.services.synthetic_activity import public_scenarios
 router = APIRouter()
 
 
+# ---------------------------------------------------------------------------
+# 공통 응답 어댑터
+# ---------------------------------------------------------------------------
 def request_id_of(request: Request) -> str:
+    """미들웨어가 만든 요청 ID를 사용하고, 단위 호출 환경에서만 새 값을 만든다."""
+
     return str(getattr(request.state, "request_id", uuid4()))
 
 
 def transaction_card_view(transaction: PaymentTransactionEvent) -> dict:
+    """원장에 저장된 카드 식별자를 고객에게 공개 가능한 형태로 제한한다.
+
+    초기 스키마에서는 ``issuer_code``에 상품 코드가 저장된 행이 있다. 원장 행을
+    수정하지 않고도 과거 내역을 설명할 수 있도록 읽기 시점에만 호환 규칙을 둔다.
+    """
+
     comparison_catalog = get_comparison_catalog()
-    # `issuer_code` carried a product code in the first demo schema. Keep this
-    # read fallback so immutable legacy ledger rows remain explainable.
+    # 과거 원장의 issuer_code 상품 코드를 읽는 호환 분기다. 신규 저장은
+    # card_product_code를 사용하며, 이 분기를 쓰기 로직으로 되돌리지 않는다.
     product_code = transaction.card_product_code or (
         transaction.issuer_code if transaction.issuer_code in comparison_catalog.by_code else None
     )
@@ -86,6 +104,9 @@ def transaction_card_view(transaction: PaymentTransactionEvent) -> dict:
     return unknown_transaction_card(transaction.issuer_code)
 
 
+# ---------------------------------------------------------------------------
+# 살펴보기 진입: 합성 고객 선택과 독립 세션 발급
+# ---------------------------------------------------------------------------
 @router.post("/demo/session", response_model=DemoSessionResponse, status_code=201)
 async def demo_session(
     request: Request,
@@ -118,6 +139,9 @@ async def demo_scenarios() -> dict:
     return {"items": public_scenarios(), "synthetic": True}
 
 
+# ---------------------------------------------------------------------------
+# 결제 이벤트 수신: 서명 검증 후 단일 업무 트랜잭션으로 인계
+# ---------------------------------------------------------------------------
 @router.post("/internal/payment-events", status_code=202)
 async def payment_events(
     request: Request,
@@ -150,6 +174,9 @@ async def payment_events(
     }
 
 
+# ---------------------------------------------------------------------------
+# 놓친 혜택: 목록은 가볍게, 상세는 정책 근거와 계산 해시까지 제공
+# ---------------------------------------------------------------------------
 @router.get("/user/replays")
 async def replays(
     user_id: UUID = Depends(current_user_id),
@@ -231,6 +258,12 @@ async def replay_detail(
     }
 
 
+# ---------------------------------------------------------------------------
+# 혜택 내비게이터
+#
+# 현재는 시나리오의 보유 카드·이용금액을 읽기 응답으로 제공한다. 실제 원장 연계
+# 시에도 응답 계약은 유지하고, 계산은 별도 서비스에서 만든 월간 투영을 사용한다.
+# ---------------------------------------------------------------------------
 @router.get("/user/navigator")
 async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
     _ = user_id
@@ -275,6 +308,9 @@ async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
     }
 
 
+# 지도에서 공공데이터가 아직 적재되지 않았거나 좌표가 부족한 경우에도 핵심 흐름을
+# 확인할 수 있게 유지하는 검수된 기준 가맹점이다. 실제 응답에서는 DB 가맹점과
+# 합친 뒤 거리·업종 필터를 동일하게 적용하며, 이 목록을 실제 통계로 세지 않는다.
 PLACES = [
     {
         "id": "place-starbucks-gangnam",
@@ -471,6 +507,12 @@ PLACES = [
 
 
 def distance_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
+    """두 위경도 사이의 대권거리를 미터 정수로 반환한다.
+
+    반경 필터용 계산이므로 지구를 구로 보는 Haversine 공식을 사용한다. 경로 안내나
+    과금 거리처럼 도로망 정밀도가 필요한 용도로 재사용하지 않는다.
+    """
+
     earth_radius_m = 6_371_000
     lat_delta = math.radians(lat2 - lat1)
     lng_delta = math.radians(lng2 - lng1)
@@ -485,6 +527,13 @@ def owned_card_recommendation(
     owned_cards: list[str],
     merchant_category: str,
 ) -> tuple[str, str, int, str]:
+    """신규 발급 후보가 아닌 고객의 보유 KB카드 안에서 한 장을 고른다.
+
+    지도는 아직 결제금액을 알 수 없으므로 업종별 대표 금액으로 혜택 방향만
+    비교한다. 결제 직전 최종 한도·가맹점 분류 확인이 필요하다는 문구를 응답에
+    함께 제공한다.
+    """
+
     catalog = get_catalog()
     valid_cards = [catalog.by_code[code] for code in owned_cards if code in catalog.by_code]
     if not valid_cards:
@@ -533,6 +582,9 @@ def owned_card_recommendation(
     return best.card_code, best.card_name, best.expected_benefit_krw, reason
 
 
+# ---------------------------------------------------------------------------
+# 주변 혜택처: 공공데이터 + 기준 가맹점 → 거리·업종 → 보유 카드 1순위
+# ---------------------------------------------------------------------------
 @router.get("/user/merchant-map/places")
 async def merchant_places(
     user_id: UUID = Depends(current_user_id),
@@ -560,6 +612,8 @@ async def merchant_places(
             .limit(500)
         )
     ).all()
+    # 출처가 다른 두 목록을 먼저 같은 내부 모양으로 맞춘다. 이후 필터와 추천을 한
+    # 번만 적용해야 공공 가맹점과 기준 가맹점의 결과 기준이 달라지지 않는다.
     raw_items = [dict(item) for item in PLACES]
     for row in public_rows:
         category_code, category_label = normalize_merchant_category(
@@ -590,6 +644,8 @@ async def merchant_places(
         distance = distance_meters(lat, lng, float(item["lat"]), float(item["lng"]))
         if distance > radius_m:
             continue
+        # 카테고리 개수는 선택된 카테고리가 아니라 전체 반경을 기준으로 계산한다.
+        # 사용자가 필터를 바꿔도 탭의 숫자가 흔들리지 않게 하기 위한 순서다.
         category_entry = category_counts.setdefault(
             category_code,
             {"code": category_code, "label": category_label, "count": 0},
@@ -627,6 +683,8 @@ async def merchant_places(
     }
 
 
+# 정적 지도는 Client Secret을 브라우저에 보내지 않는 서버 폴백이다. ETag와 짧은
+# 캐시를 두어 지도 SDK 장애 중에도 매 요청마다 외부 API를 호출하지 않게 한다.
 @router.get(
     "/public/naver-map/static",
     response_class=Response,
@@ -681,6 +739,9 @@ async def merchant_recommendation(place_id: str, user_id: UUID = Depends(current
     }
 
 
+# ---------------------------------------------------------------------------
+# 소비 코치와 월간 리포트
+# ---------------------------------------------------------------------------
 @router.post("/user/coach/plans")
 async def coach_plan(
     payload: CoachPlanRequest,
@@ -752,6 +813,9 @@ async def monthly_report(
     }
 
 
+# ---------------------------------------------------------------------------
+# 카드 탐색과 고객 행동 이벤트
+# ---------------------------------------------------------------------------
 @router.get("/user/cards")
 async def cards(user_id: UUID = Depends(current_user_id)) -> dict:
     _ = user_id
@@ -815,6 +879,8 @@ async def recommendation_events(
     return {"accepted": True}
 
 
+# SSE는 계산 완료 알림의 연결 상태를 유지한다. 역방향 프록시 버퍼링을 끄고
+# heartbeat를 보내 중간 네트워크 장비가 유휴 연결을 종료하지 않게 한다.
 @router.get("/user/event-stream")
 async def event_stream(user_id: UUID = Depends(current_user_id)) -> StreamingResponse:
     async def events():
@@ -830,6 +896,12 @@ async def event_stream(user_id: UUID = Depends(current_user_id)) -> StreamingRes
     )
 
 
+# ---------------------------------------------------------------------------
+# 운영자 전용 조회·공공데이터 작업 요청
+#
+# 사용자 토큰과 별개인 내부 키를 요구한다. 비밀값 자체는 응답이나 로그에 남기지
+# 않으며, 동기화 요청은 Outbox로 넘겨 HTTP 요청이 외부 API 처리시간에 묶이지 않는다.
+# ---------------------------------------------------------------------------
 @router.get("/internal/reconciliation/today")
 async def reconciliation_snapshot(
     x_internal_key: str | None = Header(default=None),

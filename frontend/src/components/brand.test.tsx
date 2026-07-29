@@ -1,3 +1,4 @@
+/** 스타프렌즈 이름·이미지·그룹 구성이 허용된 브랜드 계약을 지키는지 검증한다. */
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { StarFriend, StarFriendsCrew } from "./brand";

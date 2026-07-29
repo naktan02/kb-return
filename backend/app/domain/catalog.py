@@ -1,3 +1,9 @@
+"""검수된 KB국민카드 정책 시드를 읽기 전용 카탈로그로 제공한다.
+
+런타임 웹 수집 결과로 정책이 바뀌지 않도록 배포 산출물의 JSON만 읽는다. 전체
+정책을 정규 직렬화한 해시는 계산 결과가 어떤 정책 묶음을 사용했는지 식별한다.
+"""
+
 from __future__ import annotations
 
 import hashlib
@@ -11,6 +17,8 @@ CATALOG_PATH = Path(__file__).resolve().parents[1] / "data" / "kb_cards.json"
 
 
 class PolicyCatalog:
+    """중복 없는 KB 상품 코드와 배포 정책 스냅샷."""
+
     def __init__(self, cards: list[CardPolicy]) -> None:
         self.cards = tuple(cards)
         self.by_code = {card.code: card for card in cards}
@@ -21,6 +29,8 @@ class PolicyCatalog:
 
     @classmethod
     def load(cls, path: Path = CATALOG_PATH) -> PolicyCatalog:
+        """정책 JSON을 검증하고 상품별 원문 해시를 다시 계산한다."""
+
         raw_cards = json.loads(path.read_text(encoding="utf-8"))
         cards: list[CardPolicy] = []
         for raw in raw_cards:
@@ -39,6 +49,8 @@ class PolicyCatalog:
 
     @property
     def snapshot_id(self) -> str:
+        """상품 코드·정책버전·원문 해시 전체를 대표하는 짧은 식별자."""
+
         payload = "|".join(
             f"{card.code}:{card.policy_version}:{card.source_sha256}" for card in self.cards
         )
@@ -47,4 +59,6 @@ class PolicyCatalog:
 
 @lru_cache
 def get_catalog() -> PolicyCatalog:
+    """프로세스 안에서 하나의 불변 카탈로그 인스턴스를 공유한다."""
+
     return PolicyCatalog.load()

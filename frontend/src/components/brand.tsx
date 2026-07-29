@@ -1,3 +1,7 @@
+/**
+ * KB 브랜드 표식과 스타프렌즈의 허용된 이미지·동작을 제공한다.
+ * 캐릭터 원본 자산은 변형하지 않고, 표정 선택과 움직임은 CSS 클래스만 조합한다.
+ */
 import Image from "next/image";
 import type { CSSProperties } from "react";
 

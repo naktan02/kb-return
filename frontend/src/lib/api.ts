@@ -1,3 +1,7 @@
+/**
+ * 브라우저 세션 저장과 모든 백엔드 호출을 담당하는 단일 진입점이다.
+ * 화면은 URL·Authorization 헤더·오류 응답 형식을 직접 다루지 않고 endpoints를 쓴다.
+ */
 import type {
   CardSummary,
   DemoSession,
@@ -12,6 +16,7 @@ const TOKEN_KEY = "kbreturn.demo.token";
 const USER_KEY = "kbreturn.demo.user";
 
 export function getToken(): string | null {
+  // 서버 렌더링 중에는 window가 없으므로 비로그인 상태로 취급한다.
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(TOKEN_KEY);
 }
@@ -31,6 +36,7 @@ export function clearSession(): void {
 export async function startDemo(
   scenarioCode: ScenarioCode = "young_professional",
 ): Promise<DemoSession> {
+  // 세션 생성 API는 아직 토큰이 없으므로 공통 api() 대신 직접 호출한다.
   const response = await fetch("/api/v1/demo/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -44,6 +50,8 @@ export async function startDemo(
 }
 
 async function apiError(response: Response): Promise<Error> {
+  // RFC 7807 detail/title을 우선 사용한다. 인증 오류는 오래된 토큰을 즉시 지워
+  // 다음 화면에서도 같은 실패 요청이 반복되지 않게 한다.
   const payload = await response.json().catch(() => ({}));
   const message =
     payload.detail ||
@@ -57,6 +65,7 @@ export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // 각 화면이 Authorization과 JSON 헤더를 중복 구현하지 않게 이 경계에서 합친다.
   const token = getToken();
   const headers = new Headers(options.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -78,6 +87,8 @@ export const endpoints = {
     radiusM?: number;
     category?: string;
   }) => {
+    // undefined와 'all'은 쿼리에서 빼 서버 기본값을 사용한다. 숫자는
+    // URLSearchParams가 안전하게 인코딩하며 위치 원문 문자열은 보내지 않는다.
     const search = new URLSearchParams();
     if (params?.lat !== undefined) search.set("lat", String(params.lat));
     if (params?.lng !== undefined) search.set("lng", String(params.lng));

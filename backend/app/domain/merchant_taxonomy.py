@@ -1,3 +1,9 @@
+"""공공데이터와 내부 가맹점의 업종 표현을 화면용 공통 분류로 정규화한다.
+
+제공처마다 다른 코드·한글 업종명을 그대로 UI에 노출하면 필터가 갈라지므로,
+좁고 안정적인 내부 코드와 고객에게 보일 한글 이름을 한 번에 반환한다.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -10,8 +16,8 @@ class MerchantCategory:
     keywords: tuple[str, ...]
 
 
-# KOMSCO and CardPicker source labels are both normalized through this ordered
-# taxonomy before filtering or benefit calculation.
+# 한국조폐공사와 CardPicker의 업종명은 필터·혜택 계산 전에 이 우선순위 분류표를
+# 함께 통과한다. 더 구체적인 키워드를 위에 두어 넓은 분류가 먼저 잡지 않게 한다.
 MERCHANT_CATEGORIES = (
     MerchantCategory("cafe", "카페", ("카페", "커피", "coffee")),
     MerchantCategory("convenience", "편의점", ("편의점", "cu ", "gs25", "세븐일레븐")),

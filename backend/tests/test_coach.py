@@ -1,3 +1,5 @@
+"""소비 코치가 입력 예산을 넘지 않고 허용된 KB카드만 배분하는지 검증한다."""
+
 from app.domain.types import CoachPlanRequest
 from app.services.coach import build_coach_plan
 

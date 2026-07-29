@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 고객의 결제별 놓친 혜택을 시간순으로 탐색하는 목록 화면이다.
+ * 목록은 요약 정보만 사용하고 정책 근거는 상세 화면에서 별도로 불러온다.
+ */
 import { ChevronRight, Filter, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";

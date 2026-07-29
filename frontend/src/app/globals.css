@@ -16,6 +16,11 @@
   font-display: swap;
 }
 
+/*
+ * 01. 디자인 토큰
+ * KB Yellow·Warm Gray·Ivory·Charcoal을 의미 변수로 두어 화면이 원색 코드를
+ * 반복하지 않게 한다. 최소 본문 크기는 --font-size-body-sm(14px) 아래로 내리지 않는다.
+ */
 :root {
   --kb-yellow: #ffbc00;
   --kb-yellow-soft: #ffd95c;
@@ -107,6 +112,7 @@ a {
   background: var(--kb-yellow);
 }
 
+/* 02. 공통 브랜드·버튼·짧은 레이블 */
 .kbBrand {
   display: inline-flex;
   align-items: center;
@@ -183,6 +189,10 @@ a {
   letter-spacing: 0.13em;
 }
 
+/*
+ * 03. 공개 소개 화면
+ * Hero → 결제 비교 → 이용 흐름 → 스타프렌즈 → 혜택 지도 → CTA 순서로 읽힌다.
+ */
 .landing {
   overflow: clip;
   background: var(--kb-white);
@@ -412,6 +422,7 @@ a {
   backdrop-filter: blur(8px);
 }
 
+/* 스타프렌즈 자산은 배경 위치로 자르지 않고 원본 한 장을 캐릭터별로 움직인다. */
 .starCoach {
   --pose: 1;
   --friend-image: url("/brand/starfriends-lamu.png");
@@ -523,6 +534,7 @@ a {
   transform-origin: center;
 }
 
+/* 실제 카드 이미지는 상품 비율을 유지하며 small/large 두 크기만 허용한다. */
 .cardVisual {
   position: relative;
   width: 220px;
@@ -558,6 +570,7 @@ a {
   font-weight: 700;
 }
 
+/* 열 가지 결제 장면 순환 비교 */
 .landingMoment {
   position: relative;
   padding: clamp(80px, 10vw, 150px) clamp(24px, 8vw, 130px);
@@ -812,6 +825,7 @@ a {
   white-space: nowrap;
 }
 
+/* 고객 언어로 압축한 세 단계 이용 흐름 */
 .landingSystem {
   padding: clamp(90px, 12vw, 180px) clamp(24px, 8vw, 130px);
   color: white;
@@ -886,6 +900,7 @@ a {
   line-height: 1.7;
 }
 
+/* 상황별 역할이 다른 스타프렌즈 소개 */
 .landingCrew {
   padding: clamp(90px, 11vw, 160px) clamp(24px, 8vw, 130px);
   overflow: hidden;
@@ -944,6 +959,7 @@ a {
   line-height: 1.55;
 }
 
+/* 여의도 혜택처를 탐색하는 소개용 지도 장면 */
 .landingMap {
   display: grid;
   grid-template-columns: minmax(0, 1.16fr) minmax(360px, 0.84fr);
@@ -1611,7 +1627,11 @@ a {
   font-style: normal;
 }
 
-/* App shell */
+/* 앱 공통 셸의 세부 선택자 */
+/*
+ * 04. 로그인 이후 공통 앱 셸
+ * 헤더와 하단 탐색은 모든 업무 화면에서 같은 높이·안전영역을 사용한다.
+ */
 .appCanvas {
   min-height: 100svh;
   padding-bottom: calc(68px + var(--safe-bottom));
@@ -1739,6 +1759,7 @@ a {
 }
 
 .standaloneLoading,
+/* 공통 로딩·오류 피드백 */
 .loadingState {
   display: flex;
   min-height: 100svh;
@@ -1831,6 +1852,10 @@ a {
   letter-spacing: -0.012em;
 }
 
+/*
+ * 05. 리턴 홈
+ * 이달 성과 → 최근 거래 → 다음 행동 순서로 한 화면에 한 가지 결정을 남긴다.
+ */
 .returnHero {
   position: relative;
   min-height: 320px;
@@ -2316,7 +2341,8 @@ a {
   font-weight: 800;
 }
 
-/* Replay lists and detail */
+/* 리플레이 목록과 상세의 공통 선택자 */
+/* 06. 혜택 리플레이 목록 */
 .listPage {
   padding-top: 0;
 }
@@ -2432,6 +2458,7 @@ a {
   font-size: 14px;
 }
 
+/* 07. 거래별 혜택 리플레이 상세와 계산 근거 */
 .transactionReceipt {
   padding: 34px 10px 40px;
   border-bottom: 1px solid var(--kb-line);
@@ -2852,7 +2879,11 @@ a {
   background: var(--kb-yellow);
 }
 
-/* Navigator */
+/* 혜택 내비게이터 세부 선택자 */
+/*
+ * 08. 혜택 내비게이터
+ * 카드별 실적 막대와 다음 달 혜택 조건을 세로 흐름으로 읽도록 구성한다.
+ */
 .navigatorLead {
   padding: 24px 4px 28px;
 }
@@ -3270,6 +3301,11 @@ a {
 }
 
 /* Map */
+/*
+ * 09. 주변 혜택 지도
+ * 지도는 화면 상단, 가맹점·카드 추천은 모바일 바텀시트에 두어 SDK 장애와
+ * 관계없이 핵심 정보를 읽을 수 있게 한다.
+ */
 .mapPage {
   min-height: calc(100svh - 145px);
   padding-bottom: 32px;
@@ -3776,7 +3812,8 @@ a {
   line-height: 1.4;
 }
 
-/* Coach */
+/* 소비 코치 세부 선택자 */
+/* 10. 미래 소비 코치 */
 .coachIntro {
   display: grid;
   grid-template-columns: 1fr 110px;
@@ -4027,7 +4064,8 @@ a {
   font-weight: 800;
 }
 
-/* Report */
+/* 월간 리포트 세부 선택자 */
+/* 11. 월간 혜택 리포트와 공개 통계 기반 비교 그룹 */
 .reportHero {
   position: relative;
   min-height: 390px;
@@ -4437,7 +4475,8 @@ a {
   font-weight: 800;
 }
 
-/* Card detail */
+/* 카드 상세 세부 선택자 */
+/* 12. 카드 상세·정책 출처·발급 이동 */
 .cardDetailHero {
   display: flex;
   padding: 27px 8px 42px;
@@ -4604,6 +4643,7 @@ a {
   text-align: center;
 }
 
+/* 13. 시나리오 선택과 원탭 로그인 전환 */
 .loginPage {
   position: relative;
   min-height: 100svh;
@@ -4894,6 +4934,7 @@ a {
   font-size: 16px;
 }
 
+/* 14. KB국민카드 상품 탐색 */
 .catalogPage {
   padding-bottom: 40px;
 }
@@ -5025,6 +5066,10 @@ a {
   color: var(--kb-positive);
 }
 
+/*
+ * 15. 반응형 재배치
+ * 840px 이하에서는 단순 축소가 아니라 읽는 순서를 세로로 바꾸고 터치 영역을 유지한다.
+ */
 @media (max-width: 840px) {
   .landingHero {
     min-height: 1030px;
@@ -5314,6 +5359,10 @@ a {
   }
 }
 
+/*
+ * 16. 모션 감소 접근성
+ * 정보 자체는 숨기지 않고 이동·반복 애니메이션만 즉시 상태로 바꾼다.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

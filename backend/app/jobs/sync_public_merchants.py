@@ -1,3 +1,5 @@
+"""공공 가맹점 동기화를 운영자가 직접 실행할 때 사용하는 작업 진입점."""
+
 from __future__ import annotations
 
 import asyncio

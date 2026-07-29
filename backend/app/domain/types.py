@@ -1,3 +1,10 @@
+"""API·서비스·정책 엔진이 함께 사용하는 업무 계약을 선언한다.
+
+Pydantic 모델은 단순 타입 힌트가 아니라 금액 범위, 이벤트 상태, 정책 필수값을
+입구에서 차단하는 계약이다. 필드를 바꾸면 OpenAPI와 프론트엔드 타입도 함께
+검토해야 한다.
+"""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -16,12 +23,16 @@ from pydantic import (
 
 
 class EventType(StrEnum):
+    """카드 승인 원장의 세 가지 사건 유형."""
+
     APPROVAL = "APPROVAL"
     CANCELLATION = "CANCELLATION"
     CORRECTION = "CORRECTION"
 
 
 class PaymentEventIn(BaseModel):
+    """외부 결제 수신 계약. 정의하지 않은 필드는 조용히 버리지 않고 거절한다."""
+
     model_config = ConfigDict(extra="forbid")
 
     source_system: str = Field(min_length=2, max_length=50)
@@ -66,6 +77,8 @@ class PaymentEventIn(BaseModel):
 
 
 class DemoSessionResponse(BaseModel):
+    """원탭 로그인 후 브라우저가 보관할 세션 정보."""
+
     access_token: str
     token_type: str = "bearer"
     expires_at: datetime
@@ -74,6 +87,8 @@ class DemoSessionResponse(BaseModel):
 
 
 class DemoSessionRequest(BaseModel):
+    """로그인 화면에서 선택 가능한 네 가지 합성 고객 코드."""
+
     scenario_code: Literal[
         "young_professional",
         "family_manager",
@@ -83,6 +98,8 @@ class DemoSessionRequest(BaseModel):
 
 
 class BenefitRule(BaseModel):
+    """정책 원문의 한 혜택 조건을 계산 가능한 필드로 정규화한 모델."""
+
     id: str
     label: str
     stack_group: str = "PRIMARY"
@@ -100,6 +117,8 @@ class BenefitRule(BaseModel):
 
 
 class CardPolicy(BaseModel):
+    """상품 기본정보·정책 출처·모든 혜택 규칙을 묶은 버전 단위."""
+
     code: str
     name: str
     card_type: str
@@ -118,6 +137,8 @@ class CardPolicy(BaseModel):
 
 
 class TransactionContext(BaseModel):
+    """정책 엔진이 거래를 평가하는 데 필요한 최소 입력."""
+
     transaction_id: UUID | None = None
     merchant_name: str
     merchant_category: str
@@ -129,6 +150,8 @@ class TransactionContext(BaseModel):
 
 
 class RuleTrace(BaseModel):
+    """규칙별 적용 여부와 할인한도 전후값을 설명하는 계산 흔적."""
+
     rule_id: str
     label: str
     outcome: str
@@ -140,6 +163,8 @@ class RuleTrace(BaseModel):
 
 
 class RecommendationSignal(BaseModel):
+    """카드 적합도 점수를 구성하는 공개 가능한 한 축."""
+
     code: str
     label: str
     score: int = Field(ge=0, le=100)
@@ -148,6 +173,8 @@ class RecommendationSignal(BaseModel):
 
 
 class RecommendationIntelligence(BaseModel):
+    """혜택 금액과 분리된 설명용 적합도 결과."""
+
     score: int = Field(ge=0, le=100)
     grade: str
     ready_for_application: bool
@@ -157,6 +184,8 @@ class RecommendationIntelligence(BaseModel):
 
 
 class CandidateResult(BaseModel):
+    """카드 한 종의 거래 혜택, 연간 가치, 정책 근거를 합친 결과."""
+
     card_code: str
     card_name: str
     card_type: str
@@ -176,10 +205,10 @@ class CandidateResult(BaseModel):
     @computed_field
     @property
     def intelligence(self) -> RecommendationIntelligence:
-        """Expose an explainable, amount-safe recommendation score.
+        """혜택 금액을 바꾸지 않는 설명 가능한 적합도 점수를 계산한다.
 
-        The feature weights are intentionally transparent. This score may order or
-        gate a recommendation, but it never changes a benefit amount.
+        가중치는 화면과 문서에서 확인할 수 있도록 고정한다. 이 점수는 발급 이동을
+        보류하거나 적합도를 설명할 수 있지만 정책 엔진이 만든 금액에는 관여하지 않는다.
         """
 
         annual_value_score = min(100, self.annual_net_benefit_krw * 100 // 60_000)
@@ -216,6 +245,8 @@ class CandidateResult(BaseModel):
             grade = "조금 더 지켜봐요"
 
         minimum_customer_value = max(30_000, self.annual_fee_krw * 2)
+        # 연회비가 높은 카드가 작은 단기 할인만으로 발급 추천되는 일을 막기 위해
+        # 최소 고객가치를 3만원과 연회비 2배 중 큰 값으로 둔다.
         ready_for_application = (
             score >= 70 and self.annual_net_benefit_krw >= minimum_customer_value
         )
@@ -263,11 +294,15 @@ class CandidateResult(BaseModel):
 
 
 class CoachPlanRequest(BaseModel):
+    """소비 코치의 자연어와 사용자가 정한 총예산."""
+
     prompt: str = Field(min_length=2, max_length=600)
     budget_krw: int = Field(default=300_000, ge=10_000, le=10_000_000)
 
 
 class RecommendationEventIn(BaseModel):
+    """추천 화면의 허용된 고객 행동만 받는 분석 이벤트."""
+
     replay_id: UUID | None = None
     card_code: str | None = None
     event_type: str = Field(pattern="^(IMPRESSION|OPEN|HIDE|SNOOZE|ACCEPT|APPLICATION_CTA)$")
@@ -275,6 +310,8 @@ class RecommendationEventIn(BaseModel):
 
 
 class PublicMerchantSyncRequest(BaseModel):
+    """운영자가 요청할 수 있는 공공데이터 동기화 범위와 안전 상한."""
+
     provider_code: str = Field(default="I0000004", min_length=2, max_length=30)
     criterion_date: str = Field(default="20230601", pattern=r"^\d{8}$")
     emd_codes: list[str] = Field(default_factory=lambda: ["11680108"], min_length=1, max_length=50)

@@ -1,5 +1,10 @@
 "use client";
 
+/**
+ * 결제 한 건에서 실제 받은 혜택과 KB카드 이용 시 혜택을 설명하는 핵심 화면이다.
+ * 거래·정책 스냅샷·규칙 흔적·계산 해시를 한 응답에서 사용해 요약과 상세 근거가
+ * 서로 다른 실행 결과를 가리키지 않게 한다.
+ */
 import {
   ArrowDown,
   ArrowUpRight,
@@ -31,6 +36,8 @@ export default function ReplayPage() {
   );
 
   async function trackCta(cardCode: string) {
+    // 행동 기록 실패가 고객의 카드 상세 이동을 막아서는 안 된다. 분석 이벤트는
+    // 최선 노력으로 보내고 호출부의 사용자 흐름은 계속 진행한다.
     await api("/api/v1/user/recommendation-events", {
       method: "POST",
       body: JSON.stringify({

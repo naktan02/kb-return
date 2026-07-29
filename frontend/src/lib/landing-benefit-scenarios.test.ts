@@ -1,3 +1,4 @@
+/** 소개 장면 열 종의 카드 이미지·금액·지도 위치 데이터가 완결됐는지 검증한다. */
 import { describe, expect, it } from "vitest";
 import { LANDING_BENEFIT_SCENARIOS } from "./landing-benefit-scenarios";
 
