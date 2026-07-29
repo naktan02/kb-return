@@ -66,6 +66,10 @@
 
 ---
 
+$$
+\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ PRODUCT\ VALUE\ \ }}}}
+$$
+
 ## 1. 한눈에 이해하기
 
 ### 고객에게 제공하는 가치
@@ -183,6 +187,10 @@ KB카드 이용 시 혜택 2,000원
 
 ---
 
+$$
+\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ AI\ \&\ DECISIONING\ \ }}}}
+$$
+
 ## 4. AI가 하는 일
 
 KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI가 강한 일과 금융 계산기가 반드시 맡아야 하는 일을 분리합니다.
@@ -200,10 +208,11 @@ KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI
 
 알고리즘 버전: `benefit-fit-2026.07.29.1`
 
-\[
-\text{AI 적합도} =
+$$
+\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ AI\ FIT\ }}}}
+\;=\;
 0.35L + 0.30T + 0.20H + 0.15C
-\]
+$$
 
 | 기호 | 신호 | 가중치 | 고객에게 보여주는 근거 |
 | --- | --- | ---: | --- |
@@ -346,6 +355,10 @@ AND
 ```
 
 ---
+
+$$
+\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ SYSTEM\ DESIGN\ \ }}}}
+$$
 
 ## 7. 시스템 설계와 핵심 흐름
 
@@ -599,6 +612,10 @@ flowchart TD
 > 공개데이터는 실제 KB 회원의 혜택 순위를 제공하지 않습니다. Re:Turn의 백분위는 공개 소비 구조에 KB카드 혜택을 적용한 **추정 결과**입니다.
 
 ---
+
+$$
+\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ TRUST\ \&\ CONTROL\ \ }}}}
+$$
 
 ## 10. 보안과 금융 정합성
 
