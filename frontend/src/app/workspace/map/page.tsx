@@ -6,7 +6,7 @@ import {
   MapPinned,
   ShieldCheck,
 } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
@@ -46,6 +46,7 @@ export default function MapPage() {
   const [category, setCategory] = useState("all");
   const [locationMode, setLocationMode] = useState<LocationMode>("default");
   const [selected, setSelected] = useState<MerchantPlace | null>(null);
+  const selectedRecommendation = useRef<HTMLElement>(null);
   const select = useCallback((place: MerchantPlace) => setSelected(place), []);
   const { data, loading, error, refresh } = useResource(
     () =>
@@ -81,6 +82,14 @@ export default function MapPage() {
   useEffect(() => {
     setSelected(null);
   }, [category, radiusM, center.lat, center.lng]);
+
+  useEffect(() => {
+    if (!selected) return;
+    selectedRecommendation.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+  }, [selected]);
 
   const categoryCount = (code: string) =>
     data?.categories.find((item) => item.code === code)?.count ?? 0;
@@ -147,6 +156,28 @@ export default function MapPage() {
               />
             </div>
 
+            {selected && (
+              <section className="selectedMerchant" ref={selectedRecommendation}>
+                <div className="selectedMerchantCard">
+                  <CardVisual
+                    name={selected.recommended_card}
+                    code={selected.card_code}
+                    accent="#5B55E7"
+                    size="small"
+                  />
+                </div>
+                <div>
+                  <span>{selected.name} 결제 추천</span>
+                  <h2>{selected.recommended_card}</h2>
+                  <p>{selected.reason}</p>
+                  <strong>보유카드 정책 기준 1순위</strong>
+                  {selected.source && (
+                    <small>출처 · 한국조폐공사 카드 가맹점 기본정보</small>
+                  )}
+                </div>
+              </section>
+            )}
+
             <div className="mapCategoryRail" aria-label="가맹점 업종 필터">
               {CATEGORY_OPTIONS.map(([code, label]) => (
                 <button
@@ -210,28 +241,6 @@ export default function MapPage() {
               </div>
             )}
           </section>
-
-          {selected && (
-            <section className="selectedMerchant">
-              <div className="selectedMerchantCard">
-                <CardVisual
-                  name={selected.recommended_card}
-                  code={selected.card_code}
-                  accent="#5B55E7"
-                  size="small"
-                />
-              </div>
-              <div>
-                <span>{selected.name} 결제 추천</span>
-                <h2>{selected.recommended_card}</h2>
-                <p>{selected.reason}</p>
-                <strong>보유카드 정책 기준 1순위</strong>
-                {selected.source && (
-                  <small>출처 · 한국조폐공사 카드 가맹점 기본정보</small>
-                )}
-              </div>
-            </section>
-          )}
         </div>
       )}
     </AppShell>

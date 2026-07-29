@@ -82,7 +82,7 @@ KB Re:Turn은 카드 승인 이벤트의 실제 수혜액과 거래시점 KB국�
 | 데이터 | PostgreSQL 16 + PostGIS, Redis |
 | 운영 | Nginx, Docker Compose, Cloudflare Tunnel |
 | AI | 로컬 컨텍스트 모델, OpenAI 호환 게이트웨이, strict JSON Schema, 감사 원장 |
-| 품질 | Pytest 143건, Vitest 6건, Ruff, TypeScript, Playwright |
+| 품질 | Pytest 143건, Vitest 8건, Ruff, TypeScript, Playwright |
 
 ## 로컬 실행
 

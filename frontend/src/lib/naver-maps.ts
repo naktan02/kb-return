@@ -4,7 +4,6 @@ declare global {
   interface Window {
     naver?: { maps?: NaverMapsApi };
     navermap_authFailure?: () => void;
-    __kbreturnNaverMapsReady__?: () => void;
   }
 }
 
@@ -48,55 +47,68 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
   if (pending) return pending;
 
   pending = new Promise<NaverMapsApi>((resolve, reject) => {
-    const callbackName = "__kbreturnNaverMapsReady__";
     const scriptId = "kbreturn-naver-maps-sdk";
     let settled = false;
-    const timeout = window.setTimeout(() => {
+    let timeout = 0;
+
+    const fail = (message: string) => {
       if (settled) return;
       settled = true;
+      window.clearTimeout(timeout);
+      delete window.navermap_authFailure;
       pending = null;
-      reject(new Error("네이버 지도 연결 시간이 초과되었습니다."));
+      reject(new Error(message));
+    };
+
+    timeout = window.setTimeout(() => {
+      fail("네이버 지도 연결 시간이 초과되었습니다.");
     }, 15_000);
 
     const finish = (maps: NaverMapsApi) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeout);
-      delete window.__kbreturnNaverMapsReady__;
       delete window.navermap_authFailure;
       resolve(maps);
     };
 
-    window.__kbreturnNaverMapsReady__ = () => {
+    const finishFromWindow = () => {
       const maps = window.naver?.maps;
-      if (maps) finish(maps);
+      if (maps) {
+        finish(maps);
+      } else {
+        fail("네이버 지도 SDK 초기화에 실패했습니다.");
+      }
     };
+
     window.navermap_authFailure = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeout);
-      pending = null;
-      reject(
-        new Error(
-          "네이버 지도 인증에 실패했습니다. 등록된 Web Service URL을 확인해 주세요.",
-        ),
+      fail(
+        "네이버 지도 인증에 실패했습니다. 등록된 Web Service URL을 확인해 주세요.",
       );
     };
 
-    if (document.getElementById(scriptId)) return;
+    const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
+    if (existing) {
+      if (window.naver?.maps) {
+        finish(window.naver.maps);
+      } else {
+        existing.addEventListener("load", finishFromWindow, { once: true });
+      }
+      return;
+    }
+
     const script = document.createElement("script");
     script.id = scriptId;
     script.async = true;
     script.src =
       "https://oapi.map.naver.com/openapi/v3/maps.js" +
-      `?ncpKeyId=${encodeURIComponent(clientId)}&callback=${callbackName}`;
-    script.onerror = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timeout);
-      pending = null;
-      reject(new Error("네이버 지도 SDK를 불러오지 못했습니다."));
-    };
+      `?ncpKeyId=${encodeURIComponent(clientId)}`;
+    script.addEventListener("load", finishFromWindow, { once: true });
+    script.addEventListener(
+      "error",
+      () => fail("네이버 지도 SDK를 불러오지 못했습니다."),
+      { once: true },
+    );
     document.head.appendChild(script);
   });
 
