@@ -668,7 +668,15 @@ async def merchant_places(
                 "reason": reason,
             }
         )
-    enriched_items.sort(key=lambda item: item["distance_m"])
+    # 개별 점포의 실제 좌표를 먼저 보여주고, 낮은 축척에서 얻은 상권 중심점은
+    # 탐색 폭을 넓히는 후순위 후보로 둔다. 지도 첫 화면의 위치 정확도를 지키면서
+    # CardPicker 원장의 넓은 상권 범위도 버리지 않는 순서다.
+    enriched_items.sort(
+        key=lambda item: (
+            item.get("location_precision") == "AREA_CENTER",
+            item["distance_m"],
+        )
+    )
     return {
         "center": {"lat": lat, "lng": lng},
         "radius_m": radius_m,
