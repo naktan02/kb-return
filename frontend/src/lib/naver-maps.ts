@@ -34,6 +34,10 @@ export type NaverMarker = {
 };
 
 let pending: Promise<NaverMapsApi> | null = null;
+let authFailed = false;
+
+export const NAVER_MAP_AUTH_FAILURE_EVENT =
+  "kbreturn:naver-map-auth-failure";
 
 export function getNaverMapsClientId(): string | null {
   return process.env.NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID?.trim() || null;
@@ -42,6 +46,9 @@ export function getNaverMapsClientId(): string | null {
 export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("네이버 지도는 브라우저에서만 실행됩니다."));
+  }
+  if (authFailed) {
+    return Promise.reject(new Error("간편 지도로 전환했습니다."));
   }
   if (window.naver?.maps) return Promise.resolve(window.naver.maps);
   if (pending) return pending;
@@ -55,7 +62,6 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeout);
-      delete window.navermap_authFailure;
       pending = null;
       reject(new Error(message));
     };
@@ -68,7 +74,6 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeout);
-      delete window.navermap_authFailure;
       resolve(maps);
     };
 
@@ -82,17 +87,21 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
     };
 
     window.navermap_authFailure = () => {
-      fail(
-        "네이버 지도 인증에 실패했습니다. 등록된 Web Service URL을 확인해 주세요.",
-      );
+      authFailed = true;
+      window.dispatchEvent(new Event(NAVER_MAP_AUTH_FAILURE_EVENT));
+      fail("간편 지도로 전환했습니다.");
     };
 
     const existing = document.getElementById(scriptId) as HTMLScriptElement | null;
     if (existing) {
       if (window.naver?.maps) {
-        finish(window.naver.maps);
+        window.setTimeout(finishFromWindow, 450);
       } else {
-        existing.addEventListener("load", finishFromWindow, { once: true });
+        existing.addEventListener(
+          "load",
+          () => window.setTimeout(finishFromWindow, 450),
+          { once: true },
+        );
       }
       return;
     }
@@ -103,7 +112,11 @@ export function loadNaverMapsApi(clientId: string): Promise<NaverMapsApi> {
     script.src =
       "https://oapi.map.naver.com/openapi/v3/maps.js" +
       `?ncpKeyId=${encodeURIComponent(clientId)}`;
-    script.addEventListener("load", finishFromWindow, { once: true });
+    script.addEventListener(
+      "load",
+      () => window.setTimeout(finishFromWindow, 450),
+      { once: true },
+    );
     script.addEventListener(
       "error",
       () => fail("네이버 지도 SDK를 불러오지 못했습니다."),

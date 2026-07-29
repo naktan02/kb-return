@@ -276,7 +276,7 @@ AND
 | Web | Next.js 16, React 19, TypeScript 5.9 | 서버 렌더링, 타입 안정성, 모바일 웹 성능 |
 | Motion | Motion 12 | reduced-motion을 지원하는 화면 전환·차트 애니메이션 |
 | UI | CSS Design Tokens, Lucide React | KB 색상 체계와 접근 가능한 아이콘 |
-| 지도 | NAVER Maps JavaScript API v3 | 국내 주소·가맹점 맥락과 GPS 주변 탐색 |
+| 지도 | NAVER Maps JavaScript API v3 + Static Map API | GPS 주변 탐색과 도메인·SDK 장애 시 지도 이미지 폴백 |
 | API | FastAPI 0.116, Pydantic 2.11 | OpenAPI, strict schema, 비동기 처리 |
 | Domain | Python 3.12, `Decimal`, 순수 함수 | 재현 가능한 금융 계산 |
 | ORM | SQLAlchemy 2 async, Alembic | 트랜잭션 경계와 확장 가능한 마이그레이션 |
@@ -421,7 +421,7 @@ flowchart TB
     DB --> Storage
 ```
 
-브라우저는 게이트웨이 한 곳으로만 진입합니다. API와 워커는 같은 도메인·정책 코드를 사용하고, DB·Redis·영속 데이터는 외부에 직접 공개하지 않습니다. 지도 SDK는 브라우저에서, 비밀키가 필요한 외부 연계는 서버에서 호출합니다.
+브라우저는 게이트웨이 한 곳으로만 진입합니다. API와 워커는 같은 도메인·정책 코드를 사용하고, DB·Redis·영속 데이터는 외부에 직접 공개하지 않습니다. 동적 지도 SDK는 브라우저에서 실행하고, SDK 인증이나 네트워크 문제가 감지되면 비밀키를 노출하지 않는 서버 프록시가 NAVER Static Map 이미지를 제공합니다. 가맹점 추천 목록은 지도 렌더링 상태와 분리해 계속 이용할 수 있습니다.
 
 ### 7.3 결제 처리 상태
 
@@ -528,6 +528,7 @@ flowchart TD
 | `GET` | `/api/v1/user/navigator` | 카드별 실적과 다음 구간 |
 | `GET` | `/api/v1/user/merchant-map/places` | GPS 주변 가맹점과 카테고리 |
 | `GET` | `/api/v1/user/merchant-map/places/{id}/recommendations` | 보유카드 가맹점 추천 |
+| `GET` | `/api/v1/public/naver-map/static` | 인증값을 서버에 보관하는 지도 이미지 폴백 |
 | `POST` | `/api/v1/user/coach/plans` | 자연어 소비계획 구조화 |
 | `GET` | `/api/v1/user/reports/monthly/{ym}` | 월간 혜택과 공개통계 추정 위치 |
 | `POST` | `/api/v1/user/recommendation-events` | 노출·열람·숨김·수락·발급 연결 이벤트 |

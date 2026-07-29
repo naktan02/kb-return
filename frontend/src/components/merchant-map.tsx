@@ -6,6 +6,7 @@ import type { MerchantPlace } from "@/lib/types";
 import {
   getNaverMapsClientId,
   loadNaverMapsApi,
+  NAVER_MAP_AUTH_FAILURE_EVENT,
   type NaverMap,
   type NaverMarker,
   type NaverMapsApi,
@@ -32,11 +33,41 @@ export function MerchantMap({
   const userMarkerRef = useRef<NaverMarker | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const selectedPlace = places.find((place) => place.id === selectedId);
+  const staticMapSearch = new URLSearchParams({
+    lat: String(center.lat),
+    lng: String(center.lng),
+  });
+  if (selectedPlace) {
+    staticMapSearch.set("selected_lat", String(selectedPlace.lat));
+    staticMapSearch.set("selected_lng", String(selectedPlace.lng));
+  }
+  const staticMapUrl = `/api/v1/public/naver-map/static?${staticMapSearch.toString()}`;
+
+  const clearMap = () => {
+    markersRef.current.forEach((marker) => {
+      try {
+        marker.setMap(null);
+      } catch {
+        // An authorization failure can invalidate an SDK object mid-cleanup.
+      }
+    });
+    markersRef.current = [];
+    try {
+      userMarkerRef.current?.setMap(null);
+      mapRef.current?.destroy();
+    } catch {
+      // The static map remains available even when the dynamic SDK is invalid.
+    }
+    userMarkerRef.current = null;
+    mapRef.current = null;
+    apiRef.current = null;
+  };
 
   useEffect(() => {
     const clientId = getNaverMapsClientId();
     if (!clientId) {
-      setMapError("네이버 지도 Client ID가 설정되지 않았습니다.");
+      setMapError("가까운 지점과 카드 추천은 그대로 확인할 수 있어요.");
       return;
     }
     let cancelled = false;
@@ -65,19 +96,27 @@ export function MerchantMap({
       })
       .catch((reason: unknown) => {
         if (!cancelled) {
-          setMapError(
-            reason instanceof Error ? reason.message : "지도를 불러오지 못했습니다.",
-          );
+          clearMap();
+          setMapReady(false);
+          setMapError("가까운 지점과 카드 추천은 그대로 확인할 수 있어요.");
         }
       });
     return () => {
       cancelled = true;
-      userMarkerRef.current?.setMap(null);
-      mapRef.current?.destroy();
-      mapRef.current = null;
-      apiRef.current = null;
+      clearMap();
     };
   }, []); // 지도 인스턴스는 한 번만 생성하고 이후 좌표는 별도 동기화한다.
+
+  useEffect(() => {
+    const useStaticMap = () => {
+      clearMap();
+      setMapReady(false);
+      setMapError("가까운 지점과 카드 추천은 그대로 확인할 수 있어요.");
+    };
+    window.addEventListener(NAVER_MAP_AUTH_FAILURE_EVENT, useStaticMap);
+    return () =>
+      window.removeEventListener(NAVER_MAP_AUTH_FAILURE_EVENT, useStaticMap);
+  }, []);
 
   useEffect(() => {
     const maps = apiRef.current;
@@ -130,11 +169,20 @@ export function MerchantMap({
 
   return (
     <div className="merchantMap" aria-label="네이버 가맹점 혜택 지도">
-      <div ref={container} className="naverMapCanvas" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="naverStaticMap"
+        src={staticMapUrl}
+        alt="현재 위치 주변 네이버 지도"
+      />
+      <div
+        ref={container}
+        className={`naverMapCanvas ${mapReady ? "ready" : ""}`}
+      />
       {mapError && (
         <div className="mapProviderError" role="status">
           <MapPinned size={20} />
-          <strong>지점 목록은 계속 확인할 수 있어요</strong>
+          <strong>간편 지도로 보여드리고 있어요</strong>
           <span>{mapError}</span>
         </div>
       )}

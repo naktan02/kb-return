@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import math
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,6 +49,10 @@ from app.services.calculations import (
 )
 from app.services.coach import build_coach_plan
 from app.services.demo import create_demo
+from app.services.naver_static_map import (
+    NaverStaticMapUnavailable,
+    fetch_naver_static_map,
+)
 from app.services.synthetic_activity import public_scenarios
 
 router = APIRouter()
@@ -620,6 +625,46 @@ async def merchant_places(
             "notice": "좌표가 확인된 공공데이터 가맹점만 지도에 표시합니다.",
         },
     }
+
+
+@router.get(
+    "/public/naver-map/static",
+    response_class=Response,
+    responses={
+        200: {"content": {"image/png": {}}, "description": "NAVER static map"},
+        503: {"description": "Map image temporarily unavailable"},
+    },
+)
+async def naver_static_map(
+    lat: float = Query(ge=33.0, le=39.0),
+    lng: float = Query(ge=124.0, le=132.0),
+    selected_lat: float | None = Query(default=None, ge=33.0, le=39.0),
+    selected_lng: float | None = Query(default=None, ge=124.0, le=132.0),
+) -> Response:
+    settings = get_settings()
+    try:
+        image = await fetch_naver_static_map(
+            client_id=settings.naver_maps_client_id,
+            client_secret=settings.naver_maps_client_secret.get_secret_value(),
+            center_lat=lat,
+            center_lng=lng,
+            selected_lat=selected_lat,
+            selected_lng=selected_lng,
+        )
+    except NaverStaticMapUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="지도를 잠시 불러오지 못했습니다.",
+        ) from exc
+    etag = hashlib.sha256(image).hexdigest()[:24]
+    return Response(
+        content=image,
+        media_type="image/png",
+        headers={
+            "Cache-Control": "public, max-age=300, stale-if-error=86400",
+            "ETag": f'"{etag}"',
+        },
+    )
 
 
 @router.get("/user/merchant-map/places/{place_id}/recommendations")
