@@ -178,6 +178,18 @@ a {
   background: var(--kb-white);
 }
 
+.landingProgress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 100;
+  height: 3px;
+  background: var(--kb-charcoal);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 36%);
+  transform-origin: 0 50%;
+}
+
 .landingHero {
   position: relative;
   min-height: 100svh;
@@ -232,11 +244,23 @@ a {
   letter-spacing: -0.075em;
 }
 
-.heroCopy h1 span {
-  display: block;
-  margin-bottom: 20px;
+.heroCopy h1 .heroTitleLine {
+  display: flex;
+  gap: 0.24em;
+  padding-bottom: 0.08em;
+  overflow: hidden;
   font-weight: 900;
   letter-spacing: -0.06em;
+}
+
+.heroCopy h1 .heroTitleAccent {
+  margin-bottom: 20px;
+}
+
+.heroCopy h1 .heroRiseWord {
+  display: inline-block;
+  flex: 0 0 auto;
+  will-change: transform, opacity;
 }
 
 .heroDescription {
@@ -360,13 +384,93 @@ a {
 
 .starCoach {
   --pose: 1;
+  --friend-image: url("/brand/starfriends-lamu.png");
   display: block;
   width: 150px;
   aspect-ratio: 190.5 / 256;
-  background-image: url("/brand/starfriends-bibi.png");
+  background-image: var(--friend-image);
   background-repeat: no-repeat;
   background-position: calc(var(--pose) * 33.333%) center;
   background-size: 400% 100%;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+
+.starFriendMotion--action {
+  animation: starAction 2.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.starFriendMotion--curious {
+  animation: starCurious 3.2s ease-in-out infinite;
+}
+
+.starFriendMotion--care {
+  animation: starCare 3.6s ease-in-out infinite;
+}
+
+.starFriendMotion--groove {
+  animation: starGroove 2.8s ease-in-out infinite;
+}
+
+.starFriendMotion--grow {
+  animation: starGrow 4.1s ease-in-out infinite;
+}
+
+@keyframes starAction {
+  0%,
+  72%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  78% {
+    transform: translateY(-9px) rotate(-3deg);
+  }
+  86% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+@keyframes starCurious {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0);
+  }
+  44% {
+    transform: translateX(-4px) rotate(-4deg);
+  }
+  58% {
+    transform: translateX(4px) rotate(5deg);
+  }
+}
+
+@keyframes starCare {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.025);
+  }
+}
+
+@keyframes starGroove {
+  0%,
+  100% {
+    transform: rotate(-3deg) translateY(0);
+  }
+  50% {
+    transform: rotate(4deg) translateY(-4px);
+  }
+}
+
+@keyframes starGrow {
+  0%,
+  100% {
+    transform: scale(0.97) translateY(2px);
+  }
+  50% {
+    transform: scale(1.035) translateY(-3px);
+  }
 }
 
 .heroCoach {
@@ -497,7 +601,7 @@ a {
 .sectionLead h2 {
   margin: 0;
   font-size: clamp(36px, 5vw, 74px);
-  font-weight: 500;
+  font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.065em;
 }
@@ -556,6 +660,64 @@ a {
   color: #aaa69e;
   font-size: 14px;
   line-height: 1.7;
+}
+
+.landingCrew {
+  padding: clamp(90px, 11vw, 160px) clamp(24px, 8vw, 130px);
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 10%, rgb(255 188 0 / 22%), transparent 28%),
+    var(--kb-ivory);
+}
+
+.landingCrew .sectionLead > p:last-child {
+  color: var(--kb-gray);
+}
+
+.starFriendsCrew {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: clamp(56px, 7vw, 100px);
+  border-top: 1px solid var(--kb-line);
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.starFriendsCrew article {
+  display: flex;
+  min-width: 0;
+  padding: 36px 22px 32px;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1px solid var(--kb-line);
+  text-align: center;
+  transition: background 220ms ease, transform 220ms ease;
+}
+
+.starFriendsCrew article:last-child {
+  border-right: 0;
+}
+
+.starFriendsCrew article:hover {
+  background: rgb(255 255 255 / 72%);
+  transform: translateY(-7px);
+}
+
+.starFriendsCrew .starFriend {
+  width: min(124px, 100%);
+  margin-bottom: 18px;
+  filter: drop-shadow(0 13px 11px rgb(38 38 38 / 10%));
+}
+
+.starFriendsCrew strong {
+  font-size: 16px;
+}
+
+.starFriendsCrew span:last-child {
+  max-width: 150px;
+  margin-top: 8px;
+  color: var(--kb-gray);
+  font-size: 11px;
+  line-height: 1.55;
 }
 
 .landingMap {
@@ -715,7 +877,7 @@ a {
   max-width: 760px;
   margin: 22px 0 0;
   font-size: clamp(35px, 4.5vw, 68px);
-  font-weight: 500;
+  font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.065em;
 }
@@ -1752,7 +1914,7 @@ a {
 .navigatorLead h1 {
   margin: 12px 0 0;
   font-size: 34px;
-  font-weight: 500;
+  font-weight: 900;
   line-height: 1.13;
   letter-spacing: -0.055em;
 }
@@ -1765,7 +1927,7 @@ a {
 
 .guidanceBanner {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr 58px;
   align-items: start;
   padding: 22px;
   gap: 14px;
@@ -1829,6 +1991,14 @@ a {
 .navigatorCardHead > div > span {
   color: var(--kb-warm-gray);
   font-size: 9px;
+}
+
+.navigatorFriend {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  width: 58px;
+  align-self: end;
+  filter: drop-shadow(0 7px 6px rgb(38 38 38 / 12%));
 }
 
 .navigatorCardHead h2 {
@@ -2110,6 +2280,12 @@ a {
   color: #9a6800;
 }
 
+.mapFriend {
+  width: 62px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 7px 6px rgb(38 38 38 / 10%));
+}
+
 .merchantScroller {
   display: flex;
   margin: 20px -18px 0;
@@ -2365,10 +2541,20 @@ a {
 }
 
 .coachPlanHead {
+  position: relative;
   padding: 26px;
+  padding-right: 94px;
   border-radius: 24px 24px 0 0;
   color: white;
   background: var(--kb-charcoal);
+}
+
+.coachPlanFriend {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  width: 70px;
+  filter: drop-shadow(0 8px 7px rgb(0 0 0 / 24%));
 }
 
 .coachPlanHead span {
@@ -2898,10 +3084,41 @@ a {
 }
 
 .loginPage {
+  position: relative;
   min-height: 100svh;
+  overflow: hidden;
   background:
     radial-gradient(circle at 80% 20%, rgb(255 188 0 / 24%), transparent 28%),
     var(--kb-ivory);
+  transition: background 400ms ease;
+}
+
+.loginPage.isAuthenticating {
+  background:
+    radial-gradient(circle at 72% 24%, rgb(255 188 0 / 52%), transparent 34%),
+    var(--kb-ivory);
+}
+
+.loginTransitionSweep {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--kb-dark);
+  background: var(--kb-yellow);
+  clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%, 12% 50%);
+}
+
+.loginTransitionSweep svg {
+  width: 28px;
+  height: 28px;
+}
+
+.loginTransitionSweep strong {
+  font-size: 22px;
 }
 
 .loginPage > header {
@@ -2937,6 +3154,11 @@ a {
 .loginCharacter {
   width: 112px;
   margin: 0 0 28px auto;
+}
+
+.loginCharacter .starFriend {
+  width: 112px;
+  filter: drop-shadow(0 12px 10px rgb(38 38 38 / 10%));
 }
 
 .loginEyebrow,
@@ -2996,6 +3218,20 @@ a {
   border-radius: 16px;
   background: var(--kb-yellow);
   font-weight: 900;
+}
+
+.loginButtonSingle {
+  width: 100%;
+  height: 64px;
+  margin-top: 12px;
+  border-radius: 999px;
+  box-shadow: 0 14px 34px rgb(38 38 38 / 12%);
+}
+
+.loginButtonSingle > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .inlineError {
@@ -3262,8 +3498,8 @@ a {
   }
 
   .heroCoach {
-    top: 58%;
-    left: 62%;
+    top: 27%;
+    left: 68%;
     width: 93px;
   }
 
@@ -3311,6 +3547,30 @@ a {
 
   .systemFlow svg {
     margin: 30px 0 18px;
+  }
+
+  .landingCrew {
+    padding: 90px 24px;
+  }
+
+  .starFriendsCrew {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(170px, 62vw);
+    margin-right: -24px;
+    padding-right: 24px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory;
+    scrollbar-width: none;
+  }
+
+  .starFriendsCrew::-webkit-scrollbar {
+    display: none;
+  }
+
+  .starFriendsCrew article {
+    scroll-snap-align: start;
   }
 
   .landingMap {

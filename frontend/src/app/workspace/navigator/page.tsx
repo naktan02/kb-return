@@ -2,6 +2,7 @@
 
 import { ChevronRight, CircleCheck, Info, Sparkles, Target } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { useResource } from "@/hooks/use-resource";
@@ -35,6 +36,12 @@ export default function NavigatorPage() {
               <p>{data.guidance.body}</p>
             </div>
             <span>추가 지출 0원</span>
+            <StarFriend
+              friend="kiki"
+              pose={1}
+              motion="action"
+              className="navigatorFriend"
+            />
           </section>
 
           {data.cards.map((card) => {
@@ -119,4 +126,3 @@ export default function NavigatorPage() {
     </AppShell>
   );
 }
-

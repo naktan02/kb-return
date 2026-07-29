@@ -3,7 +3,7 @@
 import { Download, LockKeyhole, Sparkles, TrendingUp } from "lucide-react";
 import { useParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { StarCoach } from "@/components/brand";
+import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { useResource } from "@/hooks/use-resource";
 import { api } from "@/lib/api";
@@ -96,7 +96,7 @@ export default function ReportPage() {
               <strong>{data.capture_rate}%</strong> 챙겼어요
             </h1>
             <p>{data.character.message}</p>
-            <StarCoach pose={1} />
+            <StarFriend friend="collie" pose={1} motion="grow" />
             <div className="reportDelta">
               <TrendingUp size={17} />
               지난달보다 +{data.capture_rate - data.previous_month_capture_rate}%p
@@ -175,4 +175,3 @@ export default function ReportPage() {
     </AppShell>
   );
 }
-

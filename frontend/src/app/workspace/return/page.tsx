@@ -13,7 +13,7 @@ import {
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
-import { StarCoach } from "@/components/brand";
+import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { ProgressRing } from "@/components/progress-ring";
 import { useResource } from "@/hooks/use-resource";
@@ -54,7 +54,12 @@ export default function ReturnHome() {
                 월간 성적표 <ChevronRight size={16} />
               </button>
             </div>
-            <StarCoach pose={1} className="returnCoach" />
+            <StarFriend
+              friend="bibi"
+              pose={1}
+              motion="care"
+              className="returnCoach"
+            />
             <i className="benefitShard shardOne" />
             <i className="benefitShard shardTwo" />
           </section>

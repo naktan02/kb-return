@@ -54,8 +54,8 @@ SLIDES = [
         ["실제 혜택 0원", "KB 예상 혜택 2,000원", "놓친 혜택 +2,000원"],
     ),
     (
-        "90초 안에 완주하는\n모바일 고객 여정",
-        "원탭 데모 → 건별 리플레이 → 월간 누적 → 다음 방문 카드 → 소비 코치 → 발급하러 가기",
+        "한 번에 이어지는\n모바일 고객 여정",
+        "살펴보기 → 로그인 → 리플레이 → 월간 누적 → 지도 → 소비 코치 → 발급하러 가기",
         ["한 화면 한 행동", "실제 카드 이미지", "굵은 숫자 계층"],
     ),
     (
@@ -89,9 +89,9 @@ SLIDES = [
         ["과소비 방지", "보유 카드 우선", "한도 소진율"],
     ),
     (
-        "비비는 광고 캐릭터가 아닌\n금융습관 코치",
-        "놓치면 아쉬워하고, 잘 챙기면 월말 성적표와 보상을 전달합니다. 비교 집단은 30명 미만일 때 비공개 처리합니다.",
-        ["혜택 포착률", "월간 순혜택", "동년배 백분위"],
+        "다섯 스타프렌즈가\n금융습관을 함께 코칭",
+        "키키는 행동, 아거는 탐색, 비비는 배려, 라무는 긍정, 콜리는 성장을 맡아 혜택 상태에 따라 움직이고 반응합니다.",
+        ["역할 기반 캐릭터", "상태 반응 모션", "동년배 백분위"],
     ),
     (
         "모듈러 모놀리스로\n빠르고 안전하게 출시",
@@ -101,11 +101,11 @@ SLIDES = [
     (
         "평가 기준 100점을\n구현 장면으로 증명",
         "문제 정의 15 · 활용 가능성 15 · 창의성/효과 20 · 기술 적정성 20 · 계획 구체성 15 · 실현 가능성 15",
-        ["137 backend tests", "4 frontend tests", "Playwright E2E"],
+        ["137 backend tests", "6 frontend tests", "Playwright E2E"],
     ),
     (
         "놓친 혜택을\n다음 행동으로 되돌립니다.",
-        "지금 모바일 실서비스에서 KB Re:Turn의 90초 데모를 확인해 보세요.",
+        "지금 모바일 실서비스에서 KB Re:Turn의 핵심 흐름을 살펴보세요.",
         ["kbreturn.825722.xyz", "KB AI Challenge 2026"],
     ),
 ]
@@ -234,7 +234,7 @@ def build_ppt() -> Path:
             slide.shapes.add_picture(str(qr_path), Inches(9.1), Inches(1.3), width=Inches(2.75), height=Inches(2.75))
             add_text(slide, LIVE_URL.replace("https://", ""), Inches(8.3), Inches(4.25), Inches(4.3), Inches(0.5), 16, CHARCOAL, True, PP_ALIGN.CENTER)
             add_rect(slide, Inches(8.85), Inches(5.02), Inches(3.2), Inches(0.64), CHARCOAL, True)
-            add_text(slide, "90초 데모 시작", Inches(8.85), Inches(5.05), Inches(3.2), Inches(0.6), 15, WHITE, True, PP_ALIGN.CENTER)
+            add_text(slide, "살펴보러 가기", Inches(8.85), Inches(5.05), Inches(3.2), Inches(0.6), 15, WHITE, True, PP_ALIGN.CENTER)
         else:
             ink = WHITE if dark else CHARCOAL
             muted = "C6C0B7" if dark else WARM_GRAY

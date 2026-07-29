@@ -1,10 +1,10 @@
-import { StarCoach } from "./brand";
+import { StarFriend } from "./brand";
 
 export function LoadingState({ label = "혜택을 계산하고 있어요" }: { label?: string }) {
   return (
     <div className="loadingState" role="status">
       <div className="loadingOrbit">
-        <StarCoach pose={1} />
+        <StarFriend friend="ager" pose={2} motion="curious" />
       </div>
       <strong>{label}</strong>
       <span>30종 KB국민카드 정책을 같은 기준으로 비교합니다.</span>
@@ -31,4 +31,3 @@ export function ErrorState({
     </div>
   );
 }
-

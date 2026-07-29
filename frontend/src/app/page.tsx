@@ -3,7 +3,6 @@
 import {
   ArrowRight,
   Check,
-  ChevronRight,
   Database,
   Fingerprint,
   MapPinned,
@@ -11,33 +10,78 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion, useScroll } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { KBBrand, StarCoach } from "@/components/brand";
+import { KBBrand, StarFriend, StarFriendsCrew } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
-import { startDemo } from "@/lib/api";
+
+function RisingLine({
+  text,
+  line,
+  accent = false,
+  reduced,
+}: {
+  text: string;
+  line: number;
+  accent?: boolean;
+  reduced: boolean | null;
+}) {
+  return (
+    <span className={`heroTitleLine ${accent ? "heroTitleAccent" : ""}`}>
+      {text.split(" ").map((word, index) => (
+        <motion.span
+          className="heroRiseWord"
+          key={`${word}-${index}`}
+          initial={reduced ? false : { opacity: 0, y: "118%", rotate: 2 }}
+          animate={{ opacity: 1, y: "0%", rotate: 0 }}
+          transition={{
+            delay: 0.12 + line * 0.13 + index * 0.07,
+            duration: 0.72,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+        >
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+function RevealHeading({
+  children,
+  reduced,
+}: {
+  children: string;
+  reduced: boolean | null;
+}) {
+  return (
+    <motion.h2
+      initial={reduced ? false : { opacity: 0, y: 44, filter: "blur(7px)" }}
+      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      viewport={{ once: true, amount: 0.55 }}
+      transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.h2>
+  );
+}
 
 export default function LandingPage() {
   const router = useRouter();
   const reduced = useReducedMotion();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { scrollYProgress } = useScroll();
 
-  async function enterDemo() {
-    setLoading(true);
-    setError(null);
-    try {
-      const session = await startDemo();
-      router.push(`/workspace/replay/${session.first_replay_id}`);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "데모를 시작하지 못했습니다.");
-      setLoading(false);
-    }
+  function enterExperience() {
+    router.push("/login");
   }
 
   return (
     <main className="landing">
+      <motion.div
+        className="landingProgress"
+        style={{ scaleX: reduced ? 0 : scrollYProgress }}
+        aria-hidden="true"
+      />
       <section className="landingHero">
         <header className="landingNav">
           <KBBrand />
@@ -55,10 +99,10 @@ export default function LandingPage() {
         >
           <p className="eyebrow">KB AI Challenge · Benefit Intelligence</p>
           <h1>
-            <span>KB Re:Turn</span>
-            놓친 혜택을
-            <br />
-            결제 순간 되돌려요.
+            <RisingLine text="KB Re:Turn" line={0} accent reduced={reduced} />
+            <RisingLine text="놓친 혜택을" line={1} reduced={reduced} />
+            <RisingLine text="결제 순간" line={2} reduced={reduced} />
+            <RisingLine text="되돌려요." line={3} reduced={reduced} />
           </h1>
           <p className="heroDescription">
             타사 카드 결제와 30종 KB국민카드 정책을 같은 기준으로 재생해,
@@ -68,21 +112,12 @@ export default function LandingPage() {
             <button
               className="primaryButton heroButton"
               type="button"
-              onClick={enterDemo}
-              disabled={loading}
+              onClick={enterExperience}
             >
-              {loading ? "혜택 원장 준비 중…" : "90초 데모 시작"}
-              {!loading && <ArrowRight size={19} />}
-            </button>
-            <button
-              className="textButton"
-              type="button"
-              onClick={() => router.push("/login")}
-            >
-              일반 로그인 <ChevronRight size={17} />
+              살펴보러 가기
+              <ArrowRight size={19} />
             </button>
           </div>
-          {error && <p className="inlineError">{error}</p>}
           <p className="syntheticNotice">
             <Fingerprint size={14} />
             개인정보 없는 합성 결제내역으로 체험합니다.
@@ -99,17 +134,34 @@ export default function LandingPage() {
             <i />
             <i />
           </motion.div>
-          <div className="heroBenefit">
+          <motion.div
+            className="heroBenefit"
+            animate={reduced ? undefined : { y: [0, -8, 0], scale: [1, 1.025, 1] }}
+            transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
+          >
             <span>이번 결제에서</span>
             <strong>+2,000원</strong>
             <small>돌려받을 수 있었어요</small>
-          </div>
-          <StarCoach pose={1} className="heroCoach" />
+          </motion.div>
+          <StarFriend
+            friend="kiki"
+            pose={1}
+            motion="action"
+            className="heroCoach"
+          />
           <motion.div
             className="heroCardVisual"
             initial={reduced ? false : { opacity: 0, rotate: 8, y: 32 }}
-            animate={{ opacity: 1, rotate: -6, y: 0 }}
-            transition={{ delay: 0.32, duration: 0.7 }}
+            animate={
+              reduced
+                ? { opacity: 1, rotate: -6, y: 0 }
+                : { opacity: 1, rotate: [-6, -3.5, -6], y: [0, -9, 0] }
+            }
+            transition={{
+              opacity: { delay: 0.32, duration: 0.7 },
+              rotate: { delay: 0.32, duration: 5.4, repeat: Infinity, ease: "easeInOut" },
+              y: { delay: 0.32, duration: 5.4, repeat: Infinity, ease: "easeInOut" },
+            }}
           >
             <CardVisual
               name="노리2 체크카드"
@@ -127,7 +179,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="landingMoment">
+      <motion.section
+        className="landingMoment"
+        initial={reduced ? false : { opacity: 0, y: 56 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.28 }}
+        transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
+      >
         <div className="momentMeta">
           <span>18분 전 · 스타벅스 강남R점</span>
           <strong>타사 카드 20,000원</strong>
@@ -147,40 +205,88 @@ export default function LandingPage() {
           노리2 체크카드의 커피 10% 할인 정책과 현재 실적·잔여한도를
           거래시점 기준으로 적용했습니다.
         </p>
-      </section>
+      </motion.section>
 
-      <section className="landingSystem" id="how-it-works">
+      <motion.section
+        className="landingSystem"
+        id="how-it-works"
+        initial={reduced ? false : { opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.7 }}
+      >
         <div className="sectionLead">
           <p className="eyebrow">DETERMINISTIC BY DESIGN</p>
-          <h2>AI가 금액을 상상하지 않도록.</h2>
+          <RevealHeading reduced={reduced}>AI가 금액을 상상하지 않도록.</RevealHeading>
           <p>
             혜택 계산은 버전이 고정된 정책 엔진이, AI는 고객의 질문을
             이해하고 결과를 설명하는 일만 맡습니다.
           </p>
         </div>
         <div className="systemFlow">
-          <article>
+          <motion.article
+            initial={reduced ? false : { opacity: 0, y: 34 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.62, delay: 0.05 }}
+          >
             <span>01</span>
             <Database />
             <h3>거래 원장 수신</h3>
             <p>승인·취소·정정을 멱등하게 기록하고 실제 수혜액을 보존합니다.</p>
-          </article>
-          <article>
+          </motion.article>
+          <motion.article
+            initial={reduced ? false : { opacity: 0, y: 34 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.62, delay: 0.14 }}
+          >
             <span>02</span>
             <RotateCcw />
             <h3>30종 정책 재생</h3>
             <p>실적, 한도, 제외조건과 정책 기준시점을 순서대로 반영합니다.</p>
-          </article>
-          <article>
+          </motion.article>
+          <motion.article
+            initial={reduced ? false : { opacity: 0, y: 34 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.62, delay: 0.23 }}
+          >
             <span>03</span>
             <Sparkles />
             <h3>다음 행동 안내</h3>
             <p>추가 소비 없이 보유 카드와 예정 지출 안에서 최선의 선택을 안내합니다.</p>
-          </article>
+          </motion.article>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="landingMap">
+      <motion.section
+        className="landingCrew"
+        initial={reduced ? false : { opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, amount: 0.18 }}
+        transition={{ duration: 0.72 }}
+      >
+        <div className="sectionLead">
+          <p className="eyebrow">STAR FRIENDS · HABIT COACHING</p>
+          <RevealHeading reduced={reduced}>
+            혜택의 순간마다, 다른 친구가 함께해요.
+          </RevealHeading>
+          <p>
+            행동을 이끄는 키키부터 성장을 기록하는 콜리까지, 각자의 성격에
+            맞는 금융습관 역할로 고객 여정을 안내합니다.
+          </p>
+        </div>
+        <StarFriendsCrew />
+      </motion.section>
+
+      <motion.section
+        className="landingMap"
+        initial={reduced ? false : { opacity: 0, y: 42 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.16 }}
+        transition={{ duration: 0.82, ease: [0.16, 1, 0.3, 1] }}
+      >
         <div className="mapIllustration" aria-hidden="true">
           <div className="mapRoad roadOne" />
           <div className="mapRoad roadTwo" />
@@ -195,7 +301,9 @@ export default function LandingPage() {
         </div>
         <div className="sectionLead sectionLeadLight">
           <p className="eyebrow">BENEFIT NAVIGATION</p>
-          <h2>혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.</h2>
+          <RevealHeading reduced={reduced}>
+            혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
+          </RevealHeading>
           <p>
             한국조폐공사 가맹점 기본정보와 기존 가맹점 원장을 정규화해,
             매장별로 내가 보유한 KB카드 중 가장 유리한 카드를 제시합니다.
@@ -205,22 +313,29 @@ export default function LandingPage() {
             <span><Check size={16} /> 잔여 할인한도 반영</span>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="landingFinal">
+      <motion.section
+        className="landingFinal"
+        initial={reduced ? false : { opacity: 0, y: 44 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.38 }}
+        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+      >
         <MapPinned size={26} />
-        <h2>이번 달, 혜택을 얼마나 잘 챙기고 있을까요?</h2>
+        <RevealHeading reduced={reduced}>
+          이번 달, 혜택을 얼마나 잘 챙기고 있을까요?
+        </RevealHeading>
         <p>원탭 데모에서 리플레이·한도·지도·AI 소비 코치를 모두 확인하세요.</p>
         <button
           className="primaryButton"
           type="button"
-          onClick={enterDemo}
-          disabled={loading}
+          onClick={enterExperience}
         >
-          {loading ? "준비 중…" : "KB Re:Turn 시작하기"}
+          혜택 살펴보러 가기
           <ArrowRight size={19} />
         </button>
-      </section>
+      </motion.section>
     </main>
   );
 }

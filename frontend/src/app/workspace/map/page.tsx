@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronRight, LocateFixed, MapPin, ShieldCheck } from "lucide-react";
+import { ChevronRight, LocateFixed, ShieldCheck } from "lucide-react";
 import { useCallback, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { MerchantMap } from "@/components/merchant-map";
@@ -42,7 +43,12 @@ export default function MapPage() {
                 <span>강남역 주변</span>
                 <h1>지금 여기서는 이 카드</h1>
               </div>
-              <MapPin size={23} />
+              <StarFriend
+                friend="ager"
+                pose={2}
+                motion="curious"
+                className="mapFriend"
+              />
             </div>
             <div className="mapPublicSource">
               <ShieldCheck size={15} />

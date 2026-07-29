@@ -12,7 +12,7 @@ import {
 import { motion } from "motion/react";
 import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
-import { StarCoach } from "@/components/brand";
+import { StarFriend } from "@/components/brand";
 import { api } from "@/lib/api";
 import { won } from "@/lib/format";
 
@@ -70,7 +70,7 @@ export default function CoachPage() {
             <h1>어디서 얼마 쓸지 말해보세요.</h1>
             <p>실적과 남은 혜택한도를 계산해 결제 순서를 정리해 드려요.</p>
           </div>
-          <StarCoach pose={2} />
+          <StarFriend friend="bibi" pose={1} motion="care" />
         </section>
 
         <div className="promptChips">
@@ -121,6 +121,12 @@ export default function CoachPage() {
             animate={{ opacity: 1, y: 0 }}
           >
             <div className="coachPlanHead">
+              <StarFriend
+                friend="lamu"
+                pose={3}
+                motion="groove"
+                className="coachPlanFriend"
+              />
               <span>입력 예산 안에서 배분</span>
               <h2>{won(plan.interpreted_budget_krw)} 결제 플랜</h2>
               <p>{plan.guardrail}</p>
@@ -155,4 +161,3 @@ export default function CoachPage() {
     </AppShell>
   );
 }
-

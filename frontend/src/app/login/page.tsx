@@ -1,25 +1,27 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { KBBrand, StarCoach } from "@/components/brand";
-import { login } from "@/lib/api";
+import { KBBrand, StarFriend } from "@/components/brand";
+import { startDemo } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [loginId, setLoginId] = useState("kbreturn@kbfg.local");
-  const [password, setPassword] = useState("");
+  const reduced = useReducedMotion();
   const [loading, setLoading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  async function submit() {
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
-      await login(loginId, password);
-      router.push("/workspace/return");
+      await startDemo();
+      setLeaving(true);
+      window.setTimeout(() => router.push("/workspace/return"), reduced ? 40 : 620);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "로그인하지 못했습니다.");
       setLoading(false);
@@ -27,7 +29,27 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="loginPage">
+    <motion.main
+      className={`loginPage ${loading ? "isAuthenticating" : ""}`}
+      animate={
+        leaving && !reduced
+          ? { x: "-24vw", opacity: 0, filter: "blur(12px)" }
+          : { x: 0, opacity: 1, filter: "blur(0px)" }
+      }
+      transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {leaving && (
+        <motion.div
+          className="loginTransitionSweep"
+          initial={reduced ? false : { x: "-115%" }}
+          animate={{ x: "115%" }}
+          transition={{ duration: 0.62, ease: [0.65, 0, 0.35, 1] }}
+          aria-hidden="true"
+        >
+          <Sparkles />
+          <strong>혜택 원장으로 이동</strong>
+        </motion.div>
+      )}
       <header>
         <button type="button" onClick={() => router.push("/")} aria-label="돌아가기">
           <ArrowLeft />
@@ -37,52 +59,44 @@ export default function LoginPage() {
       </header>
       <section>
         <div className="loginCharacter">
-          <StarCoach pose={0} />
+          <StarFriend
+            friend={loading ? "kiki" : "bibi"}
+            pose={loading ? 1 : 0}
+            motion={loading ? "action" : "care"}
+          />
         </div>
-        <span className="loginEyebrow">KB Re:Turn Secure Access</span>
-        <h1>다시 오셨군요.</h1>
-        <p>일반 데모 계정으로 안전하게 로그인하세요.</p>
-        <form onSubmit={submit}>
-          <label>
-            <span>아이디</span>
-            <input
-              type="email"
-              value={loginId}
-              onChange={(event) => setLoginId(event.target.value)}
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label>
-            <span>비밀번호</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              minLength={8}
-              required
-              placeholder="배포 환경에서 제공된 데모 비밀번호"
-            />
-          </label>
-          {error && <p className="inlineError">{error}</p>}
-          <button className="loginButton" type="submit" disabled={loading}>
-            {loading ? "인증 중…" : "로그인"}
+        <span className="loginEyebrow">KB AI Challenge 2026</span>
+        <h1>{loading ? "혜택을 연결할게요." : "바로 살펴볼까요?"}</h1>
+        <p>
+          아이디나 비밀번호 없이, 개인정보가 없는 합성 결제내역으로
+          시작합니다.
+        </p>
+        {error && <p className="inlineError">{error}</p>}
+        <button
+          className="loginButton loginButtonSingle"
+          type="button"
+          onClick={() => void submit()}
+          disabled={loading}
+        >
+          <span>
+            {loading && <Sparkles size={17} />}
+            {loading ? "로그인하고 있어요" : "로그인 하기"}
+          </span>
+          <motion.span
+            animate={loading && !reduced ? { x: [0, 7, 0] } : { x: 0 }}
+            transition={{ duration: 0.72, repeat: loading ? Infinity : 0 }}
+          >
             <ArrowRight size={18} />
-          </button>
-        </form>
+          </motion.span>
+        </button>
         <div className="loginTrust">
           <ShieldCheck size={18} />
           <div>
-            <strong>데모 전용 인증</strong>
-            <span>실제 고객정보나 카드번호를 수집하지 않습니다.</span>
+            <strong>합성 데이터로 안전하게</strong>
+            <span>카드번호·계좌번호·비밀번호를 입력받지 않습니다.</span>
           </div>
         </div>
-        <div className="ssoNotice">
-          <LockKeyhole size={15} />
-          상용 인증 연계 시 KB 통합 SSO/OIDC로 교체됩니다.
-        </div>
       </section>
-    </main>
+    </motion.main>
   );
 }
