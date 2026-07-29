@@ -1292,7 +1292,7 @@ a {
   white-space: nowrap;
 }
 
-@media (max-width: 400px) {
+@media (max-width: 480px) {
   .appHeader .kbBrandText {
     display: none;
   }
@@ -2496,7 +2496,7 @@ a {
 
 /* Navigator */
 .navigatorLead {
-  padding: 28px 8px 36px;
+  padding: 24px 4px 28px;
 }
 
 .navigatorLead > span {
@@ -2506,115 +2506,229 @@ a {
 }
 
 .navigatorLead h1 {
-  margin: 12px 0 0;
-  font-size: 34px;
+  margin: 10px 0 0;
+  font-size: 32px;
   font-weight: 900;
-  line-height: 1.13;
-  letter-spacing: -0.055em;
+  line-height: 1.18;
+  letter-spacing: -0.045em;
 }
 
 .navigatorLead p {
-  margin: 13px 0 0;
+  margin: 10px 0 0;
   color: var(--kb-gray);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.55;
 }
 
-.guidanceBanner {
-  display: grid;
-  grid-template-columns: auto 1fr 58px;
-  align-items: start;
-  padding: 22px;
-  gap: 14px;
-  border-radius: 22px;
+.navigatorSummary {
+  position: relative;
+  min-height: 262px;
+  padding: 26px 24px 22px;
+  overflow: hidden;
+  border-radius: 26px;
   color: var(--kb-charcoal);
   background: var(--kb-yellow);
 }
 
-.guidanceBanner > svg {
-  margin-top: 4px;
+.navigatorSummary::after {
+  position: absolute;
+  top: -138px;
+  right: -108px;
+  width: 280px;
+  aspect-ratio: 1;
+  border: 1px solid rgb(38 38 38 / 13%);
+  border-radius: 50%;
+  content: "";
 }
 
-.guidanceBanner > div {
+.navigatorSummaryCopy {
+  position: relative;
+  z-index: 2;
   display: flex;
+  max-width: 75%;
   flex-direction: column;
 }
 
-.guidanceBanner small {
-  font-size: 12px;
-}
-
-.guidanceBanner strong {
-  margin-top: 5px;
-  font-size: 16px;
-  line-height: 1.35;
-}
-
-.guidanceBanner p {
-  margin: 7px 0 0;
-  color: rgb(38 38 38 / 65%);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.guidanceBanner > span {
-  grid-column: 2;
-  justify-self: start;
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 62%);
+.navigatorSummaryCopy > span {
   font-size: 12px;
   font-weight: 800;
 }
 
+.navigatorSummaryCopy > strong {
+  margin-top: 7px;
+  font-size: clamp(35px, 10vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+}
+
+.navigatorSummaryCopy h2 {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.navigatorSummaryCopy p {
+  max-width: 245px;
+  margin: 6px 0 0;
+  color: rgb(38 38 38 / 68%);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.navigatorSummaryMeter {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  left: 24px;
+  z-index: 2;
+}
+
+.navigatorSummaryMeter > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 72px;
+  font-size: 12px;
+}
+
+.navigatorSummaryMeter > div > strong {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.navigatorSummaryMeter > i {
+  display: block;
+  height: 8px;
+  margin: 10px 72px 0 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 58%);
+}
+
+.navigatorSummaryMeter > i b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--kb-charcoal);
+  transform-origin: left center;
+  animation: benefitCharge 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.navigatorSummaryMeter > small {
+  display: block;
+  margin-top: 7px;
+  color: rgb(38 38 38 / 68%);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.navigatorFriend {
+  position: absolute;
+  right: 13px;
+  bottom: 9px;
+  z-index: 3;
+  width: 68px;
+  filter: drop-shadow(0 7px 6px rgb(38 38 38 / 12%));
+}
+
+.navigatorSectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 38px 4px 16px;
+  gap: 20px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.navigatorSectionHeading > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.navigatorSectionHeading span {
+  color: #976600;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.navigatorSectionHeading h2 {
+  margin: 5px 0 0;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.navigatorSectionHeading p {
+  max-width: 156px;
+  margin: 0 0 2px;
+  color: var(--kb-warm-gray);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: right;
+}
+
+.navigatorCardList {
+  display: flex;
+  flex-direction: column;
+}
+
 .navigatorCard {
-  padding: 36px 4px;
+  padding: 28px 0 30px;
   border-bottom: 1px solid var(--kb-line);
 }
 
 .navigatorCardHead {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 104px minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 15px;
+  min-height: 72px;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
 }
 
-.navigatorCardHead > div {
+.navigatorCardHead > div:nth-child(2) {
   min-width: 0;
 }
 
-.navigatorCardHead > div > span {
+.navigatorCardHead > div:nth-child(2) > span {
   color: var(--kb-warm-gray);
   font-size: 12px;
 }
 
-.navigatorFriend {
-  grid-row: 1 / 3;
-  grid-column: 3;
-  width: 58px;
-  align-self: end;
-  filter: drop-shadow(0 7px 6px rgb(38 38 38 / 12%));
+.navigatorCardHead .cardVisual {
+  width: 104px;
+  min-width: 104px;
 }
 
 .navigatorCardHead h2 {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   overflow: hidden;
   font-size: 17px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.navigatorCardHead p {
-  margin: 5px 0 0;
-  color: var(--kb-gray);
+.navigatorRemaining {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.navigatorRemaining span {
+  color: var(--kb-warm-gray);
   font-size: 12px;
 }
 
-.navigatorCardHead p strong {
+.navigatorRemaining strong {
+  margin-top: 4px;
   color: #976600;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
 .performanceMeter {
-  margin-top: 26px;
+  margin-top: 24px;
 }
 
 .meterLabel {
@@ -2626,11 +2740,12 @@ a {
 
 .meterLabel strong {
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .meterTrack {
   position: relative;
-  height: 8px;
+  height: 10px;
   margin-top: 11px;
   border-radius: 999px;
   background: #dedbd2;
@@ -2659,34 +2774,20 @@ a {
 }
 
 .benefitMeters {
-  display: grid;
-  grid-template-columns: 120px 1fr;
-  margin-top: 28px;
-  padding-top: 24px;
-  gap: 22px;
+  margin-top: 24px;
+  padding-top: 22px;
   border-top: 1px solid var(--kb-line);
 }
 
-.benefitMeterSummary {
-  display: flex;
-  flex-direction: column;
-}
-
-.benefitMeterSummary span,
-.benefitMeterSummary small {
-  color: var(--kb-warm-gray);
-  font-size: 12px;
-}
-
-.benefitMeterSummary strong {
-  margin: 6px 0;
-  font-size: 21px;
+.benefitMeters h3 {
+  margin: 0 0 16px;
+  font-size: 14px;
 }
 
 .benefitMeterRows {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 22px;
 }
 
 .benefitMeterRows > div > div {
@@ -2698,12 +2799,14 @@ a {
 
 .benefitMeterRows > div > div small {
   color: var(--kb-warm-gray);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .benefitMeterRows > div > i {
   display: block;
-  height: 4px;
-  margin-top: 5px;
+  height: 5px;
+  margin-top: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: #dedbd2;
@@ -2728,14 +2831,12 @@ a {
 
 .navigatorPolicy {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  margin: 28px 0;
-  padding: 18px;
+  margin: 26px 4px 4px;
+  padding: 0;
   gap: 12px;
-  border-radius: 18px;
   color: #18543d;
-  background: #dceee5;
 }
 
 .navigatorPolicy > div {
@@ -2748,8 +2849,66 @@ a {
 }
 
 .navigatorPolicy span {
-  margin-top: 3px;
+  margin-top: 4px;
+  color: var(--kb-gray);
   font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 430px) {
+  .navigatorSummary {
+    min-height: 278px;
+  }
+
+  .navigatorSummaryCopy {
+    max-width: calc(100% - 58px);
+  }
+
+  .navigatorSummaryCopy p {
+    max-width: 220px;
+  }
+
+  .navigatorSectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .navigatorSectionHeading p {
+    max-width: none;
+    text-align: left;
+  }
+
+  .navigatorCardHead {
+    grid-template-columns: 92px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+
+  .navigatorCardHead .cardVisual {
+    width: 92px;
+    min-width: 92px;
+  }
+
+  .navigatorRemaining {
+    grid-column: 2 / 4;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    margin-top: -4px;
+  }
+
+  .navigatorRemaining strong {
+    margin-top: 0;
+  }
+
+  .navigatorCardHead > svg {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .benefitMeterRows {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Map */

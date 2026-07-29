@@ -173,7 +173,7 @@ export default function MapPage() {
             />
             <div className="mapTopNotice">
               <ShieldCheck size={16} />
-              <span>내 보유 KB카드 {data.owned_card_count}장만 비교</span>
+              <span>내 보유 KB카드 {data.owned_card_count}장 중 추천</span>
             </div>
             {desktopGpsNotice && (
               <div
@@ -242,7 +242,7 @@ export default function MapPage() {
                   <p>{selected.reason}</p>
                   <strong>내 보유 카드 중 가장 큰 혜택</strong>
                   {selected.source && (
-                    <small>공공 가맹점 정보</small>
+                    <small>내 주변 혜택 매장</small>
                   )}
                 </div>
               </section>
@@ -269,11 +269,8 @@ export default function MapPage() {
             <div className="mapPublicSource">
               <ShieldCheck size={15} />
               <div>
-                <strong>네이버 지도 × {data.public_data.source}</strong>
-                <span>
-                  GPS 거리순 · 표준 업종분류 · 공공데이터{" "}
-                  {data.public_data.integrated_count}건 연동
-                </span>
+                <strong>내 주변 혜택 매장을 확인할 수 있어요</strong>
+                <span>가까운 순서로 보고 업종별로 골라보세요.</span>
               </div>
             </div>
 

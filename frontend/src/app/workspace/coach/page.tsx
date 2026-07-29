@@ -67,9 +67,9 @@ export default function CoachPage() {
       <div className="coachPage">
         <section className="coachIntro">
           <div>
-            <span>다음 실적까지 이어지는 카드 플랜</span>
+            <span>내 예산에 맞는 카드 이용 순서</span>
             <h1>어디서 얼마 쓸지 말해보세요.</h1>
-            <p>다음 실적 구간까지 남은 금액과 결제 순서를 정리해 드려요.</p>
+            <p>어떤 카드를 먼저 쓰면 좋은지 바로 알려드려요.</p>
           </div>
           <StarFriend friend="bibi" pose={1} motion="care" />
         </section>
@@ -99,7 +99,7 @@ export default function CoachPage() {
             <span>{prompt.length}/600</span>
             <button type="submit" disabled={loading}>
               {loading ? <Sparkles size={19} /> : <Send size={19} />}
-              {loading ? "계산 중" : "계획 만들기"}
+              {loading ? "계획 만드는 중" : "계획 만들기"}
             </button>
           </div>
         </form>
@@ -109,8 +109,8 @@ export default function CoachPage() {
           <section className="coachPrinciples">
             <ShieldCheck size={22} />
             <div>
-              <strong>확인된 카드 혜택으로 계산해요</strong>
-              <span>AI가 질문을 이해하고 결과를 알기 쉽게 설명해요.</span>
+              <strong>내 예산 안에서 카드 순서를 정해드려요</strong>
+              <span>어디서 어떤 카드를 쓰면 좋은지 바로 알 수 있어요.</span>
             </div>
           </section>
         )}
@@ -128,7 +128,7 @@ export default function CoachPage() {
                 motion="groove"
                 className="coachPlanFriend"
               />
-              <span>실적 구간까지 함께 계산</span>
+              <span>다음 달 혜택도 이어갈 수 있어요</span>
               <h2>{won(plan.interpreted_budget_krw)} 결제 플랜</h2>
               <p>{plan.guardrail}</p>
             </div>
@@ -150,10 +150,10 @@ export default function CoachPage() {
             </ol>
             <div className="coachGuardrail">
               <Check size={17} />
-              다음 실적까지 <strong>{won(plan.additional_spend_krw)}</strong>
+              조금만 더 이용하면 돼요 <strong>{won(plan.additional_spend_krw)}</strong>
             </div>
             <button className="coachApplyButton" type="button">
-              내비게이터에 반영
+              카드별 이용금액 보기
               <ArrowRight size={18} />
             </button>
           </motion.section>

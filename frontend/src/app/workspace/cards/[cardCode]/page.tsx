@@ -33,7 +33,7 @@ export default function CardDetailPage() {
               size="large"
             />
             <div className="cardProjection">
-              <span>산정 연간 순혜택</span>
+              <span>1년 동안 받을 수 있는 혜택</span>
               <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
               <small>{data.annual_projection.basis}</small>
             </div>
@@ -42,7 +42,7 @@ export default function CardDetailPage() {
           <section className="cardPolicyList">
             <div className="sectionTitleRow">
               <div>
-                <span>혜택 정보 {data.policy_version}</span>
+                <span>주요 혜택</span>
                 <h2>받을 수 있는 핵심 혜택</h2>
               </div>
               <ShieldCheck size={23} />
@@ -69,7 +69,7 @@ export default function CardDetailPage() {
 
           <section className="feeComparison">
             <div>
-              <span>연간 산정 혜택</span>
+              <span>1년 예상 혜택</span>
               <strong>{won(data.annual_projection.estimated_benefit_krw)}</strong>
             </div>
             <div>

@@ -36,7 +36,7 @@ export default function ReturnHome() {
 
   return (
     <AppShell action={<Bell size={20} />}>
-      {loading && <LoadingState label="이번 달 혜택을 맞추고 있어요" />}
+      {loading && <LoadingState label="이번 달에 받은 혜택을 불러오고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="returnPage">
@@ -49,7 +49,7 @@ export default function ReturnHome() {
                   <strong>{won(data.summary.monthly_missed_benefit_krw)}</strong>
                 </h1>
               </div>
-              <ProgressRing value={data.summary.benefit_capture_rate} label="포착률" />
+              <ProgressRing value={data.summary.benefit_capture_rate} label="챙긴 비율" />
             </div>
             <div className="returnHeroBottom">
               <span>
@@ -82,7 +82,7 @@ export default function ReturnHome() {
                   {user.age_band} {user.gender} · {user.job}
                 </strong>
                 <small>
-                  AI가 소비 흐름을 만들고 카드 혜택은 확인된 기준으로 계산해요
+                  이 소비내역으로 놓친 혜택과 다음에 쓸 카드를 살펴볼 수 있어요
                 </small>
               </div>
               <button type="button" onClick={() => router.push("/login")}>
@@ -104,7 +104,7 @@ export default function ReturnHome() {
                 <RotateCcw size={22} />
               </div>
               <div className="latestReplayCopy">
-                <span>방금 놓친 혜택을 찾았어요</span>
+                <span>더 받을 수 있었던 혜택을 찾았어요</span>
                 <strong>
                   {data.items[0].top_card_name} 적용 혜택{" "}
                   <em>+{won(data.items[0].missed_benefit_krw)}</em>
@@ -122,8 +122,8 @@ export default function ReturnHome() {
           <section className="returnSection">
             <div className="sectionTitleRow">
               <div>
-                <span>이번 달 리플레이</span>
-                <h2>{data.summary.replay_count}번의 선택을 다시 봤어요</h2>
+                <span>이번 달 지난 결제</span>
+                <h2>{data.summary.replay_count}번의 결제에서 혜택을 더 받을 수 있었어요</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
                 전체 <ChevronRight size={17} />
@@ -167,12 +167,12 @@ export default function ReturnHome() {
 
           <div className="dataTrust">
             <Info size={15} />
-            <span>실제로 받은 혜택과 결제 당시 KB카드 혜택을 비교했어요.</span>
+            <span>지난 결제에서 얼마나 더 받을 수 있었는지 확인할 수 있어요.</span>
           </div>
 
           <section className="returnFinalPrompt">
             <Sparkles size={22} />
-            <h2>다음 달에는 얼마나 돌려받을 수 있을까요?</h2>
+            <h2>다음 달에는 혜택을 얼마나 받을 수 있을까요?</h2>
             <button type="button" onClick={() => router.push("/workspace/coach")}>
               다음 결제 계획 세우기
             </button>

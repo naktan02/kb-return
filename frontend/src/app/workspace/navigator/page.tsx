@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronRight, CircleCheck, Info, Sparkles, Target } from "lucide-react";
+import { ChevronRight, CircleCheck, Target } from "lucide-react";
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
@@ -11,6 +12,22 @@ import { compactWon, won } from "@/lib/format";
 
 export default function NavigatorPage() {
   const { data, loading, error, refresh } = useResource(endpoints.navigator, []);
+  const featuredCard = data?.cards.reduce((nearest, card) =>
+    card.remaining_to_tier_krw < nearest.remaining_to_tier_krw ? card : nearest,
+  );
+  const featuredProgress = featuredCard
+    ? Math.min(
+        100,
+        (featuredCard.current_month_spend_krw /
+          featuredCard.next_tier_spend_krw) *
+          100,
+      )
+    : 0;
+  const orderedCards = data
+    ? [...data.cards].sort(
+        (a, b) => a.remaining_to_tier_krw - b.remaining_to_tier_krw,
+      )
+    : [];
 
   return (
     <AppShell title="혜택 내비게이터" action={<Target size={20} />}>
@@ -20,101 +37,127 @@ export default function NavigatorPage() {
         <div className="navigatorPage">
           <section className="navigatorLead">
             <span>7월 29일 기준</span>
-            <h1>
-              다음 실적까지
-              <br />
-              얼마나 남았을까요?
-            </h1>
-            <p>카드별 이용금액과 다음 혜택 구간을 한눈에 확인하세요.</p>
+            <h1>이번 달 카드 실적</h1>
+            <p>다음 달 혜택을 위해 필요한 이용금액을 확인하세요.</p>
           </section>
 
-          <section className="guidanceBanner">
-            <Sparkles size={22} />
+          {featuredCard && (
+            <section className="navigatorSummary">
+              <div className="navigatorSummaryCopy">
+                <span>조금만 더 이용하면</span>
+                <strong>{won(featuredCard.remaining_to_tier_krw)}</strong>
+                <h2>{featuredCard.card_name} 실적을 채워요</h2>
+                <p>다음 달에도 혜택을 받을 수 있어요.</p>
+              </div>
+              <div className="navigatorSummaryMeter">
+                <div>
+                  <span>이번 달 이용금액</span>
+                  <strong>
+                    {compactWon(featuredCard.current_month_spend_krw)} /{" "}
+                    {compactWon(featuredCard.next_tier_spend_krw)}
+                  </strong>
+                </div>
+                <i>
+                  <b style={{ width: `${featuredProgress}%` }} />
+                </i>
+                <small>{Math.round(featuredProgress)}% 달성</small>
+              </div>
+              <StarFriend
+                friend="kiki"
+                pose={1}
+                motion="action"
+                className="navigatorFriend"
+              />
+            </section>
+          )}
+
+          <div className="navigatorSectionHeading">
             <div>
-              <small>이번 주 추천</small>
-              <strong>{data.guidance.title}</strong>
-              <p>{data.guidance.body}</p>
+              <span>보유 카드</span>
+              <h2>{data.cards.length}장의 실적 현황</h2>
             </div>
-            <span>{won(data.guidance.target_spend_krw)} 남음</span>
-            <StarFriend
-              friend="kiki"
-              pose={1}
-              motion="action"
-              className="navigatorFriend"
-            />
-          </section>
+            <p>이번 달 실적이 적게 남은 카드부터 보여드려요.</p>
+          </div>
 
-          {data.cards.map((card) => {
-            const performance =
-              (card.current_month_spend_krw / card.next_tier_spend_krw) * 100;
-            return (
-              <section className="navigatorCard" key={card.card_code}>
-                <div className="navigatorCardHead">
-                  <CardVisual
-                    name={card.card_name}
-                    code={card.card_code}
-                    accent={card.accent}
-                    size="small"
-                  />
-                  <div>
-                    <span>보유 카드</span>
-                    <h2>{card.card_name}</h2>
-                    <p>
-                      다음 실적까지 <strong>{won(card.remaining_to_tier_krw)}</strong>
-                    </p>
-                  </div>
-                  <ChevronRight size={19} />
-                </div>
+          <div className="navigatorCardList">
+            {orderedCards.map((card) => {
+              const performance =
+                (card.current_month_spend_krw / card.next_tier_spend_krw) *
+                100;
+              return (
+                <article className="navigatorCard" key={card.card_code}>
+                  <Link
+                    className="navigatorCardHead"
+                    href={`/workspace/cards/${card.card_code}`}
+                    aria-label={`${card.card_name} 자세히 보기`}
+                  >
+                    <CardVisual
+                      name={card.card_name}
+                      code={card.card_code}
+                      accent={card.accent}
+                      size="small"
+                    />
+                    <div>
+                      <span>보유 카드</span>
+                      <h2>{card.card_name}</h2>
+                    </div>
+                    <div className="navigatorRemaining">
+                      <span>조금만 더</span>
+                      <strong>{won(card.remaining_to_tier_krw)}</strong>
+                    </div>
+                    <ChevronRight size={19} />
+                  </Link>
 
-                <div className="performanceMeter">
-                  <div className="meterLabel">
-                    <span>이번 달 실적</span>
-                    <strong>
-                      {compactWon(card.current_month_spend_krw)} /{" "}
-                      {compactWon(card.next_tier_spend_krw)}
-                    </strong>
+                  <div className="performanceMeter">
+                    <div className="meterLabel">
+                      <span>이번 달 실적</span>
+                      <strong>
+                        {compactWon(card.current_month_spend_krw)} /{" "}
+                        {compactWon(card.next_tier_spend_krw)}
+                      </strong>
+                    </div>
+                    <div className="meterTrack">
+                      <i style={{ width: `${Math.min(100, performance)}%` }} />
+                      <b style={{ left: `${Math.min(97, performance)}%` }} />
+                    </div>
                   </div>
-                  <div className="meterTrack">
-                    <i style={{ width: `${Math.min(100, performance)}%` }} />
-                    <b style={{ left: `${Math.min(97, performance)}%` }} />
-                  </div>
-                </div>
 
-                <div className="benefitMeters">
-                  <div className="benefitMeterRows">
-                    {card.meters.map((meter) => (
-                      <div key={meter.label}>
-                        <div>
-                          <span>{meter.label}</span>
-                          <small>
-                            {won(meter.used_krw)} / {won(meter.cap_krw)}
-                          </small>
+                  <div className="benefitMeters">
+                    <h3>혜택 이용 현황</h3>
+                    <div className="benefitMeterRows">
+                      {card.meters.map((meter) => (
+                        <div key={meter.label}>
+                          <div>
+                            <span>{meter.label}</span>
+                            <small>
+                              {won(meter.used_krw)} / {won(meter.cap_krw)}
+                            </small>
+                          </div>
+                          <i>
+                            <b
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  (meter.used_krw / meter.cap_krw) * 100,
+                                )}%`,
+                              }}
+                            />
+                          </i>
                         </div>
-                        <i>
-                          <b
-                            style={{
-                              width: `${Math.min(
-                                100,
-                                (meter.used_krw / meter.cap_krw) * 100,
-                              )}%`,
-                            }}
-                          />
-                        </i>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-              </section>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
 
           <div className="navigatorPolicy">
             <CircleCheck size={19} />
             <div>
-              <strong>카드별 실적 달성 안내</strong>
-              <span>다음 실적 구간까지 남은 금액을 카드별로 계산했어요.</span>
+              <strong>카드별 이용 안내</strong>
+              <span>카드마다 얼마나 더 이용하면 되는지 확인할 수 있어요.</span>
             </div>
-            <Info size={17} />
           </div>
         </div>
       )}

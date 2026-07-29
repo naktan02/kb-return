@@ -76,7 +76,7 @@ function downloadCardNews(report: Report) {
   context.font = "800 156px 'KBFG Text', sans-serif";
   context.fillText(`${report.capture_rate}%`, 80, 440);
   context.font = "600 38px 'KBFG Text', sans-serif";
-  context.fillText("혜택 포착률", 86, 500);
+  context.fillText("혜택을 챙긴 비율", 86, 500);
   context.fillStyle = "#ffffff";
   context.fillRect(80, 580, 920, 500);
   context.fillStyle = "#262626";
@@ -149,8 +149,8 @@ export default function ReportPage() {
           {selectedCohort && selectedCohort.percentile !== null && (
             <section className="cohortFeature">
               <div className="cohortTitleRow">
-                <span>공개 통계 기반 AI 혜택 진단</span>
-                <em>추정 위치</em>
+                <span>비슷한 소비 그룹과 비교</span>
+                <em>예상 순위</em>
               </div>
               <div className="cohortTabs" role="tablist" aria-label="비교 고객 선택">
                 {data.cohorts.map((cohort) => (
@@ -189,9 +189,9 @@ export default function ReportPage() {
                 </p>
               </motion.div>
               <small className="cohortNotice">
-                공식 통계 집계행{" "}
-                {selectedCohort.source_observation_count.toLocaleString()}개 활용 ·{" "}
-                {data.cohort_notice}
+                공식 소비 통계{" "}
+                {selectedCohort.source_observation_count.toLocaleString()}개를 참고한
+                예상 결과예요.
               </small>
               <div className="cohortSources">
                 {data.cohort_sources.map((source) => (
@@ -228,7 +228,7 @@ export default function ReportPage() {
             <div>
               <span>이번 달 습관 보상</span>
               <h2>{data.character.unlocked_item}</h2>
-              <p>혜택 포착률 60%를 넘어 코치 아이템이 열렸어요.</p>
+              <p>혜택을 60% 넘게 챙겨 코치 아이템이 열렸어요.</p>
             </div>
           </section>
 

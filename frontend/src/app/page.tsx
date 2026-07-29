@@ -149,7 +149,7 @@ export default function LandingPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <p className="eyebrow">KB AI Challenge · Benefit Intelligence</p>
+          <p className="eyebrow">KB AI Challenge · 더 나은 카드 생활</p>
           <h1>
             <RisingLine text="KB Re:Turn" line={0} accent reduced={reduced} />
             <RisingLine text="놓친 혜택을" line={1} reduced={reduced} />
@@ -158,8 +158,8 @@ export default function LandingPage() {
             <RisingLine text="더 챙겨요." line={4} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            지난 결제에서 놓친 혜택을 확인하고, 다음 결제에 더 유리한
-            KB카드를 알아보세요. 받을 수 있는 금액과 이용 조건도 함께 알려드려요.
+            지난 결제에서 놓친 혜택을 보고, 다음에는 어떤 KB카드를 쓰면
+            좋은지 바로 확인할 수 있어요.
           </p>
           <div className="heroActions">
             <button
@@ -238,9 +238,9 @@ export default function LandingPage() {
         </div>
 
         <div className="heroProof">
-          <span>신뢰정직 · 검증된 카드 혜택 기준</span>
-          <span>전문성 · 계산근거 100%</span>
-          <span>고객중심 · 실제 받은 혜택과 비교</span>
+          <span>지난 결제에서 놓친 혜택 확인</span>
+          <span>내 소비에 맞는 KB카드 추천</span>
+          <span>다음 결제에 쓸 카드까지 안내</span>
         </div>
       </section>
 
@@ -378,11 +378,11 @@ export default function LandingPage() {
         transition={{ duration: 0.7 }}
       >
         <div className="sectionLead">
-          <p className="eyebrow">AI BENEFIT GUIDE</p>
-          <RevealHeading reduced={reduced}>혜택 금액은 정확하게, 설명은 쉽게.</RevealHeading>
+          <p className="eyebrow">AI 혜택 코치</p>
+          <RevealHeading reduced={reduced}>놓친 혜택부터 다음에 쓸 카드까지.</RevealHeading>
           <p>
-            카드별 이용실적과 남은 할인한도를 확인한 뒤, AI가 다음 결제에서
-            챙길 수 있는 혜택을 쉬운 말로 알려드려요.
+            지난 결제에서 더 받을 수 있었던 금액과 다음 결제에 유리한 카드를
+            한 화면에서 볼 수 있어요.
           </p>
         </div>
         <div className="systemFlow">
@@ -406,7 +406,7 @@ export default function LandingPage() {
             <span>02</span>
             <RotateCcw />
             <h3>카드 혜택 비교</h3>
-            <p>전월 이용금액, 남은 할인한도, 이용 조건을 차례로 살펴봐요.</p>
+            <p>내가 지금 받을 수 있는 혜택이 큰 카드부터 골라볼 수 있어요.</p>
           </motion.article>
           <motion.article
             initial={reduced ? false : { opacity: 0, y: 34 }}
@@ -430,13 +430,13 @@ export default function LandingPage() {
         transition={{ duration: 0.72 }}
       >
         <div className="sectionLead">
-          <p className="eyebrow">STAR FRIENDS · HABIT COACHING</p>
+          <p className="eyebrow">STAR FRIENDS · 나의 금융습관 친구들</p>
           <RevealHeading reduced={reduced}>
             혜택의 순간마다, 다른 친구가 함께해요.
           </RevealHeading>
           <p>
-            고객중심의 안내 원칙으로, 행동을 이끄는 키키부터 성장을 기록하는
-            콜리까지 각자의 성격에 맞는 금융습관 역할로 고객 여정을 함께합니다.
+            카드를 고를 때부터 월말 성적표를 받을 때까지, 스타프렌즈가
+            다음에 할 일을 쉽고 친근하게 알려줘요.
           </p>
         </div>
         <StarFriendsCrew />
@@ -535,12 +535,12 @@ export default function LandingPage() {
             혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
           </RevealHeading>
           <p>
-            공공 가맹점 정보와 카드 이용내역을 연결해, 매장마다 내 보유
-            KB카드 중 혜택이 가장 큰 카드를 알려드려요.
+            매장을 누르면 내 보유 KB카드 중 혜택이 가장 큰 카드를
+            바로 확인할 수 있어요.
           </p>
           <div className="mapChecks">
-            <span><Check size={16} /> 공공데이터 출처 추적</span>
-            <span><Check size={16} /> 잔여 할인한도 반영</span>
+            <span><Check size={16} /> 가까운 혜택 매장 찾기</span>
+            <span><Check size={16} /> 지금 쓸 카드 바로 확인</span>
           </div>
         </div>
       </motion.section>
@@ -556,7 +556,7 @@ export default function LandingPage() {
         <RevealHeading reduced={reduced}>
           이번 달, 혜택을 얼마나 잘 챙기고 있을까요?
         </RevealHeading>
-        <p>세상을 바꾸는 금융, 가장 신뢰받는 평생금융파트너의 기준으로 안내합니다.</p>
+        <p>내 소비에 맞는 혜택을 확인하고 다음 결제부터 더 챙겨보세요.</p>
         <button
           className="primaryButton"
           type="button"

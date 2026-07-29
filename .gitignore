@@ -15,6 +15,7 @@ playwright-report/
 kbreturn-local-*
 kbreturn-login-local.*
 kbreturn-map-*.png
+*-copy-audit-*.png
 output/
 tmp/
 *.tsbuildinfo

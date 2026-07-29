@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
+  <title id="title">KB Re:Turn</title>
+  <desc id="desc">놓친 혜택을 확인하고 다음 결제부터 더 챙길 수 있도록 돕는 KB국민카드 혜택 서비스</desc>
+  <defs>
+    <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F7F5EF"/>
+    </linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD95C"/>
+      <stop offset="1" stop-color="#FFBC00"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#262626" flood-opacity=".14"/>
+    </filter>
+    <clipPath id="device">
+      <rect x="830" y="46" width="280" height="358" rx="36"/>
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="440" rx="32" fill="url(#ivory)"/>
+  <rect width="1200" height="14" rx="7" fill="#FFBC00"/>
+  <circle cx="1115" cy="36" r="166" fill="#FFBC00" opacity=".13"/>
+  <circle cx="1152" cy="75" r="93" fill="none" stroke="#8D744A" stroke-opacity=".24"/>
+  <path d="M688 0v440M732 0v440M776 0v440" stroke="#60584C" stroke-opacity=".05"/>
+
+  <g transform="translate(72 62)">
+    <rect width="214" height="34" rx="17" fill="#262626"/>
+    <circle cx="19" cy="17" r="5" fill="#FFBC00"/>
+    <text x="34" y="22" fill="#FFFFFF" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="13" font-weight="700" letter-spacing="1.3">KB AI CHALLENGE 2026</text>
+  </g>
+
+  <text x="72" y="158" fill="#8D744A" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="20" font-weight="800" letter-spacing="2">KB Re:Turn</text>
+  <text x="72" y="218" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">놓친 혜택을 확인하고</text>
+  <text x="72" y="274" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">다음 결제부터 더 챙겨요.</text>
+  <text x="72" y="318" fill="#60584C" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="17" font-weight="600">결제 혜택 확인 · 보유 카드 안내 · 다음 달 이용금액 · 주변 혜택 지도</text>
+
+  <g transform="translate(72 350)">
+    <rect width="412" height="48" rx="24" fill="#FFBC00"/>
+    <text x="24" y="30" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800">kbreturn-aichallenge-demo.825722.xyz</text>
+    <path d="M382 19l9 5-9 5M390 24h-18" fill="none" stroke="#262626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g filter="url(#shadow)">
+    <rect x="818" y="34" width="304" height="382" rx="48" fill="#161616"/>
+    <rect x="830" y="46" width="280" height="358" rx="36" fill="#F7F5EF"/>
+  </g>
+  <g clip-path="url(#device)">
+    <rect x="830" y="46" width="280" height="62" fill="#FFFFFF"/>
+    <circle cx="854" cy="77" r="10" fill="#FFBC00"/>
+    <text x="873" y="82" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800">KB Re:Turn</text>
+    <circle cx="1082" cy="77" r="12" fill="none" stroke="#8D744A" stroke-width="2"/>
+
+    <text x="850" y="138" fill="#8D744A" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="800">이번 달 혜택</text>
+    <text x="850" y="170" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="25" font-weight="800">놓친 혜택 18,400원</text>
+
+    <rect x="850" y="192" width="240" height="116" rx="22" fill="url(#yellow)"/>
+    <text x="870" y="220" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="800">조금만 더 이용하면</text>
+    <text x="870" y="254" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="28" font-weight="800">18,000원</text>
+    <text x="870" y="278" fill="#60584C" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700">다음 달에도 혜택을 받을 수 있어요.</text>
+    <rect x="870" y="290" width="190" height="6" rx="3" fill="#FFFFFF" opacity=".58"/>
+    <rect x="870" y="290" width="178" height="6" rx="3" fill="#262626"/>
+
+    <rect x="850" y="328" width="74" height="48" rx="10" fill="#FFBC00"/>
+    <circle cx="872" cy="352" r="13" fill="#FFFFFF" opacity=".74"/>
+    <rect x="895" y="341" width="21" height="4" rx="2" fill="#262626" opacity=".76"/>
+    <rect x="895" y="350" width="15" height="4" rx="2" fill="#60584C" opacity=".52"/>
+    <rect x="895" y="359" width="18" height="4" rx="2" fill="#60584C" opacity=".35"/>
+    <text x="938" y="345" fill="#60584C" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="10" font-weight="700">내 소비 1순위</text>
+    <text x="938" y="366" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="15" font-weight="800">My WE:SH 카드</text>
+  </g>
+
+  <g fill="#FFBC00">
+    <path d="M756 84l12 7-12 7-7-7z"/>
+    <path d="M790 116l8 5-8 5-5-5z" opacity=".7"/>
+    <path d="M735 138l7 4-7 4-4-4z" opacity=".45"/>
+  </g>
+</svg>

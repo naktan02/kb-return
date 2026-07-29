@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">KB Re:Turn 브랜드 UX 시스템</title>
+  <desc id="desc">KB 공식 색상과 Re:Turn 화면 구성 원칙</desc>
+  <rect width="1200" height="330" rx="26" fill="#262626"/>
+  <rect x="0" y="0" width="18" height="330" rx="9" fill="#FFBC00"/>
+
+  <text x="58" y="62" fill="#FFBC00" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="14" font-weight="800" letter-spacing="1.5">KB COLOR SYSTEM</text>
+  <text x="58" y="94" fill="#FFFFFF" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="24" font-weight="800">색은 역할로, 정보는 행동으로 연결합니다.</text>
+
+  <g transform="translate(58 126)" font-family="Arial, 'Noto Sans KR', sans-serif">
+    <g>
+      <rect width="112" height="86" rx="14" fill="#FFBC00"/>
+      <text x="12" y="58" fill="#262626" font-size="12" font-weight="800">KB Yellow</text>
+      <text x="12" y="76" fill="#60584C" font-size="10" font-weight="700">#FFBC00</text>
+    </g>
+    <g transform="translate(126)">
+      <rect width="112" height="86" rx="14" fill="#60584C"/>
+      <text x="12" y="58" fill="#FFFFFF" font-size="12" font-weight="800">KB Gray</text>
+      <text x="12" y="76" fill="#F7F5EF" font-size="10" font-weight="700">#60584C</text>
+    </g>
+    <g transform="translate(252)">
+      <rect width="112" height="86" rx="14" fill="#8D744A"/>
+      <text x="12" y="58" fill="#FFFFFF" font-size="12" font-weight="800">KB Gold</text>
+      <text x="12" y="76" fill="#F7F5EF" font-size="10" font-weight="700">#8D744A</text>
+    </g>
+    <g transform="translate(378)">
+      <rect width="112" height="86" rx="14" fill="#545045"/>
+      <text x="12" y="58" fill="#FFFFFF" font-size="12" font-weight="800">Dark Gray</text>
+      <text x="12" y="76" fill="#F7F5EF" font-size="10" font-weight="700">#545045</text>
+    </g>
+    <g transform="translate(504)">
+      <rect width="112" height="86" rx="14" fill="#B3AFA9"/>
+      <text x="12" y="58" fill="#262626" font-size="12" font-weight="800">Light Gray</text>
+      <text x="12" y="76" fill="#545045" font-size="10" font-weight="700">#B3AFA9</text>
+    </g>
+  </g>
+
+  <g transform="translate(720 42)" font-family="Arial, 'Noto Sans KR', sans-serif">
+    <rect width="422" height="246" rx="24" fill="#F7F5EF"/>
+    <text x="26" y="38" fill="#8D744A" font-size="12" font-weight="800" letter-spacing="1.2">SCREEN HIERARCHY</text>
+
+    <circle cx="46" cy="78" r="15" fill="#FFBC00"/>
+    <text x="42" y="83" fill="#262626" font-size="12" font-weight="800">1</text>
+    <text x="74" y="76" fill="#262626" font-size="15" font-weight="800">한 화면에 하나의 핵심 숫자</text>
+    <text x="74" y="96" fill="#60584C" font-size="11" font-weight="700">놓친 혜택 · 남은 이용금액 · 예상 순위</text>
+
+    <circle cx="46" cy="132" r="15" fill="#FFBC00"/>
+    <text x="42" y="137" fill="#262626" font-size="12" font-weight="800">2</text>
+    <text x="74" y="130" fill="#262626" font-size="15" font-weight="800">한 화면에 하나의 다음 행동</text>
+    <text x="74" y="150" fill="#60584C" font-size="11" font-weight="700">카드 보기 · 지도 열기 · 발급하러 가기</text>
+
+    <circle cx="46" cy="186" r="15" fill="#FFBC00"/>
+    <text x="42" y="191" fill="#262626" font-size="12" font-weight="800">3</text>
+    <text x="74" y="184" fill="#262626" font-size="15" font-weight="800">움직임은 변화가 있는 곳에만</text>
+    <text x="74" y="204" fill="#60584C" font-size="11" font-weight="700">숫자 등장 · 게이지 충전 · 선택 결과 전환</text>
+
+    <rect x="26" y="220" width="370" height="1" fill="#DED8CE"/>
+    <text x="26" y="239" fill="#60584C" font-size="10" font-weight="700">12px MIN TYPE · 44px TOUCH · REDUCED MOTION</text>
+  </g>
+
+  <text x="58" y="260" fill="#B3AFA9" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="12" font-weight="700">서비스 확장 색상</text>
+  <circle cx="62" cy="287" r="10" fill="#F7F5EF"/>
+  <text x="80" y="292" fill="#FFFFFF" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700">Ivory #F7F5EF</text>
+  <circle cx="198" cy="287" r="10" fill="#FFFFFF"/>
+  <text x="216" y="292" fill="#FFFFFF" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700">White #FFFFFF</text>
+  <circle cx="338" cy="287" r="10" fill="#147A56"/>
+  <text x="356" y="292" fill="#FFFFFF" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="11" font-weight="700">Positive #147A56</text>
+</svg>

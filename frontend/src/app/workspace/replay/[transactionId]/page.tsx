@@ -43,7 +43,7 @@ export default function ReplayPage() {
 
   return (
     <AppShell title="놓친 혜택 리플레이" back>
-      {loading && <LoadingState label="거래시점 혜택을 재생하고 있어요" />}
+      {loading && <LoadingState label="지난 결제에서 놓친 혜택을 찾고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && data.candidates[0] && (
         <div className="replayDetailPage">
@@ -90,7 +90,7 @@ export default function ReplayPage() {
               <p>
                 연회비를 빼고도 1년 동안{" "}
                 <strong>{won(data.candidates[0].annual_net_benefit_krw)}</strong>{" "}
-                더 받을 수 있는 카드로 계산됐어요.
+                더 받을 수 있어요.
               </p>
               <div className="tagRow">
                 {data.candidates[0].tags.map((tag) => (
@@ -105,7 +105,7 @@ export default function ReplayPage() {
               <div>
                 <span>
                   <Sparkles size={16} />
-                  AI 추천 적합도
+                  내 소비와 잘 맞는 정도
                 </span>
                 <h2>{data.candidates[0].intelligence.grade}</h2>
               </div>
@@ -143,7 +143,7 @@ export default function ReplayPage() {
             <div className="sectionTitleRow">
               <div>
                 <span>왜 이 금액인가요?</span>
-                <h2>혜택 계산 순서</h2>
+                <h2>이 혜택을 받을 수 있는 이유</h2>
               </div>
               <ShieldCheck size={24} />
             </div>
@@ -176,7 +176,7 @@ export default function ReplayPage() {
           >
             <span>
               <Fingerprint size={18} />
-              혜택 계산 기준 보기
+              혜택 조건 자세히 보기
             </span>
             <ChevronDown className={showAudit ? "open" : ""} size={18} />
           </button>
@@ -188,7 +188,7 @@ export default function ReplayPage() {
                   <dd>2026.07.29</dd>
                 </div>
                 <div>
-                  <dt>혜택 기준</dt>
+                  <dt>적용한 혜택 정보</dt>
                   <dd>{data.candidates[0].policy_version}</dd>
                 </div>
                 <div>
@@ -197,8 +197,8 @@ export default function ReplayPage() {
                 </div>
               </dl>
               <p className="auditScopeNote">
-                타사 카드로 실제 받은 혜택만 비교했어요. 알 수 없는 혜택은
-                임의로 계산하지 않아요.
+                이전 카드에서 실제로 받은 혜택만 반영했어요. 확인할 수 없는
+                혜택은 비교에서 뺐어요.
               </p>
               <div className="auditLinks">
                 <a

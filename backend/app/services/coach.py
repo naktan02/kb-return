@@ -61,7 +61,8 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
                 "card_code": card_code,
                 "performance_gap_krw": performance_gap,
                 "reason": (
-                    f"{performance_gap:,}원 더 이용하면 다음 실적 구간에 도달해요."
+                    f"{performance_gap:,}원 더 이용하면 이번 달 실적을 채워 "
+                    "다음 달에도 혜택을 받을 수 있어요."
                 ),
             }
         )
@@ -74,10 +75,10 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
         "interpreted_budget_krw": budget,
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
-        "guardrail": f"가장 가까운 다음 실적 구간까지 {nearest_gap:,}원 남았어요.",
+        "guardrail": f"이번 달 카드 실적까지 {nearest_gap:,}원 남았어요.",
         "explanation_source": "DETERMINISTIC_FALLBACK",
         "assumptions": [
-            "현재 카드별 이용금액을 기준으로 다음 실적 구간을 계산",
-            "결제 전 실제 가맹점 업종과 카드별 혜택 조건 확인 필요",
+            "지금까지 이용한 금액을 바탕으로 다음 달 혜택을 이어갈 방법을 안내해요.",
+            "결제하기 전에 매장과 카드 혜택을 한 번 더 확인해 주세요.",
         ],
     }

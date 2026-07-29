@@ -25,21 +25,18 @@ export default function CardCatalogPage() {
   );
 
   return (
-    <AppShell title="KB 카드 혜택 기준" back action={<ShieldCheck size={20} />}>
+    <AppShell title="KB 카드 둘러보기" back action={<ShieldCheck size={20} />}>
       {loading && <LoadingState label="카드 혜택 정보를 확인하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="catalogPage">
           <section className="catalogIntro">
-            <span>CARD BENEFITS · 2026.07.29</span>
+            <span>내 소비에 맞는 카드 찾기</span>
             <h1>
               내게 맞는
               <strong>KB국민카드</strong>
             </h1>
-            <p>이용금액, 남은 할인 혜택, 연회비를 함께 살펴봐요.</p>
-            <p>
-              전월실적·할인한도·제외조건·연회비를 함께 확인해요.
-            </p>
+            <p>자주 쓰는 곳에서 혜택이 큰 카드를 골라볼 수 있어요.</p>
             <div>
               <CheckCircle2 size={17} />
               <span>
@@ -48,7 +45,7 @@ export default function CardCatalogPage() {
               <span>
                 체크 {data.items.filter((card) => card.card_type === "CHECK").length}종
               </span>
-              <span>공식 출처 연결</span>
+              <span>카드 혜택 자세히 보기</span>
             </div>
           </section>
 
@@ -100,7 +97,7 @@ export default function CardCatalogPage() {
                 <div className="catalogCardCopy">
                   <small>
                     {card.card_type === "CREDIT" ? "신용" : "체크"} ·{" "}
-                    {card.policy_version}
+                    {card.tags.slice(0, 2).join(" · ")}
                   </small>
                   <strong>{card.name}</strong>
                   <span>
@@ -110,7 +107,7 @@ export default function CardCatalogPage() {
                   </span>
                 </div>
                 <i className={card.recommendation_eligible ? "eligible" : ""}>
-                  {card.recommendation_eligible ? "추천 가능" : "계산 전용"}
+                  {card.recommendation_eligible ? "발급 가능" : "현재 발급 불가"}
                 </i>
               </button>
             ))}

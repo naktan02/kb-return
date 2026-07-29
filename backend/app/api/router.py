@@ -224,9 +224,9 @@ async def replay_detail(
         "output_hash": run.output_hash,
         "candidates": [candidate.model_dump(mode="json") for candidate in candidates[:10]],
         "calculation_notice": (
-            "실제로 받은 혜택과 결제 당시 적용되는 KB국민카드 혜택을 비교했어요."
+            "지난 결제에서 받은 혜택과 KB카드로 받을 수 있었던 혜택을 한눈에 볼 수 있어요."
             if run.comparison_available
-            else "실제로 받은 혜택을 확인할 수 없어 이번 결제는 비교하지 않았어요."
+            else "지난 결제에서 받은 혜택을 확인할 수 없어 이번에는 비교하지 않았어요."
         ),
     }
 
@@ -268,8 +268,8 @@ async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
             },
         ],
         "guidance": {
-            "title": "18,000원 더 이용하면 다음 실적 구간이에요",
-            "body": "My WE:SH 카드로 이용하면 다음 결제부터 받을 수 있는 혜택이 넓어져요.",
+            "title": "18,000원만 더 이용하면 이번 달 실적을 채울 수 있어요",
+            "body": "다음 달에도 혜택을 받을 수 있어요.",
             "target_spend_krw": 18_000,
         },
     }
@@ -622,7 +622,7 @@ async def merchant_places(
         "public_data": {
             "source": "한국조폐공사 카드 가맹점 기본정보",
             "integrated_count": len(public_rows),
-            "notice": "좌표가 확인된 공공데이터 가맹점만 지도에 표시합니다.",
+            "notice": "위치가 확인된 주변 매장만 보여드려요.",
         },
     }
 
@@ -697,7 +697,7 @@ async def monthly_report(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     if len(year_month) != 7 or year_month[4] != "-":
-        raise HTTPException(status_code=422, detail="기준월은 YYYY-MM 형식이어야 합니다.")
+        raise HTTPException(status_code=422, detail="날짜는 YYYY-MM 형식으로 입력해 주세요.")
     demo_session = await session.scalar(
         select(DemoSession)
         .where(DemoSession.user_id == user_id)
@@ -730,7 +730,7 @@ async def monthly_report(
         "cohorts": cohorts,
         "cohort_metric": "BENEFIT_CAPTURE_RATE",
         "cohort_notice": (
-            "실회원 순위가 아니라 공개 소비 통계와 KB카드 혜택 기준을 조합한 추정 결과예요."
+            "공식 소비 통계를 참고해 비슷한 소비 그룹에서의 예상 위치를 보여드려요."
         ),
         "cohort_sources": list(PUBLIC_SOURCE_LEDGER),
         "character": {
@@ -748,7 +748,7 @@ async def monthly_report(
             {"category": "쇼핑", "captured_krw": 15200, "missed_krw": 8800},
             {"category": "구독", "captured_krw": 8800, "missed_krw": 5800},
         ],
-        "privacy": "실사용자 통계나 개인별 공개 데이터는 사용하지 않았어요.",
+        "privacy": "내 정보는 다른 사람에게 보이지 않아요.",
     }
 
 
@@ -791,7 +791,7 @@ async def card_detail(card_code: str, user_id: UUID = Depends(current_user_id)) 
             "net_benefit_krw": (
                 186400 - card.annual_fee_krw if card.card_type == "CREDIT" else 112800
             ),
-            "basis": "최근 3개월 합성 소비패턴의 12개월 환산값",
+            "basis": "최근 3개월 소비내역으로 예상한 금액이에요.",
         },
     }
 

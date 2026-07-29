@@ -1,12 +1,35 @@
-# KB Re:Turn
+<p align="center">
+  <img src="docs/assets/readme-hero.svg" width="100%" alt="KB Re:Turn — 놓친 혜택을 확인하고 다음 결제부터 더 챙겨요." />
+</p>
 
-> **놓친 혜택은 정확히 확인하고, 다음 결제는 더 알맞은 KB국민카드로.**
+<h1 align="center">KB Re:Turn</h1>
 
-[![Service](https://img.shields.io/badge/service-kbreturn--aichallenge--demo.825722.xyz-FFBC00?style=flat-square&labelColor=2D2926)](https://kbreturn-aichallenge-demo.825722.xyz/)
-![Backend tests](https://img.shields.io/badge/backend_tests-150_passed-147D64?style=flat-square)
-![Frontend tests](https://img.shields.io/badge/frontend_tests-14_passed-147D64?style=flat-square)
-![KB cards](https://img.shields.io/badge/KB_card_policies-30-60584C?style=flat-square)
-![License](https://img.shields.io/badge/code_license-MIT-60584C?style=flat-square)
+<p align="center">
+  <strong>놓친 혜택은 정확히 확인하고, 다음 결제는 더 알맞은 KB국민카드로.</strong><br />
+  지난 결제부터 다음 달 카드 이용금액, 주변 가맹점, 월간 금융습관까지 하나의 흐름으로 이어집니다.
+</p>
+
+<p align="center">
+  <a href="https://kbreturn-aichallenge-demo.825722.xyz/">
+    <img alt="Service" src="https://img.shields.io/badge/LIVE_SERVICE-OPEN-FFBC00?style=for-the-badge&amp;labelColor=262626" />
+  </a>
+  <img alt="Backend tests" src="https://img.shields.io/badge/BACKEND_TESTS-152_PASS-147A56?style=for-the-badge" />
+  <img alt="Frontend tests" src="https://img.shields.io/badge/FRONTEND_TESTS-15_PASS-147A56?style=for-the-badge" />
+  <img alt="KB cards" src="https://img.shields.io/badge/KB_CARD_POLICIES-30-60584C?style=for-the-badge" />
+  <img alt="License" src="https://img.shields.io/badge/CODE_LICENSE-MIT-8D744A?style=for-the-badge" />
+</p>
+
+<p align="center">
+  <a href="https://kbreturn-aichallenge-demo.825722.xyz/"><strong>서비스 열기</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://kbreturn-aichallenge-demo.825722.xyz/api/docs">API 문서</a>
+  &nbsp;·&nbsp;
+  <a href="#3-고객-경험과-브랜드-ux">고객 경험</a>
+  &nbsp;·&nbsp;
+  <a href="#7-시스템-설계와-핵심-흐름">시스템 구조</a>
+  &nbsp;·&nbsp;
+  <a href="docs/OPERATIONS.md">운영 문서</a>
+</p>
 
 **KB Re:Turn**은 고객의 결제내역과 실제 받은 혜택을 확인해, 같은 결제를 KB국민카드로 했다면 받을 수 있었던 혜택을 계산하는 모바일 금융습관 서비스입니다. 한 번의 큰 할인만 보여주지 않습니다. 전월 이용실적, 월 한도, 연회비, 평소 소비와의 적합도를 함께 살펴 **다음에도 꾸준히 쓰기 좋은 카드**를 안내합니다.
 
@@ -23,7 +46,7 @@
 
 1. [한눈에 이해하기](#1-한눈에-이해하기)
 2. [문제와 해결 방식](#2-문제와-해결-방식)
-3. [고객 경험](#3-고객-경험)
+3. [고객 경험과 브랜드 UX](#3-고객-경험과-브랜드-ux)
 4. [AI가 하는 일](#4-ai가-하는-일)
 5. [혜택 계산 원칙](#5-혜택-계산-원칙)
 6. [기술 구성](#6-기술-구성)
@@ -48,7 +71,7 @@
 | 지난 결제에서 혜택을 얼마나 놓쳤나요? | 실제 받은 혜택과 당시 적용 가능한 KB 혜택의 차이를 원 단위로 보여줍니다. |
 | 왜 이 카드가 추천됐나요? | 적용된 조건, 적용되지 않은 이유, 월 한도 전후값을 순서대로 설명합니다. |
 | 다음에는 어떤 카드를 써야 하나요? | 보유 KB카드 중 해당 가맹점에서 혜택이 가장 큰 카드를 지도에서 알려줍니다. |
-| 다음 실적 구간까지 얼마나 남았나요? | 카드별 이용금액과 다음 구간까지 남은 금액을 보여줍니다. |
+| 다음 달 혜택을 받으려면 얼마나 더 이용해야 하나요? | 카드별 이번 달 이용금액과 필요한 금액을 보여줍니다. |
 | 내 혜택 이용 수준은 어느 정도인가요? | 공개 카드 소비 통계로 구성한 연령·성별·전체 그룹과 비교해 추정 위치를 보여줍니다. |
 | 새 카드를 발급할 가치가 있나요? | 월 한도와 연회비를 반영한 1년 고객 혜택이 충분할 때만 발급 연결을 보여줍니다. |
 
@@ -57,7 +80,7 @@
 | 목표 | 제품 안의 연결점 |
 | --- | --- |
 | KB국민카드 신규 가입 확대 | 실제 결제 맥락에서 가장 설명력 높은 카드 한 종만 발급 연결 |
-| 주 사용카드 전환 | 다음 실적 구간과 가맹점별 보유카드 우선순위 안내 |
+| 주 사용카드 전환 | 다음 달 혜택 조건과 가맹점별 보유카드 우선순위 안내 |
 | 이용 지속률 개선 | 단건 할인보다 1년 고객 혜택과 카드별 이용 여유를 함께 평가 |
 | 추천 피로도 감소 | 노출·열람·숨김·수락·발급 연결 이벤트를 분리 측정 |
 | 신뢰 확보 | 공식 혜택 출처, 계산 순서, 적용·제외 이유 공개 |
@@ -111,7 +134,7 @@
 
 ---
 
-## 3. 고객 경험
+## 3. 고객 경험과 브랜드 UX
 
 ### 화면 흐름
 
@@ -121,11 +144,49 @@
 | `/login` | 4개 소비 프로필과 스타프렌즈 | **로그인 하기** |
 | `/workspace/return` | 이번 달 놓친 혜택, 최근 결제, 지속 소비 흐름 | 최근 혜택 열기 |
 | `/workspace/replay/[id]` | 건별 혜택 차이, AI 적합도, 계산 순서 | 혜택 상세 또는 발급 연결 |
-| `/workspace/navigator` | 카드별 실적과 다음 구간까지 남은 금액 | 다음에 쓸 카드 확인 |
+| `/workspace/navigator` | 다음 달 혜택에 필요한 카드별 이용금액 | 주로 이용할 카드 확인 |
 | `/workspace/map` | GPS 주변 가맹점과 보유카드 추천 | 가맹점 선택 |
 | `/workspace/coach` | 자연어 지출 계획과 카드별 결제 순서 | 계획 적용 |
 | `/workspace/report/[ym]` | 월간 혜택률, 공개통계 추정 위치, 캐릭터 보상 | 카드뉴스 저장 |
 | `/workspace/cards` | 확장 가능한 KB국민카드 카탈로그 | 카드 상세 |
+
+### 브랜드·UX 시스템
+
+KB Re:Turn은 [KB금융그룹 공식 CI](https://www.kbfg.com/kor/about/corporate/ci.htm)의 색상 체계를 장식이 아니라 **정보의 우선순위**에 사용합니다. KB Yellow는 가장 중요한 숫자와 다음 행동에만 쓰고, KB Gray·Gold는 설명과 구조를 나누는 데 사용합니다. 공식 심볼·로고·캐릭터는 원본 비율과 색을 바꾸지 않습니다.
+
+<p align="center">
+  <img src="docs/assets/readme-ux-system.svg" width="100%" alt="KB Re:Turn 색상과 화면 계층 설계" />
+</p>
+
+| 구분 | Web HEX | 제품 안의 역할 |
+| --- | --- | --- |
+| **KB Yellow** | `#FFBC00` | 핵심 혜택 숫자, 진행 게이지, 주 행동 버튼 |
+| **KB Gray** | `#60584C` | 보조 문장, 섹션 구분, 차분한 정보 계층 |
+| **KB Gold** | `#8D744A` | 날짜·상태·프리미엄 정보의 절제된 강조 |
+| **KB Dark Gray** | `#545045` | 제목과 고대비 텍스트 |
+| **KB Light Gray** | `#B3AFA9` | 구분선, 비활성 상태, 비교 기준선 |
+| **KB White** | `#FFFFFF` | 카드·목록의 기본 표면 |
+| Re:Turn Ivory | `#F7F5EF` | 장시간 읽어도 눈부심이 적은 서비스 배경 |
+| Re:Turn Charcoal | `#262626` | Yellow 위 텍스트와 핵심 숫자의 고대비 표현 |
+| Positive Green | `#147A56` | 혜택 달성, 정상 상태, 안전한 완료 피드백 |
+
+> 화면용 HEX는 공식 CI 색상 체계를 웹에서 일관되게 쓰기 위한 토큰입니다. 인쇄물과 대외 제작물은 공식 CI 원본의 별색·인쇄 규정을 우선합니다.
+
+**화면을 구성하는 다섯 가지 규칙**
+
+1. **숫자 우선:** 한 화면에서 가장 중요한 금액이나 비율 하나가 먼저 읽혀야 합니다.
+2. **한 화면 한 행동:** `혜택 자세히`, `지도 열기`, `발급하러 가기` 중 하나만 주 행동으로 강조합니다.
+3. **20px 모바일 여백:** 390px 화면에서도 텍스트·카드 이미지·진행 막대가 서로 밀리지 않게 합니다.
+4. **의미 있는 움직임:** 숫자 등장, 게이지 충전, 선택 카드 전환처럼 상태 변화가 있는 곳에만 모션을 사용합니다.
+5. **접근 가능한 기본값:** 앱 소유 텍스트는 최소 12px, 주요 터치 영역은 44px 이상이며 `prefers-reduced-motion`을 지원합니다.
+
+**브랜드 자산의 역할**
+
+- **비비:** 혜택 안내와 금융습관 코치
+- **키키:** 다음 행동과 실적 달성을 돕는 장면
+- **콜리·라무·아거·멜로:** 월간 성적표, 축하, 탐색, 회복 장면
+- **노란 혜택 조각:** 놓친 혜택을 발견하고 다음 행동으로 연결하는 Re:Turn 고유 모티프
+- **실제 카드 이미지:** 카드명만 나열하지 않고 추천 대상과 보유카드를 즉시 구분
 
 ### 대표 결제 장면
 
@@ -302,7 +363,7 @@ AND
 │  │  ├─ jobs/                # 공공데이터 동기화
 │  │  └─ services/            # 세션, 코치, 계산, Outbox, LLM
 │  ├─ alembic/                # DB 마이그레이션
-│  └─ tests/                  # 150개 백엔드 테스트
+│  └─ tests/                  # 152개 백엔드 테스트
 ├─ frontend/
 │  ├─ public/
 │  │  ├─ brand/               # 허가 범위의 KB·스타프렌즈 웹 자산
@@ -327,6 +388,7 @@ AND
 ### 7.1 핵심 도메인 모델
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#FFF4C4", "primaryTextColor": "#262626", "primaryBorderColor": "#8D744A", "secondaryColor": "#F7F5EF", "tertiaryColor": "#FFFFFF", "lineColor": "#60584C", "fontFamily": "Arial, Noto Sans KR, sans-serif"}}}%%
 classDiagram
     class PaymentEventIn {
       +source_system: str
@@ -393,6 +455,7 @@ classDiagram
 ### 7.2 서비스 구성과 배포 경계
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#FFF4C4", "primaryTextColor": "#262626", "primaryBorderColor": "#8D744A", "secondaryColor": "#F7F5EF", "tertiaryColor": "#FFFFFF", "lineColor": "#60584C", "fontFamily": "Arial, Noto Sans KR, sans-serif"}, "flowchart": {"curve": "basis"}}}%%
 flowchart TB
     Browser["모바일·PC 브라우저"]
     Edge["Cloudflare<br/>DNS · TLS · Tunnel"]
@@ -426,6 +489,7 @@ flowchart TB
 ### 7.3 결제 처리 상태
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#FFF4C4", "primaryTextColor": "#262626", "primaryBorderColor": "#8D744A", "secondaryColor": "#F7F5EF", "tertiaryColor": "#FFFFFF", "lineColor": "#60584C", "fontFamily": "Arial, Noto Sans KR, sans-serif"}}}%%
 stateDiagram-v2
     [*] --> RECEIVED
     RECEIVED --> NORMALIZED: 입력 검증 완료
@@ -446,6 +510,7 @@ stateDiagram-v2
 ### 7.4 승인 이벤트 처리 순서
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#FFF4C4", "primaryTextColor": "#262626", "primaryBorderColor": "#8D744A", "secondaryColor": "#F7F5EF", "tertiaryColor": "#FFFFFF", "lineColor": "#60584C", "actorBkg": "#FFBC00", "actorBorder": "#8D744A", "actorTextColor": "#262626", "signalColor": "#60584C", "signalTextColor": "#262626", "fontFamily": "Arial, Noto Sans KR, sans-serif"}}}%%
 sequenceDiagram
     autonumber
     participant Source as 결제 이벤트 소스
@@ -477,6 +542,7 @@ sequenceDiagram
 ### 7.5 혜택 계산과 발급 연결 판단
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"background": "#FFFFFF", "primaryColor": "#FFF4C4", "primaryTextColor": "#262626", "primaryBorderColor": "#8D744A", "secondaryColor": "#F7F5EF", "tertiaryColor": "#FFFFFF", "lineColor": "#60584C", "fontFamily": "Arial, Noto Sans KR, sans-serif"}, "flowchart": {"curve": "basis"}}}%%
 flowchart TD
     Tx["거래금액 · 가맹점 · 결제수단<br/>실제 받은 혜택"]
     Policy["거래일에 유효한 KB카드 정책"]
@@ -525,7 +591,7 @@ flowchart TD
 | `POST` | `/api/v1/internal/payment-events` | HMAC 서명이 있는 승인·취소·정정 수신 |
 | `GET` | `/api/v1/user/replays` | 놓친 혜택 목록 |
 | `GET` | `/api/v1/user/replays/{id}` | 거래·혜택·AI 적합도·공식 출처 상세 |
-| `GET` | `/api/v1/user/navigator` | 카드별 실적과 다음 구간 |
+| `GET` | `/api/v1/user/navigator` | 카드별 이번 달 실적과 다음 달 혜택 조건 |
 | `GET` | `/api/v1/user/merchant-map/places` | GPS 주변 가맹점과 카테고리 |
 | `GET` | `/api/v1/user/merchant-map/places/{id}/recommendations` | 보유카드 가맹점 추천 |
 | `GET` | `/api/v1/public/naver-map/static` | 인증값을 서버에 보관하는 지도 이미지 폴백 |
@@ -717,7 +783,7 @@ npm run build
 | 재현성 | 같은 입력·버전의 계산 해시 일치 |
 | AI | 적합도 가중치 100%, AI 조회 전후 금액 불변 |
 | 공개통계 | 연령·성별·전체 그룹, 미지원 집단 숨김 |
-| 소비 코치 | 다음 실적 구간과 배분 금액 |
+| 소비 코치 | 다음 달 혜택 조건과 배분 금액 |
 | 지도 | 위치 폴백, 카테고리 정규화, 공공 가맹점 |
 | 프론트 | 카드 이미지, 포맷, 위치, 지도 로더, 브랜드 |
 | 빌드 | Next.js production build와 TypeScript |
