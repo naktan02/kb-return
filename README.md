@@ -69,7 +69,7 @@ KB Re:Turn은 타사 카드 승인 이벤트의 실제 수혜액과 거래시점
 | 계산 | Decimal/정수 KRW 기반 순수 결정론 엔진 |
 | 데이터 | PostgreSQL 16 + PostGIS, Redis |
 | 운영 | Nginx, Docker Compose, Cloudflare Tunnel |
-| 품질 | Pytest 136건, Ruff, Vitest, TypeScript, Playwright |
+| 품질 | Pytest 137건, Ruff, Vitest, TypeScript, Playwright |
 
 ## 로컬 실행
 
@@ -120,7 +120,7 @@ npm run build
 | 메서드 | 경로 | 설명 |
 | --- | --- | --- |
 | POST | `/api/v1/demo/session` | 합성 페르소나와 원탭 세션 |
-| POST | `/api/v1/auth/login` | 사내 데모 계정 로그인 |
+| POST | `/api/v1/auth/login` | 일반 데모 계정 로그인 |
 | POST | `/api/v1/internal/payment-events` | HMAC·멱등 승인/취소/정정 수신 |
 | GET | `/api/v1/user/replays` | 혜택 리플레이 |
 | GET | `/api/v1/user/navigator` | 실적·한도 내비게이터 |

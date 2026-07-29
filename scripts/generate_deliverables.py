@@ -101,7 +101,7 @@ SLIDES = [
     (
         "평가 기준 100점을\n구현 장면으로 증명",
         "문제 정의 15 · 활용 가능성 15 · 창의성/효과 20 · 기술 적정성 20 · 계획 구체성 15 · 실현 가능성 15",
-        ["136 backend tests", "4 frontend tests", "Playwright E2E"],
+        ["137 backend tests", "4 frontend tests", "Playwright E2E"],
     ),
     (
         "놓친 혜택을\n다음 행동으로 되돌립니다.",

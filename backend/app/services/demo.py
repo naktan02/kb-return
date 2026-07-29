@@ -39,8 +39,11 @@ async def create_demo(
         expires_at=now + timedelta(hours=8),
     )
     session.add(demo_session)
-    await session.commit()
+    # PostgreSQL RLS uses a transaction-local tenant context. Refresh while
+    # that context is still active; commit clears set_config(..., true).
+    await session.flush()
     await session.refresh(demo_session)
+    await session.commit()
 
     events = [
         PaymentEventIn(

@@ -41,7 +41,7 @@ export default function LoginPage() {
         </div>
         <span className="loginEyebrow">KB Re:Turn Secure Access</span>
         <h1>다시 오셨군요.</h1>
-        <p>사내 데모 계정으로 안전하게 로그인하세요.</p>
+        <p>일반 데모 계정으로 안전하게 로그인하세요.</p>
         <form onSubmit={submit}>
           <label>
             <span>아이디</span>
@@ -80,10 +80,9 @@ export default function LoginPage() {
         </div>
         <div className="ssoNotice">
           <LockKeyhole size={15} />
-          실제 사내 운영 전환 시 KB 통합 SSO/OIDC로 교체됩니다.
+          상용 인증 연계 시 KB 통합 SSO/OIDC로 교체됩니다.
         </div>
       </section>
     </main>
   );
 }
-
