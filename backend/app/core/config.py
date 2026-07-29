@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,8 +23,9 @@ class Settings(BaseSettings):
     public_app_url: str = "http://localhost:3000"
     allowed_hosts: str = "localhost,127.0.0.1,testserver"
     demo_mode: bool = True
-    demo_login_id: str = "kbreturn@kbfg.local"
-    demo_login_password: SecretStr = SecretStr("kbreturn-demo")
+    synthetic_activity_enabled: bool = False
+    synthetic_activity_interval_seconds: int = Field(default=20, ge=5, le=3600)
+    synthetic_activity_max_sessions: int = Field(default=20, ge=1, le=200)
     llm_enabled: bool = False
     llm_base_url: str = ""
     llm_api_key: str = ""

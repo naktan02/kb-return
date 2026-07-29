@@ -19,10 +19,18 @@ export function useResource<T>(loader: () => Promise<T>, dependencies: unknown[]
     }
   }, dependencies); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const refreshSilently = useCallback(async () => {
+    try {
+      setData(await loader());
+      setError(null);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "데이터를 불러오지 못했습니다.");
+    }
+  }, dependencies); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  return { data, error, loading, refresh };
+  return { data, error, loading, refresh, refreshSilently };
 }
-

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -65,9 +65,13 @@ class DemoSessionResponse(BaseModel):
     first_replay_id: UUID
 
 
-class LoginRequest(BaseModel):
-    login_id: str = Field(min_length=3, max_length=120)
-    password: str = Field(min_length=8, max_length=200)
+class DemoSessionRequest(BaseModel):
+    scenario_code: Literal[
+        "young_professional",
+        "family_manager",
+        "global_nomad",
+        "active_local",
+    ] = "young_professional"
 
 
 class BenefitRule(BaseModel):

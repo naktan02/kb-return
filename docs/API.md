@@ -2,6 +2,23 @@
 
 모든 응답은 `X-Request-ID`를 포함한다. 검증 오류는 `application/problem+json`과 RFC 7807 형태로 반환한다.
 
+## 합성 소비 시나리오
+
+```http
+GET /api/v1/demo/scenarios
+```
+
+연령·성별·직업·취향이 다른 4개 시나리오의 공개 메타데이터를 반환한다. 선택한 코드는 세션 생성 시 전달한다.
+
+```http
+POST /api/v1/demo/session
+Content-Type: application/json
+
+{"scenario_code":"global_nomad"}
+```
+
+세션 응답에는 합성 여부, KB 2종·타사 2종 결제 포트폴리오, 자동 활동 여부가 포함된다. 이후 워커가 멱등키를 가진 합성 승인 이벤트를 지속적으로 추가한다.
+
 ## 결제 이벤트
 
 ```http
@@ -68,4 +85,3 @@ Content-Type: application/json
 | 503 | DB 또는 필수 의존성 준비 안 됨 |
 
 전체 계약은 배포본 `/api/openapi.json`을 기준으로 한다.
-

@@ -11,6 +11,7 @@ from app.core.config import get_settings
 from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import OutboxMessage, PaymentTransactionCurrent
 from app.services.public_merchants import synchronize_scope
+from app.services.synthetic_activity import generate_synthetic_activity_once
 
 logger = structlog.get_logger()
 
@@ -69,7 +70,22 @@ async def dispatch_once() -> int:
 
 
 async def run_worker() -> None:
-    logger.info("kbreturn_worker_started")
+    settings = get_settings()
+    activity_checked_at = 0.0
+    logger.info(
+        "kbreturn_worker_started",
+        synthetic_activity_enabled=settings.synthetic_activity_enabled,
+    )
     while True:
         processed = await dispatch_once()
+        loop_time = asyncio.get_running_loop().time()
+        if (
+            settings.synthetic_activity_enabled
+            and loop_time - activity_checked_at >= 2
+        ):
+            try:
+                await generate_synthetic_activity_once(settings)
+            except Exception:
+                logger.exception("synthetic_activity_cycle_failed")
+            activity_checked_at = loop_time
         await asyncio.sleep(0.5 if processed else 2)

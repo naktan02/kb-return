@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
@@ -22,8 +23,16 @@ import { categoryIcon, dateLabel, won } from "@/lib/format";
 
 export default function ReturnHome() {
   const router = useRouter();
-  const { data, loading, error, refresh } = useResource(endpoints.replays, []);
+  const { data, loading, error, refresh, refreshSilently } = useResource(
+    endpoints.replays,
+    [],
+  );
   const user = getStoredUser();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => void refreshSilently(), 8_000);
+    return () => window.clearInterval(timer);
+  }, [refreshSilently]);
 
   return (
     <AppShell action={<Bell size={20} />}>
@@ -64,6 +73,24 @@ export default function ReturnHome() {
             <i className="benefitShard shardTwo" />
           </section>
 
+          {user?.synthetic_activity_enabled && (
+            <section className="scenarioLiveStrip" aria-live="polite">
+              <span className="scenarioLivePulse" aria-hidden="true" />
+              <div>
+                <span>{user.scenario_name} · AI 시나리오 진행 중</span>
+                <strong>
+                  {user.age_band} {user.gender} · {user.job}
+                </strong>
+                <small>
+                  AI가 소비 맥락을 선택하고 규칙 엔진이 거래·혜택을 확정해요
+                </small>
+              </div>
+              <button type="button" onClick={() => router.push("/login")}>
+                변경
+              </button>
+            </section>
+          )}
+
           {data.items[0] && (
             <motion.button
               className="latestReplay"
@@ -83,7 +110,9 @@ export default function ReturnHome() {
                   <em>+{won(data.items[0].missed_benefit_krw)}</em>
                 </strong>
                 <small>
-                  {data.items[0].merchant_name} · {dateLabel(data.items[0].occurred_at)}
+                  {data.items[0].merchant_name} ·{" "}
+                  {data.items[0].synthetic ? "AI 시나리오 봇" : data.items[0].issuer_code} ·{" "}
+                  {dateLabel(data.items[0].occurred_at)}
                 </small>
               </div>
               <ArrowUpRight size={21} />

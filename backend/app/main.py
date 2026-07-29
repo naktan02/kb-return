@@ -20,6 +20,7 @@ from app.domain.catalog import get_catalog
 from app.infrastructure.db import SessionLocal, engine
 from app.infrastructure.models import Base
 from app.services.policies import synchronize_catalog
+from app.services.synthetic_activity import SCENARIOS
 
 logger = structlog.get_logger()
 REQUESTS = Counter(
@@ -135,6 +136,18 @@ async def ready() -> JSONResponse:
                 "database": "ok",
                 "card_policy_count": len(get_catalog().cards),
                 "policy_snapshot": get_catalog().snapshot_id,
+                "synthetic_activity": {
+                    "enabled": settings.synthetic_activity_enabled,
+                    "scenario_count": len(SCENARIOS),
+                    "interval_seconds": settings.synthetic_activity_interval_seconds,
+                    "ai_selector": (
+                        "LLM_JSON_SCHEMA"
+                        if settings.llm_enabled
+                        and settings.llm_base_url
+                        and settings.llm_model
+                        else "LOCAL_CONTEXT_MODEL"
+                    ),
+                },
             }
         )
     except Exception as exc:

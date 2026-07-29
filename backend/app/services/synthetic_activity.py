@@ -1,0 +1,375 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from uuid import UUID
+from zoneinfo import ZoneInfo
+
+import structlog
+from sqlalchemy import func, select
+
+from app.core.config import Settings, get_settings
+from app.domain.catalog import get_catalog
+from app.domain.types import EventType, PaymentEventIn
+from app.infrastructure.db import SessionLocal
+from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
+from app.services.calculations import ingest_and_calculate, payload_digest
+from app.services.llm_gateway import choose_synthetic_activity
+
+logger = structlog.get_logger()
+SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
+
+
+@dataclass(frozen=True)
+class CardInstrument:
+    issuer_code: str
+    label: str
+    payment_method: str
+    is_kb: bool
+
+
+@dataclass(frozen=True)
+class ActivityTemplate:
+    merchant_name: str
+    category: str
+    mcc: str
+    amounts_krw: tuple[int, ...]
+    kb_reward_bps: int
+    other_reward_bps: int
+
+
+@dataclass(frozen=True)
+class SyntheticScenario:
+    code: str
+    display_name: str
+    scenario_name: str
+    age_band: str
+    gender: str
+    job: str
+    preferences: tuple[str, ...]
+    lifestyle_summary: str
+    benefit_capture_rate: int
+    cohort_percentile: int
+    previous_month_spend_krw: int
+    instruments: tuple[CardInstrument, ...]
+    activities: tuple[ActivityTemplate, ...]
+
+    @property
+    def owned_cards(self) -> list[str]:
+        return [instrument.issuer_code for instrument in self.instruments if instrument.is_kb]
+
+    def persona(self) -> dict:
+        return {
+            "scenario_code": self.code,
+            "scenario_name": self.scenario_name,
+            "age_band": self.age_band,
+            "gender": self.gender,
+            "job": self.job,
+            "preferences": list(self.preferences),
+            "lifestyle_summary": self.lifestyle_summary,
+            "benefit_capture_rate": self.benefit_capture_rate,
+            "cohort_percentile": self.cohort_percentile,
+            "owned_cards": self.owned_cards,
+            "payment_portfolio": [
+                {
+                    "issuer_code": instrument.issuer_code,
+                    "label": instrument.label,
+                    "is_kb": instrument.is_kb,
+                }
+                for instrument in self.instruments
+            ],
+            "synthetic": True,
+            "synthetic_activity_enabled": True,
+        }
+
+
+SCENARIOS: dict[str, SyntheticScenario] = {
+    "young_professional": SyntheticScenario(
+        code="young_professional",
+        display_name="김민지",
+        scenario_name="취향 소비형 직장인",
+        age_band="20대",
+        gender="여성",
+        job="서비스 기획자",
+        preferences=("카페", "온라인쇼핑", "공연", "구독"),
+        lifestyle_summary="출퇴근 중 카페와 간편결제, 주말 문화생활이 잦아요.",
+        benefit_capture_rate=68,
+        cohort_percentile=17,
+        previous_month_spend_krw=450_000,
+        instruments=(
+            CardInstrument("SHINHAN_DEEP", "신한 Deep Dream", "OTHER_CARD", False),
+            CardInstrument("KB-NORI2-KBPAY", "노리2 체크카드(KB Pay)", "KB_PAY", True),
+            CardInstrument("SAMSUNG_TAPTAP", "삼성 taptap O", "OTHER_CARD", False),
+            CardInstrument("KB-MY-WISH", "My WE:SH 카드", "KB_PAY", True),
+        ),
+        activities=(
+            ActivityTemplate("스타벅스 강남R점", "cafe", "5814", (20_000, 12_800), 1000, 0),
+            ActivityTemplate("쿠팡", "online_shopping", "5964", (83_900, 47_600), 200, 50),
+            ActivityTemplate("서울교통공사", "transit", "4111", (52_000, 18_500), 1000, 0),
+            ActivityTemplate("GS25 역삼점", "convenience", "5411", (8_700, 13_400), 500, 0),
+            ActivityTemplate("배달의민족", "delivery", "5812", (31_500, 24_800), 500, 0),
+            ActivityTemplate("넷플릭스", "subscription", "4899", (17_000,), 1000, 0),
+        ),
+    ),
+    "family_manager": SyntheticScenario(
+        code="family_manager",
+        display_name="박준호",
+        scenario_name="가족 생활비 관리자",
+        age_band="40대",
+        gender="남성",
+        job="제조업 팀장",
+        preferences=("마트", "교육", "주유", "외식"),
+        lifestyle_summary="가족 장보기와 자녀 교육비, 주말 외식 비중이 높아요.",
+        benefit_capture_rate=54,
+        cohort_percentile=38,
+        previous_month_spend_krw=1_180_000,
+        instruments=(
+            CardInstrument("HYUNDAI_M", "현대카드 M", "OTHER_CARD", False),
+            CardInstrument("KB-WISH-TOGETHER", "WE:SH Together 카드", "KB_CARD", True),
+            CardInstrument("LOTTE_LIKIT", "롯데 LIKIT", "OTHER_CARD", False),
+            CardInstrument("KB-GOODDAY", "굿데이카드", "KB_CARD", True),
+        ),
+        activities=(
+            ActivityTemplate("이마트 마포점", "grocery", "5411", (128_300, 76_400), 1000, 100),
+            ActivityTemplate("SK에너지 여의도점", "gas", "5541", (70_000, 91_000), 1000, 50),
+            ActivityTemplate("메가스터디", "education", "8299", (150_000, 230_000), 500, 0),
+            ActivityTemplate("아웃백 여의도점", "food", "5812", (86_000, 112_000), 1000, 100),
+            ActivityTemplate("CU 공덕역점", "convenience", "5411", (16_200, 9_800), 500, 0),
+            ActivityTemplate("KT 통신요금", "telecom", "4814", (89_000,), 1000, 0),
+        ),
+    ),
+    "global_nomad": SyntheticScenario(
+        code="global_nomad",
+        display_name="이서연",
+        scenario_name="글로벌 노마드",
+        age_band="30대",
+        gender="여성",
+        job="소프트웨어 엔지니어",
+        preferences=("해외여행", "교통", "구독", "디지털"),
+        lifestyle_summary="출장과 여행이 잦고 글로벌 구독 서비스를 꾸준히 이용해요.",
+        benefit_capture_rate=72,
+        cohort_percentile=11,
+        previous_month_spend_krw=860_000,
+        instruments=(
+            CardInstrument("SAMSUNG_ID_GLOBAL", "삼성 iD GLOBAL", "OTHER_CARD", False),
+            CardInstrument("KB-WISH-TRAVEL", "WE:SH Travel 카드", "KB_CARD", True),
+            CardInstrument("WOORI_CARD_DA", "우리 카드의정석", "OTHER_CARD", False),
+            CardInstrument("KB-TRAVELERS-SPECIAL", "트래블러스 체크카드", "KB_CARD", True),
+        ),
+        activities=(
+            ActivityTemplate(
+                "Airbnb Tokyo", "accommodation", "7011", (384_000, 246_000), 1000, 100
+            ),
+            ActivityTemplate("AREX 공항철도", "transit", "4111", (17_000, 32_000), 500, 0),
+            ActivityTemplate("Spotify", "subscription", "4899", (10_900,), 1000, 0),
+            ActivityTemplate("Apple App Store", "app_store", "5818", (29_000, 7_500), 1000, 0),
+            ActivityTemplate("Blue Bottle Shibuya", "overseas", "5814", (18_600, 24_300), 350, 100),
+            ActivityTemplate("대한항공", "travel", "4511", (642_000,), 1000, 100),
+        ),
+    ),
+    "active_local": SyntheticScenario(
+        code="active_local",
+        display_name="최영수",
+        scenario_name="동네 생활형 자영업자",
+        age_band="50대",
+        gender="남성",
+        job="카페 운영",
+        preferences=("동네상권", "건강", "외식", "주유"),
+        lifestyle_summary="생활권 안의 병원과 식당, 시장을 자주 이용하고 차량 이동이 많아요.",
+        benefit_capture_rate=61,
+        cohort_percentile=29,
+        previous_month_spend_krw=730_000,
+        instruments=(
+            CardInstrument("HANA_ANYPLUS", "하나 Any PLUS", "OTHER_CARD", False),
+            CardInstrument("KB-OUR-NEIGHBORHOOD", "우리동네 체크카드", "KB_CARD", True),
+            CardInstrument("NH_OLBAREUN", "NH 올바른카드", "OTHER_CARD", False),
+            CardInstrument("KB-GOODDAY", "굿데이카드", "KB_CARD", True),
+        ),
+        activities=(
+            ActivityTemplate("연세우리내과", "healthcare", "8011", (56_000, 34_500), 300, 0),
+            ActivityTemplate("망원시장 정육점", "local", "5422", (48_700, 72_000), 300, 0),
+            ActivityTemplate("한강식당", "food", "5812", (64_000, 38_000), 1000, 100),
+            ActivityTemplate("GS칼텍스 합정점", "gas", "5541", (80_000, 65_000), 1000, 50),
+            ActivityTemplate("올리브약국", "healthcare", "5912", (23_600, 41_200), 300, 0),
+            ActivityTemplate("동네카페 온", "cafe", "5814", (14_500, 9_500), 500, 0),
+        ),
+    ),
+}
+
+
+def get_scenario(code: str | None) -> SyntheticScenario:
+    return SCENARIOS.get(code or "", SCENARIOS["young_professional"])
+
+
+def public_scenarios() -> list[dict]:
+    return [
+        {
+            "code": scenario.code,
+            "name": scenario.scenario_name,
+            "display_name": scenario.display_name,
+            "age_band": scenario.age_band,
+            "gender": scenario.gender,
+            "job": scenario.job,
+            "preferences": list(scenario.preferences),
+            "lifestyle_summary": scenario.lifestyle_summary,
+        }
+        for scenario in SCENARIOS.values()
+    ]
+
+
+def build_synthetic_event(
+    scenario: SyntheticScenario,
+    *,
+    session_id: UUID,
+    user_id: UUID,
+    sequence: int,
+    occurred_at: datetime,
+    activity_index: int | None = None,
+) -> PaymentEventIn:
+    selected_index = (
+        sequence % len(scenario.activities) if activity_index is None else activity_index
+    )
+    if selected_index < 0 or selected_index >= len(scenario.activities):
+        raise ValueError("activity_index is outside the approved scenario activity set")
+    activity = scenario.activities[selected_index]
+    instrument = scenario.instruments[sequence % len(scenario.instruments)]
+    amount_index = (sequence // len(scenario.activities)) % len(activity.amounts_krw)
+    amount_krw = activity.amounts_krw[amount_index]
+    reward_bps = activity.kb_reward_bps if instrument.is_kb else activity.other_reward_bps
+    actual_reward_krw = amount_krw * reward_bps // 10_000
+    event_key = f"{session_id}-{sequence:06d}"
+    return PaymentEventIn(
+        source_system=SYNTHETIC_SOURCE_SYSTEM,
+        source_event_id=f"SYNTH-{event_key}",
+        event_type=EventType.APPROVAL,
+        user_id=user_id,
+        approval_id=f"SYNTH-A-{event_key}",
+        occurred_at=occurred_at,
+        posted_at=occurred_at + timedelta(seconds=2),
+        merchant_name=activity.merchant_name,
+        merchant_category=activity.category,
+        mcc=activity.mcc,
+        amount_krw=amount_krw,
+        actual_reward_krw=actual_reward_krw,
+        payment_method=instrument.payment_method,
+        issuer_code=instrument.issuer_code,
+    )
+
+
+async def generate_synthetic_activity_once(
+    settings: Settings | None = None,
+    *,
+    now: datetime | None = None,
+) -> int:
+    active_settings = settings or get_settings()
+    if not active_settings.synthetic_activity_enabled:
+        return 0
+    current_time = now or datetime.now(UTC)
+    generated = 0
+    async with SessionLocal() as session:
+        sessions = (
+            await session.scalars(
+                select(DemoSession)
+                .where(DemoSession.expires_at > current_time)
+                .order_by(DemoSession.created_at.desc())
+                .limit(active_settings.synthetic_activity_max_sessions)
+            )
+        ).all()
+        for demo_session in sessions:
+            last_created_at = await session.scalar(
+                select(func.max(PaymentTransactionEvent.created_at)).where(
+                    PaymentTransactionEvent.user_id == demo_session.user_id,
+                    PaymentTransactionEvent.source_system == SYNTHETIC_SOURCE_SYSTEM,
+                )
+            )
+            if last_created_at is not None and last_created_at.tzinfo is None:
+                last_created_at = last_created_at.replace(tzinfo=UTC)
+            if (
+                last_created_at is not None
+                and current_time - last_created_at
+                < timedelta(seconds=active_settings.synthetic_activity_interval_seconds)
+            ):
+                continue
+            sequence = int(
+                await session.scalar(
+                    select(func.count())
+                    .select_from(PaymentTransactionEvent)
+                    .where(
+                        PaymentTransactionEvent.user_id == demo_session.user_id,
+                        PaymentTransactionEvent.source_system == SYNTHETIC_SOURCE_SYSTEM,
+                    )
+                )
+                or 0
+            )
+            scenario = get_scenario(demo_session.persona.get("scenario_code"))
+            decision = await choose_synthetic_activity(
+                active_settings,
+                persona={
+                    "scenario_code": scenario.code,
+                    "age_band": scenario.age_band,
+                    "gender": scenario.gender,
+                    "job": scenario.job,
+                    "preferences": list(scenario.preferences),
+                    "lifestyle_summary": scenario.lifestyle_summary,
+                },
+                activities=[
+                    {
+                        "activity_index": index,
+                        "merchant_name": activity.merchant_name,
+                        "category": activity.category,
+                    }
+                    for index, activity in enumerate(scenario.activities)
+                ],
+                sequence=sequence,
+                hour_kst=current_time.astimezone(ZoneInfo("Asia/Seoul")).hour,
+            )
+            event = build_synthetic_event(
+                scenario,
+                session_id=demo_session.id,
+                user_id=demo_session.user_id,
+                sequence=sequence,
+                occurred_at=current_time,
+                activity_index=decision.activity_index,
+            )
+            _, run, _, duplicated = await ingest_and_calculate(
+                session,
+                event,
+                idempotency_key=f"synthetic:{demo_session.id}:{sequence}",
+                catalog=get_catalog(),
+                request_id=f"synthetic-bot:{event.source_event_id}",
+                previous_month_spend_krw=scenario.previous_month_spend_krw,
+            )
+            decision_details = {
+                "scenario_code": scenario.code,
+                "activity_index": decision.activity_index,
+                "decision_source": decision.source,
+                "confidence": decision.confidence,
+                "rationale_code": decision.rationale_code,
+                "model": decision.model,
+                "prompt_version": decision.prompt_version,
+                "schema_version": decision.schema_version,
+                "source_event_id": event.source_event_id,
+                "duplicated": duplicated,
+            }
+            previous_hash = "0" * 64
+            session.add(
+                AuditEvent(
+                    actor_type="SYSTEM",
+                    actor_id="SYNTHETIC_AI_BOT",
+                    action="SYNTHETIC_ACTIVITY_SELECTED",
+                    target_type="BENEFIT_CALCULATION_RUN",
+                    target_id=str(run.id),
+                    request_id=f"synthetic-bot:{event.source_event_id}",
+                    previous_hash=previous_hash,
+                    event_hash=payload_digest(
+                        {"previous_hash": previous_hash, **decision_details}
+                    ),
+                    deployment_version=active_settings.app_version,
+                    details=decision_details,
+                )
+            )
+            await session.commit()
+            generated += 1
+    if generated:
+        logger.info("synthetic_activity_generated", session_count=generated)
+    return generated

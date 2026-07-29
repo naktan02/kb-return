@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Iterable
 
@@ -64,9 +65,9 @@ SLIDES = [
         ["정책 30종", "결정론 계산", "공식 출처 추적"],
     ),
     (
-        "AI가 금액을\n상상하지 않도록.",
-        "금액과 카드 순위는 결정론 규칙 엔진이 계산합니다. LLM은 의도 해석과 자연어 설명만 담당하고 실패 시 규칙 기반으로 폴백합니다.",
-        ["Rules decide", "LLM explains", "Schema validates"],
+        "AI는 맥락을 고르고,\n원장은 금액을 확정합니다.",
+        "로컬 컨텍스트 모델이 취향·시간대·다양성을 추론하고 LLM 연결 시 strict JSON Schema로 강화합니다.\n카드·금액·혜택은 규칙 엔진이 확정하고 모든 선택 버전을 감사 원장에 남깁니다.",
+        ["4 AI scenario bots", "Hybrid context model", "Audited inference"],
     ),
     (
         "금융권 정합성 언어로\n끝까지 추적합니다.",
@@ -101,7 +102,7 @@ SLIDES = [
     (
         "평가 기준 100점을\n구현 장면으로 증명",
         "문제 정의 15 · 활용 가능성 15 · 창의성/효과 20 · 기술 적정성 20 · 계획 구체성 15 · 실현 가능성 15",
-        ["137 backend tests", "6 frontend tests", "Playwright E2E"],
+        ["142 backend tests", "6 frontend tests", "Playwright E2E"],
     ),
     (
         "놓친 혜택을\n다음 행동으로 되돌립니다.",
@@ -199,7 +200,7 @@ def build_ppt() -> Path:
     qr_path = build_qr()
     screenshots = {
         2: SHOT_DIR / "replay-card-mobile.png",
-        3: SHOT_DIR / "replay-card-mobile.png",
+        3: SHOT_DIR / "scenario-login-mobile.png",
         4: SHOT_DIR / "cards-mobile.png",
         8: SHOT_DIR / "map-mobile.png",
         9: SHOT_DIR / "navigator-mobile.png",
@@ -250,10 +251,21 @@ def build_ppt() -> Path:
             shot = screenshots.get(idx)
             if shot and shot.exists():
                 crop = crop_to_ratio(shot, 0.56)
-                slide.shapes.add_picture(str(crop), Inches(8.32), Inches(0.55), width=Inches(3.2), height=Inches(5.72))
-                add_rect(slide, Inches(8.16), Inches(0.39), Inches(3.52), Inches(6.04), "111111" if dark else WHITE, True)
-                slide.shapes._spTree.remove(slide.shapes[-2]._element)
-                slide.shapes.add_picture(str(crop), Inches(8.32), Inches(0.55), width=Inches(3.2), height=Inches(5.72))
+                # Device-grade black edge: rounded chassis, display inset,
+                # sensor island, home indicator, and subtle side controls.
+                add_rect(slide, Inches(8.14), Inches(0.30), Inches(3.56), Inches(6.18), "0A0A0A", True)
+                add_rect(slide, Inches(8.08), Inches(1.48), Inches(0.07), Inches(0.58), "171717", True)
+                add_rect(slide, Inches(8.08), Inches(2.20), Inches(0.07), Inches(0.82), "171717", True)
+                add_rect(slide, Inches(11.69), Inches(1.78), Inches(0.07), Inches(0.94), "171717", True)
+                slide.shapes.add_picture(
+                    str(crop),
+                    Inches(8.32),
+                    Inches(0.53),
+                    width=Inches(3.2),
+                    height=Inches(5.72),
+                )
+                add_rect(slide, Inches(9.30), Inches(0.59), Inches(1.24), Inches(0.19), "050505", True)
+                add_rect(slide, Inches(9.34), Inches(6.32), Inches(1.16), Inches(0.06), "D8D8D8", True)
             elif idx == 5:
                 add_text(slide, "RULES\nDECIDE", Inches(8.1), Inches(1.15), Inches(4.2), Inches(1.6), 31, KB_YELLOW, True, PP_ALIGN.CENTER)
                 add_text(slide, "↓", Inches(9.7), Inches(2.75), Inches(1), Inches(0.5), 24, WHITE, True, PP_ALIGN.CENTER)
@@ -300,7 +312,7 @@ def build_pdf() -> Path:
     qr_path = build_qr()
     screenshots = {
         2: SHOT_DIR / "replay-card-mobile.png",
-        3: SHOT_DIR / "replay-card-mobile.png",
+        3: SHOT_DIR / "scenario-login-mobile.png",
         4: SHOT_DIR / "cards-mobile.png",
         8: SHOT_DIR / "map-mobile.png",
         9: SHOT_DIR / "navigator-mobile.png",
@@ -331,15 +343,21 @@ def build_pdf() -> Path:
                     c.drawImage(str(card), 650 + card_idx * 42, 260 - card_idx * 65, 230, 145, mask="auto", preserveAspectRatio=True)
         elif idx in screenshots and screenshots[idx].exists():
             crop = crop_to_ratio(screenshots[idx], 0.56)
-            c.setFillColor(HexColor("#FFFFFF" if not dark else "#111111"))
+            c.setFillColor(HexColor("#111111"))
             c.roundRect(724, 44, 204, 452, 18, fill=1, stroke=0)
-            c.drawImage(str(crop), 736, 56, 180, 428, mask="auto", preserveAspectRatio=False)
+            c.drawImage(str(crop), 734, 54, 184, 432, mask="auto", preserveAspectRatio=False)
+            c.setFillColor(HexColor("#090909"))
+            c.roundRect(796, 474, 60, 11, 5, fill=1, stroke=0)
+            c.setFillColor(HexColor("#5B5B5B"))
+            c.roundRect(801, 59, 50, 4, 2, fill=1, stroke=0)
         c.setFillColor(HexColor(f"#{ink}"))
         c.setFont("KBPDF-Bold", 8)
         c.drawRightString(910, 26, f"{idx + 1:02d}")
         c.showPage()
     c.save()
-    return path
+    artifact_path = ARTIFACTS / "KB_ReTurn_발표자료.pdf"
+    shutil.copy2(path, artifact_path)
+    return artifact_path
 
 
 def fit_font(text: str, max_width: int, start: int, bold: bool = True) -> ImageFont.FreeTypeFont:

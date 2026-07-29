@@ -4,12 +4,51 @@ import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { KBBrand, StarFriend } from "@/components/brand";
+import {
+  KBBrand,
+  StarFriend,
+  type StarFriendName,
+} from "@/components/brand";
 import { startDemo } from "@/lib/api";
+import type { ScenarioCode } from "@/lib/types";
+
+const scenarios: Array<{
+  code: ScenarioCode;
+  friend: StarFriendName;
+  title: string;
+  detail: string;
+}> = [
+  {
+    code: "young_professional",
+    friend: "kiki",
+    title: "민지 · 20대 여성",
+    detail: "서비스 기획자 · 카페·문화",
+  },
+  {
+    code: "family_manager",
+    friend: "bibi",
+    title: "준호 · 40대 남성",
+    detail: "제조업 팀장 · 마트·교육",
+  },
+  {
+    code: "global_nomad",
+    friend: "lamu",
+    title: "서연 · 30대 여성",
+    detail: "개발자 · 여행·구독",
+  },
+  {
+    code: "active_local",
+    friend: "collie",
+    title: "영수 · 50대 남성",
+    detail: "카페 운영 · 동네·건강",
+  },
+];
 
 export default function LoginPage() {
   const router = useRouter();
   const reduced = useReducedMotion();
+  const [scenarioCode, setScenarioCode] =
+    useState<ScenarioCode>("young_professional");
   const [loading, setLoading] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +58,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      await startDemo();
+      await startDemo(scenarioCode);
       setLeaving(true);
       window.setTimeout(() => router.push("/workspace/return"), reduced ? 40 : 620);
     } catch (reason) {
@@ -71,6 +110,28 @@ export default function LoginPage() {
           아이디나 비밀번호 없이, 개인정보가 없는 합성 결제내역으로
           시작합니다.
         </p>
+        <div className="scenarioSelector" role="radiogroup" aria-label="소비 시나리오 선택">
+          {scenarios.map((scenario) => (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={scenarioCode === scenario.code}
+              className={scenarioCode === scenario.code ? "selected" : ""}
+              key={scenario.code}
+              onClick={() => setScenarioCode(scenario.code)}
+              disabled={loading}
+            >
+              <StarFriend
+                friend={scenario.friend}
+                pose={scenarioCode === scenario.code ? 1 : 0}
+              />
+              <span>
+                <strong>{scenario.title}</strong>
+                <small>{scenario.detail}</small>
+              </span>
+            </button>
+          ))}
+        </div>
         {error && <p className="inlineError">{error}</p>}
         <button
           className="loginButton loginButtonSingle"

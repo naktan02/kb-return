@@ -16,8 +16,8 @@ from app.core.security import issue_access_token, verify_event_signature
 from app.domain.catalog import get_catalog
 from app.domain.types import (
     CoachPlanRequest,
+    DemoSessionRequest,
     DemoSessionResponse,
-    LoginRequest,
     PaymentEventIn,
     PublicMerchantSyncRequest,
     RecommendationEventIn,
@@ -38,6 +38,7 @@ from app.services.calculations import (
 )
 from app.services.coach import build_coach_plan
 from app.services.demo import create_demo
+from app.services.synthetic_activity import public_scenarios
 
 router = APIRouter()
 
@@ -49,11 +50,17 @@ def request_id_of(request: Request) -> str:
 @router.post("/demo/session", response_model=DemoSessionResponse, status_code=201)
 async def demo_session(
     request: Request,
+    payload: DemoSessionRequest | None = None,
     session: AsyncSession = Depends(get_session),
 ) -> DemoSessionResponse:
     if not get_settings().demo_mode:
         raise HTTPException(status_code=404, detail="데모 모드가 비활성화되어 있습니다.")
-    created, first_replay_id = await create_demo(session, get_catalog(), request_id_of(request))
+    created, first_replay_id = await create_demo(
+        session,
+        get_catalog(),
+        request_id_of(request),
+        scenario_code=payload.scenario_code if payload else "young_professional",
+    )
     token, expires_at = issue_access_token(created.user_id, created.id)
     return DemoSessionResponse(
         access_token=token,
@@ -67,30 +74,9 @@ async def demo_session(
     )
 
 
-@router.post("/auth/login", response_model=DemoSessionResponse)
-async def login(
-    payload: LoginRequest,
-    request: Request,
-    session: AsyncSession = Depends(get_session),
-) -> DemoSessionResponse:
-    settings = get_settings()
-    if (
-        payload.login_id != settings.demo_login_id
-        or payload.password != settings.demo_login_password.get_secret_value()
-    ):
-        raise HTTPException(status_code=401, detail="아이디 또는 비밀번호가 일치하지 않습니다.")
-    created, first_replay_id = await create_demo(session, get_catalog(), request_id_of(request))
-    token, expires_at = issue_access_token(created.user_id, created.id)
-    return DemoSessionResponse(
-        access_token=token,
-        expires_at=expires_at,
-        user={
-            "id": str(created.user_id),
-            "name": created.display_name,
-            **created.persona,
-        },
-        first_replay_id=first_replay_id,
-    )
+@router.get("/demo/scenarios")
+async def demo_scenarios() -> dict:
+    return {"items": public_scenarios(), "synthetic": True}
 
 
 @router.post("/internal/payment-events", status_code=202)
@@ -142,6 +128,9 @@ async def replays(
                 "merchant_category": transaction.merchant_category,
                 "amount_krw": transaction.amount_krw,
                 "actual_reward_krw": transaction.actual_reward_krw,
+                "issuer_code": transaction.issuer_code,
+                "source_system": transaction.source_system,
+                "synthetic": transaction.source_system == "SYNTHETIC_ACTIVITY_BOT",
                 "comparison_available": run.comparison_available,
                 "top_card_code": run.top_card_code,
                 "top_card_name": (

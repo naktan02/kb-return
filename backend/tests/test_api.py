@@ -44,6 +44,30 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
 
 
 @pytest.mark.asyncio
+async def test_demo_session_supports_four_selectable_scenarios(
+    client: httpx.AsyncClient,
+) -> None:
+    scenarios = await client.get("/api/v1/demo/scenarios")
+    assert scenarios.status_code == 200
+    assert len(scenarios.json()["items"]) == 4
+
+    demo = await client.post(
+        "/api/v1/demo/session",
+        json={"scenario_code": "global_nomad"},
+    )
+    assert demo.status_code == 201
+    assert demo.json()["user"]["scenario_code"] == "global_nomad"
+    assert demo.json()["user"]["age_band"] == "30대"
+    assert len(demo.json()["user"]["payment_portfolio"]) == 4
+
+    invalid = await client.post(
+        "/api/v1/demo/session",
+        json={"scenario_code": "unknown"},
+    )
+    assert invalid.status_code == 422
+
+
+@pytest.mark.asyncio
 async def test_payment_event_is_idempotent(client: httpx.AsyncClient) -> None:
     now = int(time.time())
     event = {

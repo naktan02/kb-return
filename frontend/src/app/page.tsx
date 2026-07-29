@@ -326,7 +326,7 @@ export default function LandingPage() {
         <RevealHeading reduced={reduced}>
           이번 달, 혜택을 얼마나 잘 챙기고 있을까요?
         </RevealHeading>
-        <p>원탭 데모에서 리플레이·한도·지도·AI 소비 코치를 모두 확인하세요.</p>
+        <p>리플레이·한도·지도·AI 소비 코치를 직접 살펴보세요.</p>
         <button
           className="primaryButton"
           type="button"
@@ -336,6 +336,11 @@ export default function LandingPage() {
           <ArrowRight size={19} />
         </button>
       </motion.section>
+      <footer className="landingFooter">
+        <strong>ⓒ The 8th Future Finance A.I. Challenge</strong>
+        <i aria-hidden="true">|</i>
+        <span>All Rights Reserved</span>
+      </footer>
     </main>
   );
 }

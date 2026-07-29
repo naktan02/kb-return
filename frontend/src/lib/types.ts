@@ -1,3 +1,9 @@
+export type ScenarioCode =
+  | "young_professional"
+  | "family_manager"
+  | "global_nomad"
+  | "active_local";
+
 export type DemoSession = {
   access_token: string;
   token_type: "bearer";
@@ -5,13 +11,23 @@ export type DemoSession = {
   user: {
     id: string;
     name: string;
+    scenario_code: ScenarioCode;
+    scenario_name: string;
     age_band: string;
     gender: string;
     job: string;
+    preferences: string[];
+    lifestyle_summary: string;
     benefit_capture_rate: number;
     cohort_percentile: number;
     owned_cards: string[];
+    payment_portfolio: Array<{
+      issuer_code: string;
+      label: string;
+      is_kb: boolean;
+    }>;
     synthetic: boolean;
+    synthetic_activity_enabled: boolean;
   };
   first_replay_id: string;
 };
@@ -24,6 +40,9 @@ export type ReplayListItem = {
   merchant_category: string;
   amount_krw: number;
   actual_reward_krw: number | null;
+  issuer_code: string;
+  source_system: string;
+  synthetic: boolean;
   comparison_available: boolean;
   top_card_code: string | null;
   top_card_name: string | null;
@@ -143,4 +162,3 @@ export type CardSummary = {
   source_sha256: string;
   recommendation_eligible: boolean;
 };
-

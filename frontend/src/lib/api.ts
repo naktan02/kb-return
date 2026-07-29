@@ -5,6 +5,7 @@ import type {
   NavigatorData,
   ReplayDetail,
   ReplayList,
+  ScenarioCode,
 } from "./types";
 
 const TOKEN_KEY = "kbreturn.demo.token";
@@ -27,23 +28,13 @@ export function clearSession(): void {
   window.localStorage.removeItem(USER_KEY);
 }
 
-export async function startDemo(): Promise<DemoSession> {
+export async function startDemo(
+  scenarioCode: ScenarioCode = "young_professional",
+): Promise<DemoSession> {
   const response = await fetch("/api/v1/demo/session", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-  });
-  if (!response.ok) throw await apiError(response);
-  const payload = (await response.json()) as DemoSession;
-  window.localStorage.setItem(TOKEN_KEY, payload.access_token);
-  window.localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
-  return payload;
-}
-
-export async function login(loginId: string, password: string): Promise<DemoSession> {
-  const response = await fetch("/api/v1/auth/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ login_id: loginId, password }),
+    body: JSON.stringify({ scenario_code: scenarioCode }),
   });
   if (!response.ok) throw await apiError(response);
   const payload = (await response.json()) as DemoSession;
