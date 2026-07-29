@@ -32,6 +32,9 @@ ln -sfn /mnt/server_storage/kbreturn/fonts "$release_dir/runtime-fonts"
 ln -sfn /mnt/server_storage/kbreturn/.env "$release_dir/.env"
 
 cd "$release_dir"
+# Shell variables override the persistent .env value so every container reports
+# the immutable Git revision that supplied its source and image.
+export APP_VERSION="$release_sha"
 docker compose -f docker-compose.yml -f docker-compose.production.yml config --quiet
 ionice -c2 -n7 nice -n 10 env COMPOSE_PARALLEL_LIMIT=1 \
   docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
