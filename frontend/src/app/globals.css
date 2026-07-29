@@ -1271,15 +1271,29 @@ a {
 
 .appHeaderInner {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   width: min(100%, 640px);
   height: 68px;
   margin: 0 auto;
   padding: 0 20px;
+  column-gap: 12px;
+}
+
+.appHeader .kbBrand {
+  min-width: 0;
+  gap: 8px;
+}
+
+.appHeader .kbBrandText {
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .appHeaderTitle {
+  justify-self: center;
   font-size: 17px;
   line-height: 1.25;
   letter-spacing: -0.03em;
