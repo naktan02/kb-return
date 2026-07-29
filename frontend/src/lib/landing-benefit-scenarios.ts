@@ -10,7 +10,7 @@ export type LandingBenefitScenario = {
   cardName: string;
   cardCode: string;
   accent: string;
-  policy: string;
+  benefitCondition: string;
   distanceM: number;
   mapX: number;
   mapY: number;
@@ -30,8 +30,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "노리2 체크카드(KB Pay)",
     cardCode: "KB-NORI2-KBPAY",
     accent: "#232323",
-    policy:
-      "스타벅스 10% 할인 정책과 현재 실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 180,
     mapX: 58,
     mapY: 25,
@@ -49,8 +48,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "쿠팡 와우 카드",
     cardCode: "KB-COUPANG-WOW",
     accent: "#6f49e8",
-    policy:
-      "쿠팡 2% 적립 정책과 이번 달 적립한도 잔액을 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "월간 적립한도 내 기준",
     distanceM: 620,
     mapX: 74,
     mapY: 62,
@@ -68,8 +66,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "My WE:SH 카드",
     cardCode: "KB-MY-WISH",
     accent: "#ff478f",
-    policy:
-      "음식점·편의점 10% 할인 정책과 전월실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 260,
     mapX: 35,
     mapY: 58,
@@ -87,8 +84,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "굿데이카드",
     cardCode: "KB-GOODDAY",
     accent: "#2570dd",
-    policy:
-      "주유 10% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 740,
     mapX: 18,
     mapY: 31,
@@ -106,8 +102,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "K-패스카드",
     cardCode: "KB-KPASS-CREDIT",
     accent: "#3a78e0",
-    policy:
-      "대중교통 10% 할인과 월 5천원 할인한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 360,
     mapX: 47,
     mapY: 72,
@@ -125,8 +120,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "Easy on카드",
     cardCode: "KB-EASY-ON",
     accent: "#19a9a0",
-    policy:
-      "Food on 5% 할인 정책과 전월실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 430,
     mapX: 80,
     mapY: 38,
@@ -144,8 +138,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "톡톡 with카드",
     cardCode: "KB-TOKTOK-WITH",
     accent: "#df3535",
-    policy:
-      "구독 20% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 910,
     mapX: 25,
     mapY: 78,
@@ -163,8 +156,8 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "노리2 체크카드(KB Pay)",
     cardCode: "KB-NORI2-KBPAY",
     accent: "#232323",
-    policy:
-      "CGV 4천원 할인 정책과 최소 결제금액·월 이용한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition:
+      "최소 결제금액, 전월실적, 월간 통합할인한도 내 기준",
     distanceM: 514,
     mapX: 62,
     mapY: 48,
@@ -182,8 +175,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "굿데이카드",
     cardCode: "KB-GOODDAY",
     accent: "#2570dd",
-    policy:
-      "마트 10% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 680,
     mapX: 42,
     mapY: 20,
@@ -201,8 +193,7 @@ export const LANDING_BENEFIT_SCENARIOS = [
     cardName: "My WE:SH 카드",
     cardCode: "KB-MY-WISH",
     accent: "#ff478f",
-    policy:
-      "음식점 10% 할인과 월 5천원 할인한도를 거래시점 기준으로 적용했습니다.",
+    benefitCondition: "전월실적, 월간 통합할인한도 내 기준",
     distanceM: 510,
     mapX: 68,
     mapY: 76,

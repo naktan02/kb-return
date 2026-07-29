@@ -91,6 +91,8 @@ export default function LandingPage() {
   const [scenarioPaused, setScenarioPaused] = useState(false);
   const [rotationEpoch, setRotationEpoch] = useState(0);
   const activeScenario = LANDING_BENEFIT_SCENARIOS[activeScenarioIndex];
+  const additionalBenefitKrw =
+    activeScenario.kbBenefitKrw - activeScenario.actualBenefitKrw;
 
   useEffect(() => {
     if (reduced || scenarioPaused) return;
@@ -151,12 +153,13 @@ export default function LandingPage() {
           <h1>
             <RisingLine text="KB Re:Turn" line={0} accent reduced={reduced} />
             <RisingLine text="놓친 혜택을" line={1} reduced={reduced} />
-            <RisingLine text="결제 순간" line={2} reduced={reduced} />
-            <RisingLine text="되돌려요." line={3} reduced={reduced} />
+            <RisingLine text="확인하고" line={2} reduced={reduced} />
+            <RisingLine text="다음 결제부터" line={3} reduced={reduced} />
+            <RisingLine text="더 챙겨요." line={4} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            고객의 행복을 먼저 생각해 승인 원장의 실제 수혜액과 거래시점
-            KB국민카드 정책을 대사하고, 놓친 혜택과 다음 결제수단을 정확하게 안내합니다.
+            지난 결제에서 놓친 혜택을 확인하고, 다음 결제에 더 유리한
+            KB카드를 알아보세요. 받을 수 있는 금액과 이용 조건도 함께 알려드려요.
           </p>
           <div className="heroActions">
             <button
@@ -184,46 +187,58 @@ export default function LandingPage() {
             <i />
             <i />
           </motion.div>
-          <motion.div
-            className="heroBenefit"
-            animate={reduced ? undefined : { y: [0, -8, 0], scale: [1, 1.025, 1] }}
-            transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <span>이번 결제에서</span>
-            <strong>+2,000원</strong>
-            <small>거래시점 추가 혜택</small>
-          </motion.div>
+          <div className="heroBenefit">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                className="heroBenefitContent"
+                key={activeScenario.id}
+                initial={reduced ? false : { opacity: 0, y: 18, filter: "blur(5px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -14, filter: "blur(4px)" }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <span>이번 결제에서</span>
+                <strong>+{formatKrw(additionalBenefitKrw)}</strong>
+                <small>더 받을 수 있었어요</small>
+                <em>{activeScenario.cardName} 이용 시</em>
+              </motion.div>
+            </AnimatePresence>
+          </div>
           <StarFriend
             friend="kiki"
             pose={1}
             motion="action"
             className="heroCoach"
           />
-          <motion.div
-            className="heroCardVisual"
-            initial={reduced ? false : { opacity: 0, rotate: 8, y: 32 }}
-            animate={
-              reduced
-                ? { opacity: 1, rotate: -6, y: 0 }
-                : { opacity: 1, rotate: [-6, -3.5, -6], y: [0, -9, 0] }
-            }
-            transition={{
-              opacity: { delay: 0.32, duration: 0.7 },
-              rotate: { delay: 0.32, duration: 5.4, repeat: Infinity, ease: "easeInOut" },
-              y: { delay: 0.32, duration: 5.4, repeat: Infinity, ease: "easeInOut" },
-            }}
-          >
-            <CardVisual
-              name="노리2 체크카드"
-              code="KB-NORI2-KBPAY"
-              accent="#232323"
-              size="large"
-            />
-          </motion.div>
+          <div className="heroCardVisual">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                className="heroCardSwap"
+                key={activeScenario.id}
+                initial={reduced ? false : { opacity: 0, rotate: 7, y: 28, scale: 0.94 }}
+                animate={{ opacity: 1, rotate: -6, y: 0, scale: 1 }}
+                exit={{
+                  opacity: 0,
+                  rotate: -12,
+                  y: -20,
+                  scale: 0.95,
+                  transition: { duration: 0.24 },
+                }}
+                transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <CardVisual
+                  name={activeScenario.cardName}
+                  code={activeScenario.cardCode}
+                  accent={activeScenario.accent}
+                  size="large"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
         <div className="heroProof">
-          <span>신뢰정직 · 정책 원장 버전관리</span>
+          <span>신뢰정직 · 검증된 카드 혜택 기준</span>
           <span>전문성 · 계산근거 100%</span>
           <span>고객중심 · 실제 혜택 원장 비교</span>
         </div>
@@ -238,8 +253,8 @@ export default function LandingPage() {
       >
         <div className="momentHeader">
           <div>
-            <span>LIVE BENEFIT REPLAY</span>
-            <strong>결제 장면을 정책 원장으로 다시 봅니다</strong>
+            <span>지난 결제 혜택 비교</span>
+            <strong>이 결제, KB카드였다면 얼마나 더 받았을까요?</strong>
           </div>
           <div className="scenarioControls" aria-label="혜택 장면 순환 제어">
             <button
@@ -318,13 +333,16 @@ export default function LandingPage() {
               </div>
               <RotateCcw className="momentArrow" />
               <div className="momentBetter">
-                <span>KB 정책 적용 혜택</span>
+                <span>KB카드 이용 시 혜택</span>
                 <strong>{formatKrw(activeScenario.kbBenefitKrw)}</strong>
               </div>
             </div>
-            <p>
-              <strong>{activeScenario.cardName}</strong>의{" "}
-              {activeScenario.policy}
+            <p className="momentRecommendation">
+              <span>
+                <strong>{activeScenario.cardName}</strong>를 이용하셨다면
+              </span>
+              <b>{formatKrw(additionalBenefitKrw)} 더 받을 수 있었어요.</b>
+              <small>({activeScenario.benefitCondition})</small>
             </p>
           </motion.div>
         </AnimatePresence>
@@ -503,11 +521,11 @@ export default function LandingPage() {
               <span>
                 {activeScenario.cardName} · {formatKrw(activeScenario.kbBenefitKrw)}
               </span>
-              <em>보유 카드 정책 우선순위 1위</em>
+              <em>내 보유 카드 중 가장 큰 혜택</em>
             </motion.div>
           </AnimatePresence>
           <div className="mapSequenceTicker">
-            <span>AUTO NAVIGATION</span>
+            <span>혜택 추천 순회 중</span>
             <strong>{activeScenario.persona}</strong>
           </div>
         </div>
@@ -517,8 +535,8 @@ export default function LandingPage() {
             혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
           </RevealHeading>
           <p>
-            혁신주도와 동반성장의 관점에서 한국조폐공사 가맹점 기본정보와 기존
-            가맹점 원장을 정규화해, 보유한 KB카드 중 가장 유리한 카드를 제시합니다.
+            공공 가맹점 정보와 카드 이용내역을 연결해, 매장마다 내 보유
+            KB카드 중 혜택이 가장 큰 카드를 알려드려요.
           </p>
           <div className="mapChecks">
             <span><Check size={16} /> 공공데이터 출처 추적</span>

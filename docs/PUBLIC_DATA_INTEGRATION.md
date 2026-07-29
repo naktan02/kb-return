@@ -71,7 +71,7 @@
 ## 실행
 
 ```bash
-curl -X POST https://kbreturn.825722.xyz/api/v1/internal/public-data/card-franchises/sync \
+curl -X POST https://kbreturn-aichallenge-demo.825722.xyz/api/v1/internal/public-data/card-franchises/sync \
   -H "Content-Type: application/json" \
   -H "X-Internal-Key: $EVENT_HMAC_SECRET" \
   -d '{

@@ -106,7 +106,7 @@ async def validation_error(request: Request, exc: RequestValidationError) -> JSO
         status_code=422,
         media_type="application/problem+json",
         content={
-            "type": "https://kbreturn.825722.xyz/problems/validation",
+            "type": "https://kbreturn-aichallenge-demo.825722.xyz/problems/validation",
             "title": "요청값을 확인해 주세요.",
             "status": 422,
             "detail": "입력값이 API 계약과 일치하지 않습니다.",

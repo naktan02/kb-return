@@ -368,6 +368,13 @@ a {
   transform: translate(-50%, -50%);
 }
 
+.heroBenefitContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
 .heroBenefit span,
 .heroBenefit small {
   color: rgb(38 38 38 / 62%);
@@ -379,6 +386,19 @@ a {
   margin: 4px 0;
   font-size: clamp(46px, 5vw, 74px);
   letter-spacing: -0.07em;
+}
+
+.heroBenefit em {
+  margin-top: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--kb-charcoal);
+  background: rgb(255 255 255 / 64%);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 66%);
+  backdrop-filter: blur(8px);
 }
 
 .starCoach {
@@ -486,6 +506,10 @@ a {
   top: 21%;
   left: 23%;
   z-index: 3;
+}
+
+.heroCardSwap {
+  transform-origin: center;
 }
 
 .cardVisual {
@@ -694,15 +718,31 @@ a {
   color: var(--kb-yellow);
 }
 
-.momentScenario > p {
+.momentRecommendation {
+  display: flex;
   margin: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   color: var(--kb-gray);
   font-size: 15px;
-  line-height: 1.8;
+  line-height: 1.55;
 }
 
-.momentScenario > p strong {
+.momentRecommendation strong {
   color: var(--kb-charcoal);
+}
+
+.momentRecommendation b {
+  color: var(--kb-charcoal);
+  font-size: clamp(19px, 1.8vw, 25px);
+  letter-spacing: -0.04em;
+}
+
+.momentRecommendation small {
+  color: var(--kb-warm-gray);
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .scenarioTimeline {
@@ -4237,7 +4277,7 @@ a {
   }
 
   .heroCopy h1 {
-    font-size: clamp(44px, 13vw, 70px);
+    font-size: clamp(43px, 12vw, 66px);
   }
 
   .heroDescription {
@@ -4264,8 +4304,12 @@ a {
   }
 
   .heroCardVisual {
-    top: 0;
-    left: 8%;
+    top: 50px;
+    left: 4%;
+  }
+
+  .heroCardVisual .cardVisual-large {
+    width: 175px;
   }
 
   .heroBenefit {
@@ -4283,9 +4327,9 @@ a {
   }
 
   .heroCoach {
-    top: 27%;
-    left: 68%;
-    width: 93px;
+    top: 46%;
+    left: 8%;
+    width: 84px;
   }
 
   .heroProof {
@@ -4355,9 +4399,13 @@ a {
     width: 19px;
   }
 
-  .momentScenario > p {
+  .momentRecommendation {
     font-size: 13px;
     line-height: 1.75;
+  }
+
+  .momentRecommendation b {
+    font-size: 18px;
   }
 
   .scenarioTimeline {

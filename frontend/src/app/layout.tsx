@@ -3,11 +3,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "KB Re:Turn | 놓친 혜택을 되돌리다",
+    default: "KB Re:Turn | 놓친 혜택을 확인하다",
     template: "%s | KB Re:Turn",
   },
   description:
-    "결제 순간 놓친 KB국민카드 혜택을 재생하고 다음 결제를 안내하는 금융습관 코치",
+    "지난 결제에서 놓친 KB국민카드 혜택을 확인하고 다음 결제를 안내하는 금융습관 코치",
   applicationName: "KB Re:Turn",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },

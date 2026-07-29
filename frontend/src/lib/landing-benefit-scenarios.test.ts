@@ -16,6 +16,8 @@ describe("landing benefit scenarios", () => {
         scenario.actualBenefitKrw,
       );
       expect(scenario.amountKrw).toBeGreaterThan(0);
+      expect(scenario.benefitCondition).toContain("기준");
+      expect(scenario.benefitCondition).not.toContain("적용했습니다");
     }
   });
 

@@ -24,7 +24,7 @@ PDF_OUTPUT = ROOT / "output" / "pdf"
 SHOT_DIR = ROOT / "output" / "playwright" / "mobile"
 CARD_DIR = ROOT / "frontend" / "public" / "cards"
 BRAND_DIR = ROOT / "frontend" / "public" / "brand"
-LIVE_URL = "https://kbreturn.825722.xyz/"
+LIVE_URL = "https://kbreturn-aichallenge-demo.825722.xyz/"
 
 KB_YELLOW = "FFBC00"
 KB_YELLOW_PALE = "FFE899"
@@ -40,7 +40,7 @@ FONT_BOLD = Path("C:/Windows/Fonts/malgunbd.ttf")
 
 SLIDES = [
     (
-        "놓친 혜택은 되돌리고,\n다음 결제는 더 똑똑하게.",
+        "놓친 혜택은 확인하고,\n다음 결제는 더 똑똑하게.",
         "승인 원장·정책 기준시점·혜택 한도를 연결하는 KB Benefit Intelligence",
         ["KB AI Challenge 2026", "KB Re:Turn"],
     ),
@@ -60,7 +60,7 @@ SLIDES = [
         ["한 화면 한 행동", "실제 카드 이미지", "굵은 숫자 계층"],
     ),
     (
-        "30종을 마케팅 문구가 아닌\n정책 원장으로 모델링",
+        "30종을 마케팅 문구가 아닌\n검증 가능한 혜택 규칙으로 모델링",
         "신용 20종·체크 10종의 실적, 한도, 횟수, 제외조건, KB Pay, 선택팩, 연회비, 정책 기준시점을 버전 관리합니다.",
         ["정책 30종", "결정론 계산", "공식 출처 추적"],
     ),
@@ -105,9 +105,9 @@ SLIDES = [
         ["143 backend tests", "8 frontend tests", "Playwright E2E"],
     ),
     (
-        "놓친 혜택을\n다음 행동으로 되돌립니다.",
+        "놓친 혜택을 확인하고\n다음 선택을 바꿉니다.",
         "지금 모바일 실서비스에서 KB Re:Turn의 핵심 흐름을 살펴보세요.",
-        ["kbreturn.825722.xyz", "KB AI Challenge 2026"],
+        ["kbreturn-aichallenge-demo.825722.xyz", "KB AI Challenge 2026"],
     ),
 ]
 
@@ -384,7 +384,7 @@ def build_cardnews() -> Path:
     draw.text((70, 58), "KB AI Challenge 2026 · KB Re:Turn", font=small, fill=f"#{CHARCOAL}")
     draw.text((70, 135), "카페 결제 20,000원,\n놓친 혜택은?", font=title, fill=f"#{CHARCOAL}", spacing=6)
     draw.text((70, 350), "+2,000원", font=amount, fill=f"#{CHARCOAL}")
-    cardnews_subtitle = "거래시점 노리2 체크카드(KB Pay) 정책 적용"
+    cardnews_subtitle = "노리2 체크카드(KB Pay) 이용 시"
     draw.text(
         (72, 465),
         cardnews_subtitle,
@@ -400,10 +400,10 @@ def build_cardnews() -> Path:
 
     draw.text((70, 595), "실제 받은 혜택", font=regular, fill=f"#{WARM_GRAY}")
     draw.text((70, 650), "0원", font=amount, fill=f"#{CHARCOAL}")
-    draw.text((520, 595), "KB 적용 가능 혜택", font=regular, fill=f"#{WARM_GRAY}")
+    draw.text((520, 595), "KB카드 이용 시 혜택", font=regular, fill=f"#{WARM_GRAY}")
     draw.text((520, 650), "2,000원", font=amount, fill=f"#{GREEN}")
     draw.line((70, 790, 1010, 790), fill="#D8D2C8", width=2)
-    draw.text((70, 845), "정책 적용 근거", font=medium, fill=f"#{CHARCOAL}")
+    draw.text((70, 845), "혜택 이용 조건", font=medium, fill=f"#{CHARCOAL}")
     bullets = [
         "스타벅스·커피빈 10% 할인",
         "전월실적과 당월 잔여한도 충족",
@@ -413,7 +413,7 @@ def build_cardnews() -> Path:
         y = 915 + idx * 65
         draw.ellipse((72, y + 8, 92, y + 28), fill=f"#{GREEN}")
         draw.text((115, y), bullet, font=medium, fill=f"#{CHARCOAL}")
-    draw.text((70, 1228), "놓친 혜택은 되돌리고, 다음 결제는 더 똑똑하게.", font=medium, fill=f"#{WHITE}")
+    draw.text((70, 1228), "놓친 혜택은 확인하고, 다음 결제는 더 똑똑하게.", font=medium, fill=f"#{WHITE}")
     qr = Image.open(build_qr()).convert("RGB").resize((112, 112))
     image.paste(qr, (890, 1205))
     path = ARTIFACTS / "KB_ReTurn_카드뉴스_1080x1350.png"

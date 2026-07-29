@@ -66,10 +66,10 @@ export default function ReplayPage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.16 }}
           >
-            <span className="benefitRevealLabel">되돌릴 수 있었던 혜택</span>
+            <span className="benefitRevealLabel">더 받을 수 있었던 혜택</span>
             <strong>+{won(data.candidates[0].missed_benefit_krw)}</strong>
             <p>
-              실제 혜택 {won(data.transaction.actual_reward_krw)} → KB 정책 적용 혜택{" "}
+              실제 혜택 {won(data.transaction.actual_reward_krw)} → KB카드 이용 시 혜택{" "}
               {won(data.candidates[0].expected_benefit_krw)}
             </p>
           </motion.section>

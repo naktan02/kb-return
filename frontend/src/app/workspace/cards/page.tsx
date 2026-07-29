@@ -25,8 +25,8 @@ export default function CardCatalogPage() {
   );
 
   return (
-    <AppShell title="KB 카드 정책 원장" back action={<ShieldCheck size={20} />}>
-      {loading && <LoadingState label="카드 정책 원장을 검증하고 있어요" />}
+    <AppShell title="KB 카드 혜택 기준" back action={<ShieldCheck size={20} />}>
+      {loading && <LoadingState label="카드 혜택 정보를 확인하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="catalogPage">
@@ -34,7 +34,7 @@ export default function CardCatalogPage() {
             <span>POLICY MASTER · 2026.07.29</span>
             <h1>
               추천 가능한
-              <strong>KB국민카드 정책 원장</strong>
+              <strong>KB국민카드 혜택 기준</strong>
             </h1>
             <p>
               전월실적·할인한도·제외조건·연회비를 버전 정책으로 계산합니다.
