@@ -33,12 +33,17 @@ ln -sfn /mnt/server_storage/kbreturn/.env "$release_dir/.env"
 
 cd "$release_dir"
 docker compose -f docker-compose.yml -f docker-compose.production.yml config --quiet
-COMPOSE_PARALLEL_LIMIT=1 docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
+ionice -c2 -n7 nice -n 10 env COMPOSE_PARALLEL_LIMIT=1 \
+  docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
 docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --remove-orphans
 public_port="$(sed -n 's/^PUBLIC_PORT=//p' .env | tail -n 1)"
 ./ops/scripts/verify.sh "http://127.0.0.1:${public_port:-18080}" "$release_sha"
 
 ln -sfn "$release_dir" "$service_root/current.next"
 mv -Tf "$service_root/current.next" "$service_root/current"
+
+# Retain recent layers for fast rollback builds while preventing unbounded
+# BuildKit growth on the shared VM. Runtime images and volumes are unaffected.
+docker builder prune --force --filter until=24h >/dev/null || true
 
 printf 'deployed %s\n' "$release_sha"

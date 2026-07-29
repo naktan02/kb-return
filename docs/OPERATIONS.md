@@ -39,6 +39,11 @@ Gateway만 `aegis-origin`에 연결하고 DB·Redis·API는 내부 네트워크�
 5. `/health/live`, `/health/ready`, 첫 화면을 확인한다.
 6. Cloudflare Tunnel ingress와 마지막 catch-all을 확인한다.
 
+공유 VM 보호를 위해 웹 빌드는 Node heap 768MB, 낮은 CPU·I/O 우선순위,
+`COMPOSE_PARALLEL_LIMIT=1`로 실행한다. 배포 성공 후 24시간이 지난 미사용
+BuildKit 캐시만 정리하며 실행 이미지와 볼륨은 prune 대상에 포함하지 않는다.
+API·워커·웹·DB·Redis·Gateway에는 서비스별 memory/swap 상한을 적용한다.
+
 ## 롤백
 
 ```bash
@@ -60,4 +65,3 @@ docker compose logs --tail=200 api worker gateway
 ## 대사
 
 일별로 수신 이벤트 수, 계산 완료 수, 혜택원장 합계, 알림 발행 수를 비교한다. 차이가 있으면 자동 보정하지 않고 `reconciliation_issues`에 격리한 후 원인 코드와 재처리 실행을 남긴다.
-

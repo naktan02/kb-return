@@ -30,6 +30,8 @@ services:
   postgres:
     image: postgis/postgis:16-3.5-alpine
     restart: unless-stopped
+    mem_limit: 768m
+    memswap_limit: 1280m
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-kbreturn}
       POSTGRES_USER: ${POSTGRES_USER:-kbreturn_owner}
@@ -53,6 +55,8 @@ services:
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
+    mem_limit: 192m
+    memswap_limit: 320m
     command:
       [
         "redis-server",
@@ -74,6 +78,8 @@ services:
     build:
       context: ./backend
     restart: "no"
+    mem_limit: 384m
+    memswap_limit: 640m
     environment:
       <<: *backend-environment
       DATABASE_URL: ${MIGRATION_DATABASE_URL}
@@ -87,6 +93,8 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    mem_limit: 512m
+    memswap_limit: 768m
     environment:
       <<: *backend-environment
       DATABASE_URL: ${DATABASE_URL}
@@ -112,6 +120,8 @@ services:
     build:
       context: ./backend
     restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 640m
     environment:
       <<: *backend-environment
       DATABASE_URL: ${MIGRATION_DATABASE_URL}
@@ -127,6 +137,8 @@ services:
     build:
       context: ./frontend
     restart: unless-stopped
+    mem_limit: 384m
+    memswap_limit: 512m
     environment:
       NODE_ENV: production
       NEXT_TELEMETRY_DISABLED: "1"
@@ -150,6 +162,8 @@ services:
   gateway:
     image: nginx:1.27-alpine
     restart: unless-stopped
+    mem_limit: 128m
+    memswap_limit: 192m
     depends_on:
       api:
         condition: service_healthy
