@@ -1,23 +1,21 @@
 # 시스템 설계
 
-이 문서는 KB Re:Turn의 도메인 경계, 데이터 정합성, AI 사용 범위, API와 보안 원칙을 한곳에 정리한다. 구현 세부는 코드와 배포본 OpenAPI를 최종 기준으로 삼는다.
+이 문서는 KB Re:Turn의 도메인 경계, 데이터 정합성, AI 사용 범위, API와 보안 원칙을 한곳에 정리한다. 구현 세부는 코드와 실서비스 OpenAPI를 최종 기준으로 삼는다.
 
 ## 1. 설계 원칙
 
 - 결제 원문과 계산 결과는 덮어쓰지 않고 새 이력으로 추가한다.
 - 금액은 KRW 정수 또는 `Decimal`, 시간은 UTC 저장·KST 표시를 사용한다.
 - 정책과 계산은 결정론적으로 실행하고 LLM은 금액과 카드 코드를 바꿀 수 없다.
-- 사용자 요청, 정책 버전, 계산 실행, 배포 SHA를 하나의 추적선으로 연결한다.
-- API와 워커는 분리 배포하되 핵심 트랜잭션은 한 PostgreSQL 안에서 끝낸다.
+- 사용자 요청, 정책 버전, 계산 실행, 애플리케이션 버전을 하나의 추적선으로 연결한다.
+- API와 워커는 같은 도메인 규칙을 사용하고 핵심 트랜잭션은 한 PostgreSQL 안에서 끝낸다.
 
 ## 2. 컴포넌트
 
 ```mermaid
 flowchart LR
-  U[Browser] --> T[Cloudflare Tunnel]
-  T --> G[Nginx Gateway]
-  G --> W[Next.js Web]
-  G --> A[FastAPI API]
+  U[Browser] --> W[Next.js Web]
+  W --> A[FastAPI API]
   A --> P[(PostgreSQL + PostGIS)]
   A --> R[(Redis)]
   A --> O[Outbox]
@@ -35,7 +33,6 @@ flowchart LR
 | Worker | Outbox 처리, 합성 결제, 공공데이터 동기화 |
 | PostgreSQL | 이벤트·정책·계산·감사 이력, RLS, 공간질의 |
 | Redis | 짧은 수명 세션과 이벤트 스트림 보조 |
-| Gateway | TLS 종단 이후 라우팅, Host 제한, 보안 헤더 |
 
 ## 3. 승인·취소·정정 흐름
 
@@ -72,7 +69,7 @@ RECEIVED → NORMALIZED → MATCHED → CALCULATED → NOTIFIED
 
 - `effective_from/effective_to`: 거래에 적용되는 기간
 - `recorded_at/retired_at`: 시스템이 해당 정책을 알고 있던 기간
-- `policy_version`: 검수 릴리스 식별자
+- `policy_version`: 검수 버전 식별자
 - `source_sha256`: 정규화된 정책 해시
 - `policy_snapshot`: 한 계산에서 사용한 정책 해시 집합
 
@@ -144,5 +141,3 @@ RECEIVED → NORMALIZED → MATCHED → CALCULATED → NOTIFIED
 | 정책 경계 중첩 | DB 제약으로 등록 차단 |
 | 공공데이터 장애 | 지수 백오프, 기존 스냅샷 유지 |
 | LLM 장애 | 로컬 해석기와 고정 설명 |
-| 새 릴리스 준비 실패 | Gateway 전환 전 중단 |
-| 배포 후 상태 불량 | 이전 SHA로 롤백 |

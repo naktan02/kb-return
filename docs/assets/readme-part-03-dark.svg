@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="176" viewBox="0 0 800 176" role="img" aria-labelledby="title desc">
   <title id="title">시스템 설계와 처리 흐름</title>
-  <desc id="desc">데이터 모델, 처리 상태, 배포 구조를 설명하는 세 번째 문서 구역</desc>
+  <desc id="desc">데이터 모델, 처리 상태, 계산 흐름을 설명하는 세 번째 문서 구역</desc>
   <style>
     text { font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif; }
     .kicker { font-size: 17px; font-weight: 800; letter-spacing: 1.4px; }
@@ -23,7 +23,7 @@
   <text x="64" y="111" text-anchor="middle" fill="#262626" font-size="66" font-weight="900">03</text>
   <text class="kicker" x="166" y="43" fill="#FFD95C">PART 03 · SYSTEM DESIGN</text>
   <text class="heading" x="166" y="96" fill="#FFFFFF">시스템 설계와 처리 흐름</text>
-  <text class="scope" x="166" y="137" fill="#D5D0C8">데이터 모델 · 처리 상태 · 배포 구조</text>
+  <text class="scope" x="166" y="137" fill="#D5D0C8">데이터 모델 · 처리 상태 · 계산 흐름</text>
   <g fill="#FFBC00">
     <rect x="704" y="57" width="25" height="25" rx="6" opacity=".42"/>
     <rect x="741" y="57" width="25" height="25" rx="6" opacity=".72"/>

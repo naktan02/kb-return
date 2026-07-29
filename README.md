@@ -32,7 +32,7 @@
   &nbsp;·&nbsp;
   <a href="#7-시스템-설계와-핵심-흐름">시스템 구조</a>
   &nbsp;·&nbsp;
-  <a href="docs/OPERATIONS.md">운영 문서</a>
+  <a href="docs/ARCHITECTURE.md">프로젝트 문서</a>
 </p>
 
 **KB Re:Turn**은 고객의 결제내역과 실제 받은 혜택을 확인해, 같은 결제를 KB국민카드로 했다면 받을 수 있었던 혜택을 계산하는 모바일 금융습관 서비스입니다. 한 번의 큰 할인만 보여주지 않습니다. 전월 이용실적, 월 한도, 연회비, 평소 소비와의 적합도를 함께 살펴 **다음에도 꾸준히 쓰기 좋은 카드**를 안내합니다.
@@ -60,9 +60,8 @@
 10. [보안과 금융 정합성](#10-보안과-금융-정합성)
 11. [로컬 실행과 개발](#11-로컬-실행과-개발)
 12. [테스트와 품질 기준](#12-테스트와-품질-기준)
-13. [배포와 운영](#13-배포와-운영)
-14. [오픈소스·폰트·브랜드 권리](#14-오픈소스폰트브랜드-권리)
-15. [문서와 제출 산출물](#15-문서와-제출-산출물)
+13. [오픈소스·폰트·브랜드 권리](#13-오픈소스폰트브랜드-권리)
+14. [프로젝트 문서](#14-프로젝트-문서)
 
 ---
 
@@ -100,7 +99,6 @@
 
 - KB국민 신용·체크카드 30종의 버전 관리형 혜택 계산
 - 타사 카드 결제의 실제 수혜액 비교
-- 4개 합성 소비활동 프로필과 지속 결제 봇
 - 가맹점 지도, 실적 내비게이터, 자연어 소비 코치
 - 공개 통계 기반 혜택 위치 추정
 - 설명 가능한 AI 추천 점수와 발급 연결
@@ -150,41 +148,14 @@
 | 경로 | 고객이 보는 것 | 핵심 행동 |
 | --- | --- | --- |
 | `/` | 제품 가치, 자동 순환 결제 장면, 지도 혜택 장면 | **살펴보러 가기** |
-| `/login` | 4개 소비 프로필과 스타프렌즈 | **로그인 하기** |
+| `/login` | 개인정보 없는 소비 흐름과 스타프렌즈 | **로그인 하기** |
 | `/workspace/return` | 이번 달 놓친 혜택, 최근 결제, 지속 소비 흐름 | 최근 혜택 열기 |
 | `/workspace/replay/[id]` | 건별 혜택 차이, AI 적합도, 계산 순서 | 혜택 상세 또는 발급 연결 |
 | `/workspace/navigator` | 다음 달 혜택에 필요한 카드별 이용금액 | 주로 이용할 카드 확인 |
 | `/workspace/map` | GPS 주변 가맹점과 보유카드 추천 | 가맹점 선택 |
 | `/workspace/coach` | 자연어 지출 계획과 카드별 결제 순서 | 계획 적용 |
-| `/workspace/report/[ym]` | 월간 혜택률, 공개통계 추정 위치, 캐릭터 보상 | 카드뉴스 저장 |
+| `/workspace/report/[ym]` | 월간 혜택률, 공개통계 추정 위치, 캐릭터 보상 | 리포트 확인 |
 | `/workspace/cards` | 확장 가능한 KB국민카드 카탈로그 | 카드 상세 |
-
-### 대표 결제 장면
-
-```text
-타사 카드로 스타벅스 20,000원 결제
-        ↓
-실제 받은 혜택 0원 확인
-        ↓
-노리2 체크카드(KB Pay) 커피 할인 조건 확인
-        ↓
-KB카드 이용 시 혜택 2,000원
-        ↓
-월 한도·연회비를 반영한 1년 고객 혜택 확인
-        ↓
-다음 결제 카드 또는 발급 연결 안내
-```
-
-### 네 가지 소비활동 프로필
-
-| 이름 | 프로필 | 생활 소개 | 보유 결제수단 |
-| --- | --- | --- | --- |
-| 민지 | 20대 서비스 기획자 | 출퇴근길 카페와 간편결제, 주말 문화생활을 즐겨요. | KB 2종 + 타사 2종 |
-| 준호 | 40대 제조업 팀장 | 가족을 위해 마트·교육·주유비를 꼼꼼하게 관리해요. | KB 2종 + 타사 2종 |
-| 유진 | 30대 소프트웨어 엔지니어 | 출장과 여행이 잦고 글로벌 구독 서비스를 꾸준히 이용해요. | KB 2종 + 타사 2종 |
-| 영수 | 50대 카페 운영자 | 동네 상권의 병원·식당을 자주 찾고 차량 이동이 많아요. | KB 2종 + 타사 2종 |
-
-비동기 워커는 활성 체험 세션마다 합성 결제를 지속적으로 추가합니다. 각 봇은 시간대, 직업, 취향, 최근 활동의 다양성을 반영하지만 카드·가맹점·금액은 서버가 허용한 목록 밖으로 만들 수 없습니다.
 
 ---
 
@@ -297,7 +268,7 @@ AND
 - 실적·혜택 제외조건
 - 공식 상품 URL, 확인일, 원문 해시
 
-런타임 웹 수집으로 카드 조건을 자동 변경하지 않습니다. 출처 확인 → 시드 수정 → Golden Test → 이중검수 → 새 버전 배포 순서로만 반영합니다.
+런타임 웹 수집으로 카드 조건을 자동 변경하지 않습니다. 출처 확인 → 시드 수정 → Golden Test → 이중검수 → 새 정책 버전 반영 순서로만 변경합니다.
 
 ---
 
@@ -325,21 +296,14 @@ AND
 
 #### AI & Data · 추천·통계·공공데이터
 
-[![Explainable AI](https://img.shields.io/badge/Explainable_AI-FFBC00?style=for-the-badge&logo=probot&logoColor=262626)](./docs/AI_RECOMMENDATION_STRATEGY.md)
+[![Explainable AI](https://img.shields.io/badge/Explainable_AI-FFBC00?style=for-the-badge&logo=probot&logoColor=262626)](./docs/ARCHITECTURE.md)
 [![Deterministic Engine](https://img.shields.io/badge/Deterministic_Engine-8D744A?style=for-the-badge&logo=dependabot&logoColor=white)](./docs/ARCHITECTURE.md)
-[![LLM Gateway](https://img.shields.io/badge/LLM_Gateway-412991?style=for-the-badge&logo=openai&logoColor=white)](./docs/AI_RECOMMENDATION_STRATEGY.md)
+[![LLM Gateway](https://img.shields.io/badge/LLM_Gateway-412991?style=for-the-badge&logo=openai&logoColor=white)](./docs/ARCHITECTURE.md)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/docs/16/)
 [![PostGIS 3.5](https://img.shields.io/badge/PostGIS_3.5-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/documentation/)
 [![Redis](https://img.shields.io/badge/Redis_7-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/docs/latest/)
-[![KOMSCO Public Data](https://img.shields.io/badge/KOMSCO_Public_Data-005BAC?style=for-the-badge&logo=databricks&logoColor=white)](./docs/PUBLIC_DATA_INTEGRATION.md)
-
-#### Platform & Operations · 배포·운영
-
-[![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Nginx](https://img.shields.io/badge/Nginx_1.27-009639?style=for-the-badge&logo=nginx&logoColor=white)](https://nginx.org/en/docs/)
-[![Cloudflare Tunnel](https://img.shields.io/badge/Cloudflare_Tunnel-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/)
 [![NAVER Maps](https://img.shields.io/badge/NAVER_Maps-03C75A?style=for-the-badge&logo=naver&logoColor=white)](https://www.ncloud.com/product/applicationService/maps)
-[![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/docs/introduction/overview/)
+[![KOMSCO Public Data](https://img.shields.io/badge/KOMSCO_Public_Data-005BAC?style=for-the-badge&logo=databricks&logoColor=white)](./docs/DATA_SOURCES.md)
 
 #### Quality Engineering · 품질 검증
 
@@ -363,9 +327,6 @@ AND
 | Queue state | Redis 7.4 | 재처리·스트림 보조 상태 |
 | Integration | HTTPX, Tenacity | 공공데이터·LLM 게이트웨이 연결과 제한된 재시도 |
 | Observability | Structlog, Prometheus Client | 요청 ID 기반 구조화 로그와 메트릭 |
-| Gateway | Nginx 1.27 | 보안 헤더, 호스트 제한, API·웹 단일 진입점 |
-| Runtime | Docker Compose | API·워커·웹·DB·Redis·게이트웨이 격리 |
-| Edge | Cloudflare Tunnel | 별도 공개 포트 없는 HTTPS 서비스 |
 | Quality | Pytest, Vitest, Playwright, Ruff, TypeScript | 단위·계약·브라우저·정적 검증 |
 
 ### 저장소 구조
@@ -391,17 +352,14 @@ AND
 │     ├─ components/          # 브랜드·카드·지도·공통 셸
 │     ├─ hooks/               # API 리소스 훅
 │     └─ lib/                 # 타입·API·지도·위치·포맷
-├─ docs/                      # 명세·ADR·보안·운영·출처
-├─ ops/                       # Nginx·PostgreSQL 역할·배포 스크립트
-├─ scripts/                   # 발표자료·카드뉴스 생성
-└─ docker-compose*.yml        # 로컬·운영 구성
+└─ docs/                      # 아키텍처·데이터·품질·서비스 안내
 ```
 
 ---
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-03-dark.svg">
-  <img src="./docs/assets/readme-part-03.svg" width="100%" alt="PART 03 시스템 설계와 처리 흐름 — 데이터 모델, 처리 상태, 배포 구조">
+  <img src="./docs/assets/readme-part-03.svg" width="100%" alt="PART 03 시스템 설계와 처리 흐름 — 데이터 모델과 처리 상태">
 </picture>
 
 ## 7. 시스템 설계와 핵심 흐름
@@ -474,38 +432,29 @@ classDiagram
 
 `CardPolicy`와 `BenefitRule`은 기준일별 조건을 담고, `BenefitEngine`은 거래 당시 조건만 읽어 `CandidateResult`를 만듭니다. 추천 AI는 계산 결과를 입력으로 받을 뿐 혜택 금액을 수정하지 못합니다.
 
-### 7.2 서비스 구성과 배포 경계
+### 7.2 주요 모듈의 협업
 
 ```mermaid
-flowchart TB
-    Browser["모바일·PC 브라우저"]
-    Edge["Cloudflare<br/>DNS · TLS · Tunnel"]
-    Gateway["kbreturn-gateway<br/>Nginx"]
-    Web["kbreturn-web<br/>Next.js"]
-    API["kbreturn-api<br/>FastAPI"]
-    Worker["kbreturn-worker<br/>결제 봇 · 비동기 발행 · 데이터 동기화"]
-    DB[("kbreturn-postgres<br/>PostgreSQL + PostGIS")]
-    Redis[("kbreturn-redis<br/>Redis")]
-    Storage[("/mnt/server_storage/kbreturn<br/>DB · 백업 · 영속 데이터")]
-    Public["한국조폐공사 API"]
+flowchart LR
+    Browser["사용자 화면"]
+    Web["Next.js"]
+    API["FastAPI"]
+    Engine["혜택 계산·추천"]
+    DB[("PostgreSQL + PostGIS")]
+    Worker["비동기 작업"]
+    Public["공공 가맹점 데이터"]
     Maps["NAVER Maps"]
-    LLM["승인된 LLM Gateway"]
+    LLM["승인된 LLM"]
 
-    Browser --> Edge --> Gateway
-    Gateway --> Web
-    Gateway --> API
-    Web --> API
+    Browser --> Web --> API
     Browser --> Maps
-    API --> DB
-    Worker --> DB
-    API --> Redis
-    Worker --> Redis
+    API --> Engine --> DB
+    Worker --> Engine
     Worker --> Public
-    Worker -. 허용된 선택만 .-> LLM
-    DB --> Storage
+    API -. 의도 구조화 .-> LLM
 ```
 
-브라우저는 게이트웨이 한 곳으로만 진입합니다. API와 워커는 같은 도메인·정책 코드를 사용하고, DB·Redis·영속 데이터는 외부에 직접 공개하지 않습니다. 동적 지도 SDK는 브라우저에서 실행하고, SDK 인증이나 네트워크 문제가 감지되면 비밀키를 노출하지 않는 서버 프록시가 NAVER Static Map 이미지를 제공합니다. 가맹점 추천 목록은 지도 렌더링 상태와 분리해 계속 이용할 수 있습니다.
+웹과 API는 같은 카드 정책과 계산 규칙을 사용합니다. 지도 표시가 어려운 상황에서도 가맹점 추천 목록은 별도로 확인할 수 있고, LLM이 응답하지 않으면 규칙 기반 해석기로 전환합니다.
 
 ### 7.3 결제 처리 상태
 
@@ -689,7 +638,7 @@ Consumer: idempotency key로 같은 업무 결과 한 번만 반영
 - 최소권한 런타임 DB 역할
 - PAN·CVC·계좌번호 미수집
 - 비밀값·개인정보·LLM 키 로그 금지
-- 요청 ID, 행위 주체, 대상, 이전·이후 해시, 배포 버전 감사 기록
+- 요청 ID, 행위 주체, 대상, 이전·이후 해시, 애플리케이션 버전 감사 기록
 - 호스트 allowlist, HTTPS, 보안 헤더, `noindex`
 - Git에서 `.env`, 키, WOFF/WOFF2, 실제 개인정보 자동 제외
 
@@ -775,8 +724,6 @@ npm run dev
 | `LLM_BASE_URL` | 선택 | OpenAI 호환 Gateway URL |
 | `LLM_API_KEY` | 선택 | 런타임 비밀값 |
 | `LLM_MODEL` | 선택 | 운영 승인 모델명 |
-| `KB_FONT_DIR` | 선택 | Git 밖 KBFG WOFF 디렉터리 |
-
 실제 값은 [`.env.example`](.env.example)의 형식을 따르되 저장소에 commit하지 않습니다.
 
 ---
@@ -813,8 +760,8 @@ npm run build
 
 **현재 결과**
 
-- Backend: **150 passed**
-- Frontend: **14 passed**
+- Backend: **152 passed**
+- Frontend: **15 passed**
 - Next.js production build: **passed**
 
 ### 브라우저 인수 기준
@@ -828,45 +775,7 @@ npm run build
 
 ---
 
-## 13. 배포와 운영
-
-### 릴리스 구조
-
-```text
-/opt/services/30X_KB_Re-Turn_4_KB_AI_Challenge/
-├─ releases/
-│  ├─ <git-sha-a>/
-│  └─ <git-sha-b>/
-└─ current -> releases/<active-git-sha>
-
-/mnt/server_storage/kbreturn/
-├─ postgres/
-├─ backups/
-└─ runtime-data/
-```
-
-- 정확한 Git SHA의 아카이브만 배포합니다.
-- `current` 심볼릭 링크와 이전 릴리스를 유지합니다.
-- DB 마이그레이션은 expand/contract 방식으로 수행합니다.
-- 배포 전 백업, 배포 후 준비상태, 공개 URL, 인증서, Tunnel 상태를 확인합니다.
-- 문제가 생기면 이전 SHA로 링크를 되돌리고 Compose를 재적용합니다.
-
-### 컨테이너
-
-| 컨테이너 | 역할 |
-| --- | --- |
-| `kbreturn-gateway` | 단일 내부 진입점 |
-| `kbreturn-web` | Next.js |
-| `kbreturn-api` | FastAPI |
-| `kbreturn-worker` | Outbox·합성 활동·공공데이터 작업 |
-| `kbreturn-postgres` | PostgreSQL + PostGIS |
-| `kbreturn-redis` | 재처리·상태 보조 |
-
-운영 절차는 [운영·배포·롤백 문서](docs/OPERATIONS.md)를 따릅니다.
-
----
-
-## 14. 오픈소스·폰트·브랜드 권리
+## 13. 오픈소스·폰트·브랜드 권리
 
 ### 프로젝트 코드 라이선스
 
@@ -904,17 +813,11 @@ npm run build
 | Pytest | 백엔드 테스트 | MIT | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
 | Ruff | Python 정적 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
 
-실제 배포 전에는 lockfile과 컨테이너 이미지 digest를 기준으로 전체 SBOM과 라이선스를 다시 확인해야 합니다.
+lockfile을 기준으로 사용 중인 패키지와 라이선스를 함께 확인합니다.
 
 ### KBFG 전용 폰트
 
-`KBFGText-Light.woff`, `KBFGText-Medium.woff`는 **KB금융그룹이 제공한 허가된 런타임 자산**입니다.
-
-- Git에 포함하지 않습니다.
-- `.gitignore`가 `*.woff`, `*.woff2`, `fonts/`를 차단합니다.
-- 운영 시 `KB_FONT_DIR`에서 읽기 전용으로 mount합니다.
-- 폰트가 없으면 시스템 한글 폰트로 안전하게 전환합니다.
-- MIT License로 재배포하거나 오픈소스 폰트라고 표시하지 않습니다.
+화면에는 제공받은 `KBFGText-Light`와 `KBFGText-Medium` 웹폰트를 사용했습니다. 폰트 파일은 저장소에 포함하지 않습니다.
 
 ### CI·캐릭터·카드 이미지
 
@@ -922,33 +825,12 @@ KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 
 
 ---
 
-## 15. 문서와 제출 산출물
+## 14. 프로젝트 문서
 
-### 기술 문서
-
-- [코드 독해 가이드](docs/CODE_GUIDE.md)
-- [개발명세](docs/DEVELOPMENT_SPEC.md)
-- [아키텍처와 정합성](docs/ARCHITECTURE.md)
-- [API·이벤트 계약](docs/API.md)
-- [AI 추천 전략](docs/AI_RECOMMENDATION_STRATEGY.md)
-- [고객가치·사업성과 운영 기준](docs/COMMERCIAL_GUARDRAILS.md)
-- [공공데이터 연계 명세](docs/PUBLIC_DATA_INTEGRATION.md)
-- [데이터 출처](docs/DATA_SOURCES.md)
-- [개인정보·보안 설계](docs/SECURITY_PRIVACY.md)
-- [운영·배포·롤백](docs/OPERATIONS.md)
-- [평가기준 추적표](docs/EVALUATION_TRACEABILITY.md)
-- [제품 소개·발표 대본](docs/DEMO_SCRIPT.md)
-- [ADR: 결정론적 계산 원장](docs/adr/0001-deterministic-ledger.md)
-
-### 제출 산출물
-
-- [발표자료 PPTX](artifacts/KB_ReTurn_발표자료.pptx)
-- [발표자료 PDF](artifacts/KB_ReTurn_발표자료.pdf)
-- [1080×1350 개인화 카드뉴스](artifacts/KB_ReTurn_카드뉴스_1080x1350.png)
-
-```bash
-python scripts/generate_deliverables.py
-```
+- [시스템 설계](docs/ARCHITECTURE.md)
+- [데이터와 출처](docs/DATA_SOURCES.md)
+- [서비스 확인과 운영 원칙](docs/OPERATIONS.md)
+- [제품 명세와 발표 근거](docs/SUBMISSION.md)
 
 ---
 
