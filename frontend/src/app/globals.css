@@ -1292,6 +1292,12 @@ a {
   white-space: nowrap;
 }
 
+@media (max-width: 400px) {
+  .appHeader .kbBrandText {
+    display: none;
+  }
+}
+
 .appHeaderTitle {
   justify-self: center;
   font-size: 17px;
