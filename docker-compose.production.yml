@@ -6,9 +6,22 @@ services:
       aegis-origin:
         aliases:
           - kbreturn-gateway
+  # CardPicker의 loopback 공개 포트 대신 전용 backend 네트워크로 원장을 읽는다.
+  # 호스트 공개 범위를 넓히지 않고 API·워커만 읽기 경로에 참여한다.
+  api:
+    networks:
+      internal:
+      cardpicker-backend:
+  worker:
+    networks:
+      internal:
+      cardpicker-backend:
 
 networks:
   # 네트워크 생성·Tunnel 관리는 플랫폼 쪽에서 담당하므로 external로 참조만 한다.
   aegis-origin:
     external: true
     name: aegis-origin
+  cardpicker-backend:
+    external: true
+    name: 3x_cardpicker_cardpicker-backend
