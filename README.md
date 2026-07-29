@@ -67,7 +67,7 @@
 ---
 
 $$
-\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ PRODUCT\ VALUE\ \ }}}}
+\textcolor{#B8860B}{\mathsf{\mathbf{\ \ PRODUCT\ VALUE\ \ }}}
 $$
 
 ## 1. 한눈에 이해하기
@@ -188,7 +188,7 @@ KB카드 이용 시 혜택 2,000원
 ---
 
 $$
-\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ AI\ \&\ DECISIONING\ \ }}}}
+\textcolor{#B8860B}{\mathsf{\mathbf{\ \ AI\ \&\ DECISIONING\ \ }}}
 $$
 
 ## 4. AI가 하는 일
@@ -209,7 +209,7 @@ KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI
 알고리즘 버전: `benefit-fit-2026.07.29.1`
 
 $$
-\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ AI\ FIT\ }}}}
+\textcolor{#B8860B}{\mathsf{\mathbf{\ AI\ FIT\ }}}
 \;=\;
 0.35L + 0.30T + 0.20H + 0.15C
 $$
@@ -357,7 +357,7 @@ AND
 ---
 
 $$
-\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ SYSTEM\ DESIGN\ \ }}}}
+\textcolor{#B8860B}{\mathsf{\mathbf{\ \ SYSTEM\ DESIGN\ \ }}}
 $$
 
 ## 7. 시스템 설계와 핵심 흐름
@@ -614,7 +614,7 @@ flowchart TD
 ---
 
 $$
-\colorbox{#FFBC00}{\textcolor{#262626}{\mathsf{\mathbf{\ \ TRUST\ \&\ CONTROL\ \ }}}}
+\textcolor{#B8860B}{\mathsf{\mathbf{\ \ TRUST\ \&\ CONTROL\ \ }}}
 $$
 
 ## 10. 보안과 금융 정합성
