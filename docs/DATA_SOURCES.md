@@ -1,85 +1,97 @@
-# 데이터 출처 원장
+# 데이터와 출처
 
-## KB국민카드 정책
+KB Re:Turn은 실행 중 웹페이지를 긁어 정책을 만들지 않는다. 카드 정책과 통계는 출처·기준일을 확인한 버전 관리 시드로 배포하며, 공공 가맹점 데이터는 별도 동기화 이력으로 관리한다.
 
-- 기준일: 2026-07-29
-- 정책 버전: `2026-07-29.1`
-- 상위 출처: [KB국민카드 카드 한눈에보기](https://card.kbcard.com/CRD/DVIEW/HCAM0101)
-- 상세 출처: `backend/app/data/kb_cards.json`의 상품별 `source_url`
-- 무결성: 실행 시 각 정규화 정책문서와 전체 등록 상품 스냅샷 SHA-256 생성
-- 운영 원칙: 상세 상품 안내장·약관 2인 교차검증 전에는 추천 비활성 상태로 취급
+## 1. 카드 정책
 
-| No. | 코드 | 상품 | 구분 |
-| ---: | --- | --- | --- |
-| 1 | KB-ALL | ALL 카드 | 신용 |
-| 2 | KB-WISH-DAILY | WE:SH Daily 카드 | 신용 |
-| 3 | KB-MY-WISH | My WE:SH 카드 | 신용 |
-| 4 | KB-WISH-TOGETHER | WE:SH Together 카드 | 신용 |
-| 5 | KB-WISH-TRAVEL | WE:SH Travel 카드 | 신용 |
-| 6 | KB-YOU-WITH | YOU With 카드 | 신용 |
-| 7 | KB-YOU-WISH-UP | YOU Wish up 카드 | 신용 |
-| 8 | KB-YOU-PRIME | YOU Prime 카드 | 신용 |
-| 9 | KB-NEED-GLOBAL | NEED Global 카드 | 신용 |
-| 10 | KB-KPASS-CREDIT | K-패스카드 | 신용 |
-| 11 | KB-MARATHON | 마라톤카드 | 신용 |
-| 12 | KB-AMEX-BLUE | American Express Blue Card | 신용 |
-| 13 | KB-AMEX-ROSE | American Express Rose Gold Card | 신용 |
-| 14 | KB-COUPANG-WOW | 쿠팡 와우 카드 | 신용 |
-| 15 | KB-BIZ-PRIME | Biz Prime 카드 | 신용 |
-| 16 | KB-HERITAGE-SKYPASS | HERITAGE Classic 스카이패스형 | 신용 |
-| 17 | KB-GOODDAY | 굿데이카드 | 신용 |
-| 18 | KB-EASY-ON | Easy on카드 | 신용 |
-| 19 | KB-TOKTOK-WITH | 톡톡 with카드 | 신용 |
-| 20 | KB-SKYPASS-PLATINUM | 스카이패스 KB국민 플래티늄카드 | 신용 |
-| 21 | KB-ON-THE-GO | On the Go 체크카드 | 체크 |
-| 22 | KB-YOUTH-CLUB | Youth Club 체크카드 | 체크 |
-| 23 | KB-NORI2-KBPAY | 노리2 체크카드(KB Pay) | 체크 |
-| 24 | KB-NORI2-GLOBAL | 노리2 체크카드(Global) | 체크 |
-| 25 | KB-NORI2-PLAY | 노리2 체크카드(Play) | 체크 |
-| 26 | KB-TRAVELERS-SPECIAL | 트래블러스 체크카드(스페셜) | 체크 |
-| 27 | KB-TRAVELERS-TOSIM | 트래블러스 체크카드(토심이) | 체크 |
-| 28 | KB-KPASS-CHECK | K-패스 체크카드 | 체크 |
-| 29 | KB-CHECKCHECK | 첵첵 체크카드 | 체크 |
-| 30 | KB-OUR-NEIGHBORHOOD | 우리동네 체크카드 | 체크 |
+기준일은 **2026-07-29**이며 `backend/app/data/kb_cards.json`에 KB국민 신용카드 20종·체크카드 10종을 보관한다.
 
-정책 변경 시 기존 행을 덮어쓰지 않고 새 `policy_version`과 유효기간을 추가한다. 발급 중단이 확인되면 과거 계산 재현은 유지하고 신규 추천만 차단한다.
+주요 필드:
 
-## 비교 결제수단 마스터
+- 상품 코드, 신용·체크 구분, 연회비, 발급 가능 상태
+- 전월 이용금액 구간, 유예, 산입·제외조건
+- 업종, MCC, 가맹점, 간편결제, 자동납부, 해외 조건
+- 할인·적립률, 최소금액, 월 한도, 횟수, 선택팩
+- 정책 유효기간, 검수일, 공식 원문 URL, 원문 해시
 
-- 기준일: 2026-07-29
-- 대상: 삼성카드 4종, 신한카드 4종
-- 원장: `backend/app/data/comparison_cards.json`
-- 사용 범위: 고객 본인의 원 결제수단 식별과 공식 상품 출처 추적
-- 계산 경계: 타사 정책은 계산하지 않고 승인 원장의 실제 수혜액만 사용
-- 표시 경계: 인증된 고객의 거래 상세에서만 상품명을 표시
+`recommendation_eligible=false` 상품은 과거 계산 재현에는 남지만 신규 추천과 발급 연결에서 제외한다. 변경 시 기존 버전을 덮어쓰지 않고 새 정책 버전과 경계일 테스트를 추가한다.
 
-비교 카드 마스터는 KB 추천 카탈로그와 물리적으로 분리한다. `issuer_code`와
-`card_product_code`를 별도 저장하고, 원문 해시로 기준일 스냅샷을 만든다.
+공식 기준:
 
-## 한국조폐공사 가맹점
+- [KB국민카드 상품 목록](https://card.kbcard.com/CRD/DVIEW/HCAM0101)
+- 각 상품의 KB국민카드 공식 상세 페이지
 
-| 항목 | 내용 |
+`backend/app/data/comparison_cards.json`의 삼성·신한 등 타사 카드는 실제 결제수단의 표시 정보다. 추천 후보에 넣거나 경쟁사 혜택을 추정하지 않으며 원 이벤트의 `actual_reward_krw`만 비교 기준으로 사용한다.
+
+## 2. 한국조폐공사 카드 가맹점
+
+- 제공처: 공공데이터포털
+- API: 한국조폐공사 카드 가맹점 기본정보 V3
+- Endpoint: `https://apis.data.go.kr/B190001/cardFranchisesV3/cardV3`
+- 형식: JSON
+- 활용: 가맹점명, 주소, 업종, 좌표와 데이터 기준일
+
+서비스 키는 `.env`의 `KOMSCO_SERVICE_KEY`로만 주입한다.
+
+| 요청 조건 | 의미 |
 | --- | --- |
-| 출처기관 | 한국조폐공사 |
-| 데이터셋 | 카드 가맹점 기본정보 V3 |
-| 포털 형식 | JSON/XML |
-| 기준시점 | API의 `crtr_ymd` |
-| 지역 | `emd_cd` 법정동 앞 8자리 |
-| 무결성 | 페이지별 원문 SHA-256 |
-| 갱신 | 운영자 승인 범위의 스냅샷 배치 |
-| 라이선스 확인 | 공공데이터포털 이용조건을 배포 전 재확인 |
+| `page`, `perPage` | 페이지와 결과 수 |
+| `cond[pvsn_inst_cd::EQ]` | 제공기관 코드 |
+| `cond[crtr_ymd::EQ]` | 기준일 `yyyymmdd` |
+| `cond[emd_cd::EQ]` | 법정동 코드 앞 8자리 |
+| `returnType` | `JSON` |
 
-지도 표현 계층은 NAVER Maps JavaScript API v3를 사용한다. 공개 Client ID만
-웹 빌드에 주입하고 Client Secret은 서버 환경변수에만 둔다. 동적 SDK 인증이나
-네트워크 문제가 감지되면 서버가 NAVER Static Map API를 호출해 지도 이미지를
-제공한다. 인증값은 요청 헤더에만 사용하며 브라우저 URL·응답·로그에 포함하지 않는다.
-지도 렌더링 실패가 가맹점 조회와 보유카드 추천을 중단시키지 않도록 두 흐름을 분리한다.
+### 내부 매핑
 
-## 브랜드 자산
-
-| 자산 | 출처 | 저장 정책 |
+| 원천 | 내부 필드 | 처리 |
 | --- | --- | --- |
-| KB CI | KB금융그룹 CI 소개 | 공식 웹 자산, 임의 변형 금지 |
-| 스타프렌즈 | [KB국민은행 스타프렌즈 스토리](https://omoney.kbstar.com/quics?page=C102269) | 5종 성격·역할과 공식 웹 자산 반영 |
-| 30종 카드 이미지 | KB국민카드 상품별 `img1.kbcard.com/ST/.../product/*_img.png` | 2026-07-29 상품명 교차검증 후 저장 |
-| KBFG WOFF | 별도 제공 | Git 제외, 런타임 읽기 전용 마운트 |
+| `frcs_nm` | `merchant_name` | 공백 정규화 |
+| `frcs_addr`, `frcs_dtl_addr` | `normalized_address` | 중복 제거 후 결합 |
+| `ksic_cd_nm` | `source_category` | 원 분류 보존 |
+| `lat`, `lot` | `latitude`, `longitude` | Decimal 범위 검증 |
+| `emd_cd` | `emd_code` | 법정동 스코프 |
+| `frcs_rprs_telno` | `phone_number_masked` | 마스킹 |
+| `brno` | 미저장 | 수집 직후 제거 |
+
+```text
+관리 요청 → Outbox → Worker 페이지 수집 → 응답 해시
+         → 필드 검증·최소화 → 스냅샷 upsert
+         → 가맹점 정규화·출처 연결 → 완료 이력
+```
+
+필터 응답 종료는 `totalCount`가 아니라 `matchCount`를 우선한다. 좌표가 없거나 범위를 벗어난 행은 원천 이력에는 남기되 지도에는 표시하지 않는다.
+
+## 3. 지도와 업종
+
+- Naver Maps JavaScript API v3 사용
+- GPS 허용 시 현재 위치, 위치가 없으면 `서울특별시 영등포구 국제금융로8길 26` 사용
+- PC 위치는 정확하지 않을 수 있음을 짧게 안내
+- 반경 1km·3km·5km, 거리순 최대 150곳 조회
+- 가맹점 추천은 고객이 보유한 KB국민카드 안에서만 계산
+
+공통 업종 코드는 다음 범주를 사용한다.
+
+`카페 · 편의점 · 베이커리 · 배달 · 음식점 · 마트 · 병원·약국 · 뷰티 · 주유 · 교육 · 숙박 · 레저 · 통신 · 문화 · 쇼핑 · 교통 · 지역 가맹점`
+
+원천 업종명은 출처 확인용으로 보존하고 화면 필터와 혜택 계산에는 공통 코드를 사용한다.
+
+## 4. 그룹 비교 통계
+
+데모에는 실회원 통계가 없으므로 화면은 실제 순위가 아닌 **공개 통계 기반 추정 위치**로 표시한다.
+
+| 기관·자료 | 용도 |
+| --- | --- |
+| 경기도 카드 소비 데이터 | 성별·연령별·업종별 소비 바구니 |
+| 인천광역시 금융통계데이터 | 신용·체크 소비 구조 교차 확인 |
+| 여신금융협회 카드 이용실적 | 전체 이용규모 보정 |
+| 한국은행 지급결제보고서 | 결제수단·시장 추세 검증 |
+
+공식 집계의 업종별 소비 비중에 동일한 KB 정책을 적용해 그룹 분포를 만든다. 집계행을 가상의 개인 수로 부풀리지 않으며 개인 소비를 역추정하지 않는다. 근거가 부족한 그룹은 결과를 숨기고, 연령·성별은 상품 추천 점수에 사용하지 않는다.
+
+## 5. 변경 검수
+
+1. 공식 원문과 발급 가능 여부 또는 공표 기준일을 확인한다.
+2. 새 버전과 출처 확인일을 기록한다.
+3. 정상·실적 미달·한도 소진·제외업종·경계일 테스트를 추가한다.
+4. 동일 입력의 출력 해시와 KB 전용 추천 제한을 검증한다.
+5. 비밀값·개인정보·회사 WOFF가 변경 파일에 없는지 확인한다.

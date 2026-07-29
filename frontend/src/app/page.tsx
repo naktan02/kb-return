@@ -154,7 +154,7 @@ export default function LandingPage() {
           <KBBrand />
           <span className="officialBadge">
             <ShieldCheck size={15} />
-            KB AI Challenge 2026 · 서비스 체험
+            국민의 평생 금융파트너
           </span>
         </header>
 
@@ -164,17 +164,16 @@ export default function LandingPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <p className="eyebrow">KB AI Challenge · 더 나은 카드 생활</p>
+          <p className="eyebrow">KB AI Challenge 2026</p>
           <h1>
             <RisingLine text="KB Re:Turn" line={0} accent reduced={reduced} />
-            <RisingLine text="놓친 혜택을" line={1} reduced={reduced} />
-            <RisingLine text="확인하고" line={2} reduced={reduced} />
-            <RisingLine text="다음 결제부터" line={3} reduced={reduced} />
-            <RisingLine text="더 챙겨요." line={4} reduced={reduced} />
+            <RisingLine text="지난 결제의" line={1} reduced={reduced} />
+            <RisingLine text="아쉬움을," line={2} reduced={reduced} />
+            <RisingLine text="다음 혜택으로." line={3} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            지난 결제에서 놓친 혜택을 보고, 다음에는 어떤 KB카드를 쓰면
-            좋은지 바로 확인할 수 있어요.
+            지난 결제에서 더 받을 수 있었던 혜택을 확인하고, 다음에는 내
+            소비에 맞는 KB카드를 선택할 수 있어요.
           </p>
           <div className="heroActions">
             <button
@@ -188,7 +187,7 @@ export default function LandingPage() {
           </div>
           <p className="syntheticNotice">
             <Fingerprint size={14} />
-            서비스 체험을 위해 구성된 소비내역을 사용합니다.
+            개인정보가 없는 소비내역을 사용합니다.
           </p>
         </motion.div>
 
@@ -253,9 +252,9 @@ export default function LandingPage() {
         </div>
 
         <div className="heroProof">
-          <span>지난 결제에서 놓친 혜택 확인</span>
-          <span>내 소비에 맞는 KB카드 추천</span>
-          <span>다음 결제에 쓸 카드까지 안내</span>
+          <span>지난 결제 혜택 확인</span>
+          <span>내 소비에 맞는 KB카드 안내</span>
+          <span>다음 혜택까지 연결</span>
         </div>
       </section>
 
@@ -396,10 +395,12 @@ export default function LandingPage() {
       >
         <div className="sectionLead">
           <p className="eyebrow">AI 혜택 코치</p>
-          <RevealHeading reduced={reduced}>놓친 혜택부터 다음에 쓸 카드까지.</RevealHeading>
+          <RevealHeading reduced={reduced}>
+            혜택을 이해하면, 다음 선택이 달라져요.
+          </RevealHeading>
           <p>
-            지난 결제에서 더 받을 수 있었던 금액과 다음 결제에 유리한 카드를
-            한 화면에서 볼 수 있어요.
+            지난 결제의 혜택을 확인하고 다음에 쓸 KB카드까지 한 번에
+            알아볼 수 있어요.
           </p>
         </div>
         <div className="systemFlow">
@@ -668,9 +669,9 @@ export default function LandingPage() {
       >
         <MapPinned size={26} />
         <RevealHeading reduced={reduced}>
-          이번 달, 혜택을 얼마나 잘 챙기고 있을까요?
+          다음 혜택, 지금 확인해볼까요?
         </RevealHeading>
-        <p>내 소비에 맞는 혜택을 확인하고 다음 결제부터 더 챙겨보세요.</p>
+        <p>혜택의 다음 순간까지, KB Re:Turn.</p>
         <button
           className="primaryButton"
           type="button"

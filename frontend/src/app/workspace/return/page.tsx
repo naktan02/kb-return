@@ -84,7 +84,7 @@ export default function ReturnHome() {
             <section className="scenarioLiveStrip" aria-live="polite">
               <span className="scenarioLivePulse" aria-hidden="true" />
               <div>
-                <span>{user.scenario_name} · 체험용 소비내역</span>
+                <span>{user.scenario_name} · 개인정보 없는 소비내역</span>
                 <strong>
                   {user.age_band} {user.gender} · {user.job}
                 </strong>

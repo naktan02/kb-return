@@ -112,11 +112,11 @@ export default function LoginPage() {
             motion={loading ? "action" : "care"}
           />
         </div>
-        <span className="loginEyebrow">KB AI Challenge 2026 · 서비스 체험</span>
+        <span className="loginEyebrow">KB AI Challenge 2026</span>
         <h1>{loading ? "혜택을 연결할게요." : "바로 살펴볼까요?"}</h1>
         <p>
-          아이디나 비밀번호 없이, 서비스 체험을 위해 구성된 소비내역으로
-          바로 시작해요. 실제 개인정보는 사용하지 않아요.
+          아이디나 비밀번호 없이 바로 시작해요. 개인정보가 없는 소비내역을
+          사용합니다.
         </p>
         <div className="scenarioSelector" role="radiogroup" aria-label="소비 프로필 선택">
           {scenarios.map((scenario) => (

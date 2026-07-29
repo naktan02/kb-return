@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title desc">
   <title id="title">KB Re:Turn</title>
-  <desc id="desc">놓친 혜택을 확인하고 다음 결제부터 더 챙길 수 있도록 돕는 KB국민카드 혜택 서비스</desc>
+  <desc id="desc">지난 결제의 아쉬움을 다음 혜택으로 이어주는 KB국민카드 AI 혜택 서비스</desc>
   <defs>
     <linearGradient id="ivory" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFFFFF"/>
@@ -31,8 +31,8 @@
   </g>
 
   <text x="72" y="158" fill="#8D744A" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="20" font-weight="800" letter-spacing="2">KB Re:Turn</text>
-  <text x="72" y="218" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">놓친 혜택을 확인하고</text>
-  <text x="72" y="274" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">다음 결제부터 더 챙겨요.</text>
+  <text x="72" y="218" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">지난 결제의 아쉬움을</text>
+  <text x="72" y="274" fill="#262626" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="46" font-weight="800" letter-spacing="-2.2">다음 혜택으로.</text>
   <text x="72" y="318" fill="#60584C" font-family="Arial, 'Noto Sans KR', sans-serif" font-size="17" font-weight="600">결제 혜택 확인 · 보유 카드 안내 · 다음 달 이용금액 · 주변 혜택 지도</text>
 
   <g transform="translate(72 350)">

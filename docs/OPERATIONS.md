@@ -1,67 +1,74 @@
-# 운영·배포·롤백
+# 운영과 배포
 
-## 배포 단위
+## 1. 배포 구성
 
-- `kbreturn-api`
-- `kbreturn-worker`
-- `kbreturn-web`
-- `kbreturn-postgres`
-- `kbreturn-redis`
-- `kbreturn-gateway`
+| 서비스 | 역할 |
+| --- | --- |
+| `kbreturn-gateway` | 외부 요청 라우팅과 보안 헤더 |
+| `kbreturn-web` | Next.js 사용자 화면 |
+| `kbreturn-api` | FastAPI |
+| `kbreturn-worker` | Outbox·합성 결제·공공데이터 작업 |
+| `kbreturn-postgres` | PostgreSQL·PostGIS |
+| `kbreturn-redis` | 세션·스트림 보조 |
 
-Gateway만 `aegis-origin`에 연결하고 DB·Redis·API는 내부 네트워크에 둔다.
+Gateway만 `aegis-origin` 네트워크에 연결한다. DB·Redis·API는 내부 네트워크에 둔다.
 
-## 영속 경로
+## 2. 릴리스
 
-```text
-/mnt/server_storage/kbreturn/
-├── .env
-├── fonts/
-├── postgres/
-├── redis/
-└── backups/
-```
-
-소스 릴리스:
-
-```text
-/opt/services/30X_KB_Re-Turn_4_KB_AI_Challenge/
-├── releases/<git-sha>/
-└── current -> releases/<git-sha>
-```
-
-## 배포
-
-1. DB 백업과 현재 SHA를 기록한다.
-2. `git archive`로 정확한 커밋을 패키징한다.
+1. 현재 SHA와 DB 백업을 확인한다.
+2. `git archive`로 배포할 커밋을 정확히 패키징한다.
 3. `deploy-release.sh <sha> <archive>`를 실행한다.
-4. migration 완료 후 API·웹 준비상태를 기다린다.
-5. `/health/live`, `/health/ready`, 첫 화면을 확인한다.
-6. Cloudflare Tunnel ingress와 마지막 catch-all을 확인한다.
-
-공유 VM 보호를 위해 웹 빌드는 Node heap 768MB, 낮은 CPU·I/O 우선순위,
-`COMPOSE_PARALLEL_LIMIT=1`로 실행한다. 배포 성공 후 24시간이 지난 미사용
-BuildKit 캐시만 정리하며 실행 이미지와 볼륨은 prune 대상에 포함하지 않는다.
-API·워커·웹·DB·Redis·Gateway에는 서비스별 memory/swap 상한을 적용한다.
-
-## 롤백
+4. 마이그레이션과 컨테이너 준비상태를 기다린다.
+5. Gateway의 `current` 연결을 새 릴리스로 전환한다.
+6. 외부 URL, API, 상태 점검과 응답 SHA를 확인한다.
 
 ```bash
-./ops/scripts/rollback.sh <previous-sha>
+./ops/scripts/deploy-release.sh <sha> <archive.tar.gz>
+./ops/scripts/verify.sh http://127.0.0.1:18080 <sha>
 ```
 
-스키마는 expand/contract를 지켜 이전 앱이 새 스키마에서 동작하도록 한다. 파괴적 컬럼 제거는 다음 릴리스 이후 별도 작업으로 수행한다.
+배포 결과는 아래 주소에서 직접 확인한다.
 
-## 점검
+- [KB Re:Turn 서비스](https://kbreturn-aichallenge-demo.825722.xyz/)
+- [API 문서](https://kbreturn-aichallenge-demo.825722.xyz/api/docs)
+- [프로세스 상태](https://kbreturn-aichallenge-demo.825722.xyz/health/live)
+- [서비스 준비상태](https://kbreturn-aichallenge-demo.825722.xyz/health/ready)
+
+외부에는 Gateway만 노출하고 DB·Redis·API의 직접 포트는 열지 않는다. 마지막 Tunnel ingress는 catch-all 404로 유지한다.
+
+## 3. 마이그레이션과 롤백
+
+스키마는 expand/contract 순서를 지킨다. 새 컬럼·테이블을 먼저 추가하고 이전 앱과 새 앱이 함께 동작하는 기간을 둔 뒤, 파괴적 제거는 다음 릴리스에서 수행한다.
+
+롤백 후 다음을 확인한다.
+
+- `/health/ready`의 버전이 이전 SHA와 일치하는지
+- API와 Web이 기존 스키마에서 정상 응답하는지
+- 워커가 남은 Outbox를 이어서 처리하는지
+
+## 4. 상태 점검
 
 ```bash
 docker compose ps
 docker compose logs --tail=200 api worker gateway
-./ops/scripts/verify.sh http://127.0.0.1:18080 <sha>
+curl -fsS https://kbreturn-aichallenge-demo.825722.xyz/health/live
+curl -fsS https://kbreturn-aichallenge-demo.825722.xyz/health/ready
 ```
 
-로그에서 고객명·토큰·KOMSCO 키·HMAC·LLM 키를 출력하지 않는다.
+매일 수신 이벤트 수, 계산 완료 수, 혜택 합계, 알림 발행 수를 비교한다. 차이는 자동으로 덮어쓰지 않고 별도 이슈에 격리한 뒤 원인과 재처리 결과를 남긴다.
 
-## 일별 정합성 확인
+## 5. 백업과 자원 관리
 
-일별로 수신 이벤트 수, 계산 완료 수, 혜택원장 합계, 알림 발행 수를 비교한다. 차이가 있으면 자동 보정하지 않고 `reconciliation_issues`에 격리한 후 원인 코드와 재처리 실행을 남긴다.
+- 배포 전 PostgreSQL 백업과 복구 가능 여부 확인
+- 실행 이미지·볼륨·사용 중 레이어는 정리 대상에서 제외
+- 배포 성공 후 24시간이 지난 미사용 BuildKit 캐시만 정리
+- Node 빌드는 heap 768MB, 낮은 CPU·I/O 우선순위, 병렬 빌드 1개
+- 컨테이너별 memory/swap 상한 적용
+- 이전 정상 릴리스와 직전 DB 백업 유지
+
+## 6. 비밀과 로그
+
+- `.env`, KOMSCO 키, Naver Client Secret, HMAC·LLM 키는 저장소에 넣지 않는다.
+- 고객명, 토큰, 원문 인증키, 카드 식별정보를 로그에 남기지 않는다.
+- 오류 로그에는 `request_id`, 업무 식별자 해시, 오류 코드, 배포 SHA만 남긴다.
+- 회사 WOFF는 저장소 밖의 승인된 폰트 볼륨에서 읽기 전용으로 제공한다.
