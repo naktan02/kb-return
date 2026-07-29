@@ -305,6 +305,51 @@ AND
 
 ### 전체 기술 스택
 
+#### Client Experience · 사용자 경험
+
+[![Next.js 16](https://img.shields.io/badge/Next.js_16-60584C?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/docs)
+[![React 19](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript 5.9](https://img.shields.io/badge/TypeScript_5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/docs/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/docs)
+[![Motion 12](https://img.shields.io/badge/Motion_12-FFBC00?style=for-the-badge&logo=framer&logoColor=262626)](https://motion.dev/docs/react)
+[![Lucide](https://img.shields.io/badge/Lucide-F56565?style=for-the-badge&logo=lucide&logoColor=white)](https://lucide.dev/)
+
+#### Financial Core · 금융 계산
+
+[![Python 3.12](https://img.shields.io/badge/Python_3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://docs.python.org/3.12/)
+[![FastAPI](https://img.shields.io/badge/FastAPI_0.116-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Pydantic](https://img.shields.io/badge/Pydantic_2.11-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
+[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy_2-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://docs.sqlalchemy.org/)
+[![Alembic](https://img.shields.io/badge/Alembic-60584C?style=for-the-badge&logo=alembic&logoColor=white)](https://alembic.sqlalchemy.org/)
+[![Decimal Rules](https://img.shields.io/badge/Decimal_Rules-8D744A?style=for-the-badge&logo=python&logoColor=white)](./docs/ARCHITECTURE.md)
+
+#### AI & Data · 추천·통계·공공데이터
+
+[![Explainable AI](https://img.shields.io/badge/Explainable_AI-FFBC00?style=for-the-badge&logo=probot&logoColor=262626)](./docs/AI_RECOMMENDATION_STRATEGY.md)
+[![Deterministic Engine](https://img.shields.io/badge/Deterministic_Engine-8D744A?style=for-the-badge&logo=dependabot&logoColor=white)](./docs/ARCHITECTURE.md)
+[![LLM Gateway](https://img.shields.io/badge/LLM_Gateway-412991?style=for-the-badge&logo=openai&logoColor=white)](./docs/AI_RECOMMENDATION_STRATEGY.md)
+[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/docs/16/)
+[![PostGIS 3.5](https://img.shields.io/badge/PostGIS_3.5-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/documentation/)
+[![Redis](https://img.shields.io/badge/Redis_7-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/docs/latest/)
+[![KOMSCO Public Data](https://img.shields.io/badge/KOMSCO_Public_Data-005BAC?style=for-the-badge&logo=databricks&logoColor=white)](./docs/PUBLIC_DATA_INTEGRATION.md)
+
+#### Platform & Operations · 배포·운영
+
+[![Docker Compose](https://img.shields.io/badge/Docker_Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Nginx](https://img.shields.io/badge/Nginx_1.27-009639?style=for-the-badge&logo=nginx&logoColor=white)](https://nginx.org/en/docs/)
+[![Cloudflare Tunnel](https://img.shields.io/badge/Cloudflare_Tunnel-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/)
+[![NAVER Maps](https://img.shields.io/badge/NAVER_Maps-03C75A?style=for-the-badge&logo=naver&logoColor=white)](https://www.ncloud.com/product/applicationService/maps)
+[![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/docs/introduction/overview/)
+
+#### Quality Engineering · 품질 검증
+
+[![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
+[![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=262626)](https://docs.astral.sh/ruff/)
+
+각 배지는 공식 문서 또는 이 저장소의 해당 설계 문서로 연결됩니다. 아래 표는 기술 이름보다 중요한 **선택 이유와 실제 책임 경계**를 정리합니다.
+
 | 분류 | 기술 | 선택 이유 |
 | --- | --- | --- |
 | Web | Next.js 16, React 19, TypeScript 5.9 | 서버 렌더링, 타입 안정성, 모바일 웹 성능 |
