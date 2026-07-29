@@ -105,8 +105,8 @@ export default function LandingPage() {
             <RisingLine text="되돌려요." line={3} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            승인 원장의 실제 수혜액과 거래시점 KB국민카드 정책을 대사해,
-            놓친 혜택과 다음 결제수단을 정확하게 안내합니다.
+            고객의 행복을 먼저 생각해 승인 원장의 실제 수혜액과 거래시점
+            KB국민카드 정책을 대사하고, 놓친 혜택과 다음 결제수단을 정확하게 안내합니다.
           </p>
           <div className="heroActions">
             <button
@@ -173,9 +173,9 @@ export default function LandingPage() {
         </div>
 
         <div className="heroProof">
-          <span>정책 원장 버전관리</span>
-          <span>계산근거 100%</span>
-          <span>실제 혜택 원장 비교</span>
+          <span>신뢰정직 · 정책 원장 버전관리</span>
+          <span>전문성 · 계산근거 100%</span>
+          <span>고객중심 · 실제 혜택 원장 비교</span>
         </div>
       </section>
 
@@ -187,8 +187,8 @@ export default function LandingPage() {
         transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="momentMeta">
-          <span>18분 전 · 스타벅스 강남R점</span>
-          <strong>타사 카드 20,000원</strong>
+          <span>20대 서비스 기획자 · 18분 전</span>
+          <strong>스타벅스 강남R점 · 타사 카드 20,000원</strong>
         </div>
         <div className="momentComparison">
           <div>
@@ -219,8 +219,8 @@ export default function LandingPage() {
           <p className="eyebrow">DETERMINISTIC BY DESIGN</p>
           <RevealHeading reduced={reduced}>AI가 금액을 상상하지 않도록.</RevealHeading>
           <p>
-            혜택 계산은 버전이 고정된 정책 엔진이, AI는 고객의 질문을
-            이해하고 결과를 설명하는 일만 맡습니다.
+            전문성과 신뢰정직의 원칙 아래 혜택 계산은 버전이 고정된 정책 엔진이,
+            AI는 고객의 질문을 이해하고 결과를 설명하는 일만 맡습니다.
           </p>
         </div>
         <div className="systemFlow">
@@ -273,8 +273,8 @@ export default function LandingPage() {
             혜택의 순간마다, 다른 친구가 함께해요.
           </RevealHeading>
           <p>
-            행동을 이끄는 키키부터 성장을 기록하는 콜리까지, 각자의 성격에
-            맞는 금융습관 역할로 고객 여정을 안내합니다.
+            고객중심의 안내 원칙으로, 행동을 이끄는 키키부터 성장을 기록하는
+            콜리까지 각자의 성격에 맞는 금융습관 역할로 고객 여정을 함께합니다.
           </p>
         </div>
         <StarFriendsCrew />
@@ -305,8 +305,8 @@ export default function LandingPage() {
             혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
           </RevealHeading>
           <p>
-            한국조폐공사 가맹점 기본정보와 기존 가맹점 원장을 정규화해,
-            매장별로 내가 보유한 KB카드 중 가장 유리한 카드를 제시합니다.
+            혁신주도와 동반성장의 관점에서 한국조폐공사 가맹점 기본정보와 기존
+            가맹점 원장을 정규화해, 보유한 KB카드 중 가장 유리한 카드를 제시합니다.
           </p>
           <div className="mapChecks">
             <span><Check size={16} /> 공공데이터 출처 추적</span>
@@ -326,7 +326,7 @@ export default function LandingPage() {
         <RevealHeading reduced={reduced}>
           이번 달, 혜택을 얼마나 잘 챙기고 있을까요?
         </RevealHeading>
-        <p>리플레이·한도·지도·AI 소비 코치를 직접 살펴보세요.</p>
+        <p>세상을 바꾸는 금융, 가장 신뢰받는 평생금융파트너의 기준으로 안내합니다.</p>
         <button
           className="primaryButton"
           type="button"
