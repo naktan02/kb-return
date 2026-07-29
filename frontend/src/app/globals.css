@@ -405,7 +405,7 @@ a {
   border-radius: 999px;
   color: var(--kb-charcoal);
   background: rgb(255 255 255 / 64%);
-  font-size: 11px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 66%);
@@ -581,7 +581,7 @@ a {
 
 .momentHeader > div:first-child span {
   color: #946700;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.14em;
 }
@@ -637,7 +637,7 @@ a {
 
 .scenarioControls > strong span {
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .scenarioControls .scenarioPause {
@@ -693,7 +693,7 @@ a {
 .momentCard small {
   max-width: 130px;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1.45;
 }
@@ -752,7 +752,7 @@ a {
 
 .momentRecommendation small {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -800,14 +800,14 @@ a {
 }
 
 .scenarioTimeline button span {
-  font-size: 9px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .scenarioTimeline button strong {
   overflow: hidden;
   max-width: 100%;
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -940,7 +940,7 @@ a {
   max-width: 150px;
   margin-top: 8px;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -995,7 +995,7 @@ a {
   color: var(--kb-charcoal);
   background: rgb(255 255 255 / 88%);
   box-shadow: 0 8px 24px rgb(0 0 0 / 10%);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   backdrop-filter: blur(10px);
 }
@@ -1048,7 +1048,7 @@ a {
   color: rgb(38 38 38 / 48%);
   background: rgb(255 255 255 / 75%);
   box-shadow: 0 5px 12px rgb(0 0 0 / 8%);
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 900;
   transform: translate(-50%, -50%);
   transition:
@@ -1081,7 +1081,7 @@ a {
   box-shadow:
     0 13px 28px rgb(0 0 0 / 24%),
     0 0 0 9px rgb(255 188 0 / 18%);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
   transform: translate(-50%, -50%) rotate(-45deg);
 }
@@ -1117,7 +1117,7 @@ a {
 
 .mapMerchantLabel small {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1138,7 +1138,7 @@ a {
   margin-top: auto;
   padding-top: 16px;
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 700;
 }
@@ -1157,7 +1157,7 @@ a {
 
 .mapSequenceTicker span {
   color: var(--kb-warm-gray);
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.12em;
 }
@@ -1240,7 +1240,7 @@ a {
   gap: 14px;
   color: rgb(255 255 255 / 70%);
   background: var(--kb-charcoal);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.03em;
 }
 
@@ -1343,7 +1343,7 @@ a {
   border-radius: 12px;
   color: #99958d;
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.15;
 }
 
@@ -1540,7 +1540,7 @@ a {
 
 .progressRing span {
   color: rgb(255 255 255 / 56%);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .returnHeroBottom {
@@ -1561,7 +1561,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .returnHeroBottom span {
@@ -1634,7 +1634,7 @@ a {
 
 .scenarioLiveStrip span {
   color: #8c6200;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.04em;
 }
@@ -1648,7 +1648,7 @@ a {
 
 .scenarioLiveStrip small {
   color: var(--kb-gray);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1658,7 +1658,7 @@ a {
   border-radius: 999px;
   color: var(--kb-charcoal);
   background: var(--kb-soft-yellow);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
 }
 
@@ -1718,7 +1718,7 @@ a {
 
 .latestReplayCopy > span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .latestReplayCopy strong {
@@ -1738,7 +1738,7 @@ a {
   margin-top: 5px;
   overflow: hidden;
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1761,7 +1761,7 @@ a {
 
 .sectionTitleRow span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .sectionTitleRow h2 {
@@ -1828,7 +1828,7 @@ a {
 .replayTimeline button > div small {
   margin-top: 4px;
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .replayTimeline button > em {
@@ -1878,7 +1878,7 @@ a {
 
 .nextActionStrip span {
   color: rgb(255 255 255 / 64%);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .nextActionStrip strong {
@@ -1893,7 +1893,7 @@ a {
   border-radius: 999px;
   color: #143c2b;
   background: white;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -1903,7 +1903,7 @@ a {
   gap: 8px;
   margin: 24px 6px;
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1990,7 +1990,7 @@ a {
   border: 1px solid var(--kb-line);
   border-radius: 999px;
   background: white;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .replayList > button {
@@ -2027,7 +2027,7 @@ a {
 .replayList button > div small,
 .replayList aside small {
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .replayList button > div strong {
@@ -2041,7 +2041,7 @@ a {
 .replayList button > div span {
   margin-top: 4px;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .replayList aside {
@@ -2063,7 +2063,7 @@ a {
 .transactionReceipt > span,
 .transactionReceipt > small {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .transactionReceipt h1 {
@@ -2085,7 +2085,7 @@ a {
   align-items: center;
   gap: 8px;
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .benefitReveal {
@@ -2111,7 +2111,7 @@ a {
 .benefitReveal p {
   margin: 0;
   color: rgb(38 38 38 / 64%);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .recommendedCardFeature {
@@ -2133,7 +2133,7 @@ a {
 
 .recommendedCardCopy > span {
   color: #9a6800;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2163,7 +2163,7 @@ a {
 
 .tagRow span {
   color: var(--kb-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .aiFitPanel {
@@ -2262,7 +2262,7 @@ a {
 
 .aiSignalList small {
   color: #817b6a;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -2297,7 +2297,7 @@ a {
   place-items: center;
   border-radius: 50%;
   background: #e3e0d8;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .calculationProof li.applied {
@@ -2320,7 +2320,7 @@ a {
 
 .calculationProof li small {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .calculationProof li em {
@@ -2377,14 +2377,14 @@ a {
 
 .auditPanel dt {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .auditPanel dd {
   margin: 4px 0 0;
   overflow: hidden;
   font-family: ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   text-overflow: ellipsis;
 }
@@ -2395,7 +2395,7 @@ a {
   border-radius: 12px;
   color: var(--kb-gray);
   background: rgb(255 255 255 / 62%);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.55;
 }
@@ -2412,7 +2412,7 @@ a {
   gap: 6px;
   margin-top: 16px;
   color: #795400;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2430,7 +2430,7 @@ a {
 
 .replayNotice p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   line-height: var(--leading-copy);
 }
 
@@ -2481,7 +2481,7 @@ a {
 
 .navigatorLead > span {
   color: #9a6800;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2520,7 +2520,7 @@ a {
 }
 
 .guidanceBanner small {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .guidanceBanner strong {
@@ -2532,7 +2532,7 @@ a {
 .guidanceBanner p {
   margin: 7px 0 0;
   color: rgb(38 38 38 / 65%);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -2542,7 +2542,7 @@ a {
   padding: 6px 9px;
   border-radius: 999px;
   background: rgb(255 255 255 / 62%);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -2564,7 +2564,7 @@ a {
 
 .navigatorCardHead > div > span {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .navigatorFriend {
@@ -2586,7 +2586,7 @@ a {
 .navigatorCardHead p {
   margin: 5px 0 0;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .navigatorCardHead p strong {
@@ -2601,7 +2601,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .meterLabel strong {
@@ -2655,7 +2655,7 @@ a {
 .benefitMeterSummary span,
 .benefitMeterSummary small {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .benefitMeterSummary strong {
@@ -2673,7 +2673,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .benefitMeterRows > div > div small {
@@ -2729,7 +2729,7 @@ a {
 
 .navigatorPolicy span {
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 /* Map */
@@ -2787,7 +2787,7 @@ a {
   color: var(--kb-charcoal);
   background: var(--kb-yellow);
   box-shadow: 0 7px 16px rgb(0 0 0 / 25%);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 900;
   transform: translateY(-2px);
   transition: transform 160ms ease;
@@ -2869,7 +2869,7 @@ a {
 .mapProviderError span {
   grid-column: 2;
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -2885,7 +2885,7 @@ a {
   border-radius: 999px;
   background: rgb(255 255 255 / 90%);
   box-shadow: 0 8px 18px rgb(0 0 0 / 12%);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   backdrop-filter: blur(10px);
 }
@@ -2915,7 +2915,7 @@ a {
   border-radius: 999px;
   color: var(--kb-warm-gray);
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
 }
 
@@ -2973,7 +2973,7 @@ a {
 
 .mapPublicSource span {
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -3024,7 +3024,7 @@ a {
   border-radius: 999px;
   color: var(--kb-warm-gray);
   background: #eeeae1;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 900;
 }
 
@@ -3054,7 +3054,7 @@ a {
 
 .sheetLead span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -3130,7 +3130,7 @@ a {
 
 .mapEmpty span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -3152,7 +3152,7 @@ a {
 .merchantDistance span {
   margin-top: 4px;
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .merchantCopy strong {
@@ -3162,13 +3162,13 @@ a {
 .merchantCopy span {
   margin-top: 4px;
   color: var(--kb-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .merchantCopy em {
   margin-top: 4px;
   color: #946300;
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
 }
@@ -3209,7 +3209,7 @@ a {
 
 .selectedMerchant > div > span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -3235,7 +3235,7 @@ a {
 .selectedMerchant > div > small {
   margin-top: 8px;
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -3255,7 +3255,7 @@ a {
 
 .coachIntro span {
   color: #956400;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3269,7 +3269,7 @@ a {
 .coachIntro p {
   margin: 11px 0 0;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -3327,7 +3327,7 @@ a {
 
 .coachComposer > div > span {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .coachComposer button {
@@ -3340,7 +3340,7 @@ a {
   border-radius: 999px;
   color: white;
   background: var(--kb-charcoal);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3361,12 +3361,12 @@ a {
 }
 
 .coachPrinciples strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .coachPrinciples span {
   margin-top: 3px;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .coachPlan {
@@ -3392,7 +3392,7 @@ a {
 
 .coachPlanHead span {
   color: var(--kb-yellow);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3404,7 +3404,7 @@ a {
 .coachPlanHead p {
   margin: 9px 0 0;
   color: rgb(255 255 255 / 62%);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .coachPlan ol {
@@ -3428,7 +3428,7 @@ a {
 
 .coachPlan li > span {
   color: #a16d00;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
 }
 
@@ -3440,7 +3440,7 @@ a {
 
 .coachPlan li small {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .coachPlan li div strong {
@@ -3451,7 +3451,7 @@ a {
 .coachPlan li p {
   margin: 5px 0 0;
   color: var(--kb-gray);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -3462,7 +3462,7 @@ a {
 }
 
 .coachPlan li aside strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .coachGuardrail {
@@ -3472,7 +3472,7 @@ a {
   padding: 15px 18px;
   color: #15513b;
   background: #dceee5;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .coachApplyButton {
@@ -3501,7 +3501,7 @@ a {
 }
 
 .reportHero > span {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3544,7 +3544,7 @@ a {
   border-radius: 999px;
   color: white;
   background: var(--kb-charcoal);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3568,7 +3568,7 @@ a {
 
 .reportBenefitTotal span {
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .reportBenefitTotal strong {
@@ -3580,7 +3580,7 @@ a {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--kb-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cohortFeature {
@@ -3596,7 +3596,7 @@ a {
 
 .cohortTitleRow > span {
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3605,7 +3605,7 @@ a {
   border-radius: 999px;
   color: #765300;
   background: #fff3c4;
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
   font-weight: 800;
 }
@@ -3626,7 +3626,7 @@ a {
   border-radius: 11px;
   color: #77736a;
   background: transparent;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3688,7 +3688,7 @@ a {
   color: white;
   background: var(--kb-charcoal);
   box-shadow: 0 5px 12px rgb(0 0 0 / 15%);
-  font-size: 9px;
+  font-size: 12px;
   transform: translate(-50%, -50%);
   animation: markerCharge 1.02s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -3699,14 +3699,14 @@ a {
   gap: 6px;
   margin: 0;
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .cohortNotice {
   display: block;
   margin-top: 12px;
   color: #989286;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -3727,7 +3727,7 @@ a {
   border-radius: 999px;
   color: #6c6657;
   background: #faf8f2;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   text-decoration: none;
 }
@@ -3748,7 +3748,7 @@ a {
   align-items: center;
   min-height: 42px;
   gap: 9px;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .categoryReport > div > i {
@@ -3869,7 +3869,7 @@ a {
 
 .unlockedReward > div > span {
   color: var(--kb-yellow);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .unlockedReward h2 {
@@ -3880,7 +3880,7 @@ a {
 .unlockedReward p {
   margin: 6px 0 0;
   color: rgb(255 255 255 / 60%);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .downloadCardNews,
@@ -3911,7 +3911,7 @@ a {
 
 .cardDetailHero > span {
   color: #956400;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -3924,7 +3924,7 @@ a {
   max-width: 380px;
   margin: 10px 0 30px;
   color: var(--kb-gray);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -3942,7 +3942,7 @@ a {
 .cardProjection span,
 .cardProjection small {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .cardProjection strong {
@@ -3993,7 +3993,7 @@ a {
 .cardPolicyList li span {
   margin-top: 5px;
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .feeComparison {
@@ -4013,7 +4013,7 @@ a {
 
 .feeComparison span {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .feeComparison strong {
@@ -4050,19 +4050,19 @@ a {
 }
 
 .cardSource strong {
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .cardSource span {
   margin-top: 3px;
   font-family: ui-monospace, monospace;
-  font-size: 8px;
+  font-size: 12px;
 }
 
 .applicationNotice {
   margin: 13px 10px 0;
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.5;
   text-align: center;
 }
@@ -4148,7 +4148,7 @@ a {
 .loginEyebrow,
 .catalogIntro > span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
@@ -4250,13 +4250,13 @@ a {
 }
 
 .scenarioSelector strong {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 900;
 }
 
 .scenarioSelector small {
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.45;
   word-break: keep-all;
@@ -4349,7 +4349,7 @@ a {
 
 .catalogLink span {
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -4393,7 +4393,7 @@ a {
   align-items: center;
   gap: 12px;
   margin-top: 24px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -4447,7 +4447,7 @@ a {
 .catalogRank {
   align-self: start;
   color: var(--kb-warm-gray);
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -4465,7 +4465,7 @@ a {
 .catalogCardCopy small,
 .catalogCardCopy span {
   color: var(--kb-warm-gray);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .catalogCardCopy strong {
@@ -4480,7 +4480,7 @@ a {
   right: 0;
   bottom: 17px;
   color: var(--kb-warm-gray);
-  font-size: 9px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -4501,7 +4501,7 @@ a {
 
   .officialBadge {
     padding: 7px 9px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .heroCopy {
@@ -4557,7 +4557,7 @@ a {
 
   .heroBenefit span,
   .heroBenefit small {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .heroCoach {
@@ -4572,7 +4572,7 @@ a {
     left: 22px;
     justify-content: space-between;
     gap: 10px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .landingMoment {
@@ -4626,7 +4626,7 @@ a {
   }
 
   .momentComparison span {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .momentArrow {

@@ -199,7 +199,7 @@ function locationMarkerIcon(locationKind: "gps" | "fallback") {
   }
   return {
     content:
-      '<div aria-label="KB국민은행 본점" style="display:grid;width:38px;height:38px;place-items:center;border:3px solid white;border-radius:50% 50% 50% 0;color:#262626;background:#ffbc00;box-shadow:0 8px 18px rgba(0,0,0,.22);transform:rotate(-45deg)"><strong style="font:900 10px/1 Arial,sans-serif;transform:rotate(45deg)">KB</strong></div>',
+      '<div aria-label="KB국민은행 본점" style="display:grid;width:38px;height:38px;place-items:center;border:3px solid white;border-radius:50% 50% 50% 0;color:#262626;background:#ffbc00;box-shadow:0 8px 18px rgba(0,0,0,.22);transform:rotate(-45deg)"><strong style="font:900 12px/1 Arial,sans-serif;transform:rotate(45deg)">KB</strong></div>',
     anchor: { x: 19, y: 38 },
   };
 }
