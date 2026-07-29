@@ -18,7 +18,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { getToken, startDemo } from "@/lib/api";
+import { ensureDemoSession } from "@/lib/api";
 import { KBBrand, StarFriend } from "./brand";
 import { LoadingState } from "./loading";
 
@@ -64,7 +64,7 @@ export function AppShell({
       try {
         // workspace URL로 바로 들어온 새 탭도 별도 인증 폼 없이 열리도록 저장된
         // 토큰이 없을 때만 기본 합성 세션을 만든다.
-        if (!getToken()) await startDemo();
+        await ensureDemoSession();
         if (!cancelled) setReady(true);
       } catch (error) {
         if (!cancelled) {

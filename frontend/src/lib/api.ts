@@ -14,6 +14,7 @@ import type {
 
 const TOKEN_KEY = "kbreturn.demo.token";
 const USER_KEY = "kbreturn.demo.user";
+let sessionBootstrapPromise: Promise<DemoSession> | null = null;
 
 export function getToken(): string | null {
   // 서버 렌더링 중에는 window가 없으므로 비로그인 상태로 취급한다.
@@ -49,6 +50,21 @@ export async function startDemo(
   return payload;
 }
 
+export async function ensureDemoSession(): Promise<DemoSession | null> {
+  // 워크스페이스 주소로 바로 들어오면 셸과 화면 데이터가 동시에 세션을 요청할
+  // 수 있다. 진행 중인 한 요청을 공유해 서로 다른 합성 사용자가 생성되거나
+  // 첫 데이터 요청이 인증보다 먼저 도착하는 경합을 막는다.
+  if (getToken()) return null;
+  if (!sessionBootstrapPromise) {
+    sessionBootstrapPromise = startDemo();
+  }
+  try {
+    return await sessionBootstrapPromise;
+  } finally {
+    sessionBootstrapPromise = null;
+  }
+}
+
 async function apiError(response: Response): Promise<Error> {
   // RFC 7807 detail/title을 우선 사용한다. 인증 오류는 오래된 토큰을 즉시 지워
   // 다음 화면에서도 같은 실패 요청이 반복되지 않게 한다.
@@ -66,6 +82,7 @@ export async function api<T>(
   options: RequestInit = {},
 ): Promise<T> {
   // 각 화면이 Authorization과 JSON 헤더를 중복 구현하지 않게 이 경계에서 합친다.
+  if (!getToken()) await ensureDemoSession();
   const token = getToken();
   const headers = new Headers(options.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
