@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="176" viewBox="0 0 800 176" role="img" aria-labelledby="title desc">
+  <title id="title">신뢰, 보안, 운영 기준</title>
+  <desc id="desc">금융 정합성, 접근 통제, 검증 체계를 설명하는 네 번째 문서 구역</desc>
+  <style>
+    text { font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif; }
+    .kicker { font-size: 17px; font-weight: 800; letter-spacing: 1.4px; }
+    .heading { font-size: 38px; font-weight: 800; letter-spacing: -1.4px; }
+    .scope { font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+    @media (max-width: 600px) {
+      .kicker { font-size: 23px; }
+      .heading { font-size: 44px; }
+      .scope { font-size: 27px; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#262626"/>
+      <stop offset="1" stop-color="#161616"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="799" height="175" rx="20" fill="url(#surface)" stroke="#454545"/>
+  <path d="M0 20C0 9 9 0 20 0h108v176H20C9 176 0 167 0 156z" fill="#FFBC00"/>
+  <text x="64" y="111" text-anchor="middle" fill="#262626" font-size="66" font-weight="900">04</text>
+  <text class="kicker" x="166" y="43" fill="#FFD95C">PART 04 · TRUST &amp; CONTROL</text>
+  <text class="heading" x="166" y="96" fill="#FFFFFF">신뢰·보안·운영 기준</text>
+  <text class="scope" x="166" y="137" fill="#D5D0C8">금융 정합성 · 접근 통제 · 검증 체계</text>
+  <path d="M735 53l31 12v24c0 21-13 35-31 43-18-8-31-22-31-43V65z" fill="none" stroke="#FFBC00" stroke-width="3"/>
+  <path d="M720 90l10 10 21-24" fill="none" stroke="#FFBC00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

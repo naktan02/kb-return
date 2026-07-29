@@ -66,9 +66,10 @@
 
 ---
 
-$$
-\textcolor{#B8860B}{\mathsf{\mathbf{\ \ PRODUCT\ VALUE\ \ }}}
-$$
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-01-dark.svg">
+  <img src="./docs/assets/readme-part-01.svg" width="100%" alt="PART 01 제품과 고객 가치 — 문제 정의, 핵심 기능, 기대 효과">
+</picture>
 
 ## 1. 한눈에 이해하기
 
@@ -187,9 +188,10 @@ KB카드 이용 시 혜택 2,000원
 
 ---
 
-$$
-\textcolor{#B8860B}{\mathsf{\mathbf{\ \ AI\ \&\ DECISIONING\ \ }}}
-$$
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-02-dark.svg">
+  <img src="./docs/assets/readme-part-02.svg" width="100%" alt="PART 02 AI 추천과 판단 구조 — 추천 알고리즘, 공개통계, 생성형 AI">
+</picture>
 
 ## 4. AI가 하는 일
 
@@ -208,11 +210,7 @@ KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI
 
 알고리즘 버전: `benefit-fit-2026.07.29.1`
 
-$$
-\textcolor{#B8860B}{\mathsf{\mathbf{\ AI\ FIT\ }}}
-\;=\;
-0.35L + 0.30T + 0.20H + 0.15C
-$$
+> **AI 적합도** = `0.35L + 0.30T + 0.20H + 0.15C`
 
 | 기호 | 신호 | 가중치 | 고객에게 보여주는 근거 |
 | --- | --- | ---: | --- |
@@ -356,9 +354,10 @@ AND
 
 ---
 
-$$
-\textcolor{#B8860B}{\mathsf{\mathbf{\ \ SYSTEM\ DESIGN\ \ }}}
-$$
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-03-dark.svg">
+  <img src="./docs/assets/readme-part-03.svg" width="100%" alt="PART 03 시스템 설계와 처리 흐름 — 데이터 모델, 처리 상태, 배포 구조">
+</picture>
 
 ## 7. 시스템 설계와 핵심 흐름
 
@@ -613,9 +612,10 @@ flowchart TD
 
 ---
 
-$$
-\textcolor{#B8860B}{\mathsf{\mathbf{\ \ TRUST\ \&\ CONTROL\ \ }}}
-$$
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-04-dark.svg">
+  <img src="./docs/assets/readme-part-04.svg" width="100%" alt="PART 04 신뢰, 보안, 운영 기준 — 금융 정합성, 접근 통제, 검증 체계">
+</picture>
 
 ## 10. 보안과 금융 정합성
 

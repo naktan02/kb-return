@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="176" viewBox="0 0 800 176" role="img" aria-labelledby="title desc">
+  <title id="title">제품과 고객 가치</title>
+  <desc id="desc">문제 정의, 핵심 기능, 기대 효과를 설명하는 첫 번째 문서 구역</desc>
+  <style>
+    text { font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif; }
+    .kicker { font-size: 17px; font-weight: 800; letter-spacing: 1.4px; }
+    .heading { font-size: 38px; font-weight: 800; letter-spacing: -1.4px; }
+    .scope { font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+    @media (max-width: 600px) {
+      .kicker { font-size: 23px; }
+      .heading { font-size: 44px; }
+      .scope { font-size: 27px; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#262626"/>
+      <stop offset="1" stop-color="#161616"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="799" height="175" rx="20" fill="url(#surface)" stroke="#454545"/>
+  <path d="M0 20C0 9 9 0 20 0h108v176H20C9 176 0 167 0 156z" fill="#FFBC00"/>
+  <text x="64" y="111" text-anchor="middle" fill="#262626" font-size="66" font-weight="900">01</text>
+  <text class="kicker" x="166" y="43" fill="#FFD95C">PART 01 · PRODUCT VALUE</text>
+  <text class="heading" x="166" y="96" fill="#FFFFFF">제품과 고객 가치</text>
+  <text class="scope" x="166" y="137" fill="#D5D0C8">문제 정의 · 핵심 기능 · 기대 효과</text>
+  <g fill="none" stroke="#FFBC00" stroke-width="3">
+    <circle cx="735" cy="88" r="31" opacity=".35"/>
+    <circle cx="735" cy="88" r="18" opacity=".65"/>
+  </g>
+  <circle cx="735" cy="88" r="6" fill="#FFBC00"/>
+</svg>
