@@ -4,6 +4,7 @@ import {
   ChevronRight,
   LocateFixed,
   MapPinned,
+  Monitor,
   ShieldCheck,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,9 +15,14 @@ import { ErrorState, LoadingState } from "@/components/loading";
 import { MerchantMap } from "@/components/merchant-map";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints } from "@/lib/api";
+import {
+  isLikelyDesktopBrowser,
+  isUsableKoreaCoordinate,
+  KB_HEADQUARTERS_LOCATION,
+} from "@/lib/location";
 import type { MerchantPlace } from "@/lib/types";
+import styles from "./map.module.css";
 
-const DEFAULT_CENTER = { lat: 37.4998, lng: 127.0272 };
 const CATEGORY_OPTIONS = [
   ["all", "전체"],
   ["cafe", "카페"],
@@ -38,15 +44,23 @@ const CATEGORY_OPTIONS = [
   ["local", "지역 가맹점"],
 ] as const;
 
-type LocationMode = "default" | "locating" | "gps" | "denied";
+type LocationMode = "fallback" | "locating" | "gps";
 
 export default function MapPage() {
-  const [center, setCenter] = useState(DEFAULT_CENTER);
+  const [center, setCenter] = useState<{ lat: number; lng: number }>({
+    lat: KB_HEADQUARTERS_LOCATION.lat,
+    lng: KB_HEADQUARTERS_LOCATION.lng,
+  });
   const [radiusM, setRadiusM] = useState(3000);
   const [category, setCategory] = useState("all");
-  const [locationMode, setLocationMode] = useState<LocationMode>("default");
+  const [locationMode, setLocationMode] =
+    useState<LocationMode>("fallback");
+  const [desktopGpsNotice, setDesktopGpsNotice] = useState(false);
   const [selected, setSelected] = useState<MerchantPlace | null>(null);
   const selectedRecommendation = useRef<HTMLElement>(null);
+  const desktopNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const select = useCallback((place: MerchantPlace) => setSelected(place), []);
   const { data, loading, error, refresh } = useResource(
     () =>
@@ -59,25 +73,62 @@ export default function MapPage() {
     [center.lat, center.lng, radiusM, category],
   );
 
+  const useFallbackLocation = useCallback(() => {
+    setCenter({
+      lat: KB_HEADQUARTERS_LOCATION.lat,
+      lng: KB_HEADQUARTERS_LOCATION.lng,
+    });
+    setLocationMode("fallback");
+  }, []);
+
+  const showDesktopGpsNotice = useCallback(() => {
+    const hasFinePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: fine)").matches;
+    if (!isLikelyDesktopBrowser(navigator.userAgent, hasFinePointer)) return;
+    setDesktopGpsNotice(true);
+    if (desktopNoticeTimer.current) {
+      clearTimeout(desktopNoticeTimer.current);
+    }
+    desktopNoticeTimer.current = setTimeout(
+      () => setDesktopGpsNotice(false),
+      2_800,
+    );
+  }, []);
+
   const locate = useCallback(() => {
     if (!navigator.geolocation) {
-      setLocationMode("denied");
+      useFallbackLocation();
       return;
     }
     setLocationMode("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
+        if (!isUsableKoreaCoordinate(coords.latitude, coords.longitude)) {
+          useFallbackLocation();
+          return;
+        }
         setCenter({ lat: coords.latitude, lng: coords.longitude });
         setLocationMode("gps");
+        showDesktopGpsNotice();
       },
-      () => setLocationMode("denied"),
+      useFallbackLocation,
       { enableHighAccuracy: true, timeout: 8_000, maximumAge: 60_000 },
     );
-  }, []);
+  }, [showDesktopGpsNotice, useFallbackLocation]);
 
   useEffect(() => {
     locate();
   }, [locate]);
+
+  useEffect(
+    () => () => {
+      if (desktopNoticeTimer.current) {
+        clearTimeout(desktopNoticeTimer.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     setSelected(null);
@@ -118,11 +169,23 @@ export default function MapPage() {
               places={data.items}
               selectedId={selected?.id}
               onSelect={select}
+              locationKind={locationMode === "gps" ? "gps" : "fallback"}
             />
             <div className="mapTopNotice">
               <ShieldCheck size={16} />
               <span>내 보유 KB카드 {data.owned_card_count}장만 비교</span>
             </div>
+            {desktopGpsNotice && (
+              <div
+                className={styles.desktopGpsNotice}
+                role="status"
+                aria-live="polite"
+              >
+                <Monitor size={17} />
+                <strong>PC 위치 안내</strong>
+                <span>PC에서는 현재 위치가 정확하지 않을 수 있어요.</span>
+              </div>
+            )}
             <div className="mapRadiusControl" aria-label="검색 반경 선택">
               {[1000, 3000, 5000].map((value) => (
                 <button
@@ -144,8 +207,15 @@ export default function MapPage() {
                 <span>
                   {locationMode === "gps"
                     ? `내 위치 반경 ${radiusM / 1000}km`
-                    : `강남역 기본 위치 반경 ${radiusM / 1000}km`}
+                    : locationMode === "locating"
+                      ? "현재 위치 확인 중 · KB국민은행 본점 기준"
+                      : `KB국민은행 본점 기준 반경 ${radiusM / 1000}km`}
                 </span>
+                {locationMode !== "gps" && (
+                  <small className={styles.fallbackAddress}>
+                    {KB_HEADQUARTERS_LOCATION.address}
+                  </small>
+                )}
                 <h1>가까운 곳부터 혜택 찾기</h1>
               </div>
               <StarFriend

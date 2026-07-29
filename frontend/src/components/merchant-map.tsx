@@ -16,11 +16,13 @@ export function MerchantMap({
   places,
   selectedId,
   onSelect,
+  locationKind,
 }: {
   center: { lat: number; lng: number };
   places: MerchantPlace[];
   selectedId?: string;
   onSelect: (place: MerchantPlace) => void;
+  locationKind: "gps" | "fallback";
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<NaverMap | null>(null);
@@ -56,11 +58,7 @@ export function MerchantMap({
           map,
           position,
           zIndex: 200,
-          icon: {
-            content:
-              '<div class="naverUserMarker"><span></span><i></i></div>',
-            anchor: { x: 16, y: 16 },
-          },
+          icon: locationMarkerIcon(locationKind),
         });
         setMapError(null);
         setMapReady(true);
@@ -93,12 +91,9 @@ export function MerchantMap({
       map,
       position,
       zIndex: 200,
-      icon: {
-        content: '<div class="naverUserMarker"><span></span><i></i></div>',
-        anchor: { x: 16, y: 16 },
-      },
+      icon: locationMarkerIcon(locationKind),
     });
-  }, [center.lat, center.lng, mapReady]);
+  }, [center.lat, center.lng, locationKind, mapReady]);
 
   useEffect(() => {
     const maps = apiRef.current;
@@ -145,6 +140,20 @@ export function MerchantMap({
       )}
     </div>
   );
+}
+
+function locationMarkerIcon(locationKind: "gps" | "fallback") {
+  if (locationKind === "gps") {
+    return {
+      content: '<div class="naverUserMarker"><span></span><i></i></div>',
+      anchor: { x: 16, y: 16 },
+    };
+  }
+  return {
+    content:
+      '<div aria-label="KB국민은행 본점" style="display:grid;width:38px;height:38px;place-items:center;border:3px solid white;border-radius:50% 50% 50% 0;color:#262626;background:#ffbc00;box-shadow:0 8px 18px rgba(0,0,0,.22);transform:rotate(-45deg)"><strong style="font:900 10px/1 Arial,sans-serif;transform:rotate(45deg)">KB</strong></div>',
+    anchor: { x: 19, y: 38 },
+  };
 }
 
 function categoryGlyph(category: string): string {

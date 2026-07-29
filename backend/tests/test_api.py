@@ -60,6 +60,22 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
         {item["code"] for item in places.json()["categories"]}
     )
 
+    headquarters_places = await client.get(
+        "/api/v1/user/merchant-map/places",
+        params={"lat": 37.5208718, "lng": 126.9279072, "radius_m": 3000},
+        headers=headers,
+    )
+    assert headquarters_places.status_code == 200
+    assert len(headquarters_places.json()["items"]) >= 10
+    assert {
+        "cafe",
+        "food",
+        "shopping",
+        "culture",
+        "transit",
+    }.issubset({item["code"] for item in headquarters_places.json()["categories"]})
+    assert headquarters_places.json()["items"][0]["distance_m"] < 300
+
 
 @pytest.mark.asyncio
 async def test_demo_session_supports_four_selectable_scenarios(
