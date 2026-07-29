@@ -27,6 +27,7 @@ import { CardVisual } from "@/components/card-visual";
 import { LANDING_BENEFIT_SCENARIOS } from "@/lib/landing-benefit-scenarios";
 
 const SCENARIO_ROTATION_MS = 4_800;
+const MAP_PREVIEW_SCENARIO_INDICES = [0, 2, 7, 8, 9] as const;
 
 function formatKrw(amount: number): string {
   return `${amount.toLocaleString("ko-KR")}원`;
@@ -450,11 +451,46 @@ export default function LandingPage() {
         transition={{ duration: 0.82, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="mapIllustration">
+          <div className="mapWater" aria-hidden="true" />
+          <div className="mapCityBlocks" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, index) => (
+              <i key={index} />
+            ))}
+          </div>
           <div className="mapRoad roadOne" />
           <div className="mapRoad roadTwo" />
+          <div className="mapRoad roadThree" />
+          <div className="mapRoad roadFour" />
+          <span className="mapDistrict districtFinance" aria-hidden="true">
+            여의도 금융가
+          </span>
+          <span className="mapDistrict districtIfc" aria-hidden="true">
+            IFC · 더현대
+          </span>
+          <span className="mapDistrict districtAssembly" aria-hidden="true">
+            국회의사당
+          </span>
+          <svg
+            className="mapScanRoute"
+            viewBox="0 0 1000 760"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <motion.path
+              d="M72 590C190 504 260 566 352 470S510 286 626 342 770 476 932 190"
+              initial={reduced ? false : { pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 1 }}
+              viewport={{ once: true, amount: 0.42 }}
+              transition={{ duration: 2.1, ease: [0.16, 1, 0.3, 1] }}
+            />
+          </svg>
           <div className="mapLiveStamp">
             <i />
             <span>주변 혜택 탐색 중</span>
+          </div>
+          <div className="mapCoverageStamp">
+            <strong>1km</strong>
+            <span>10개 혜택처</span>
           </div>
           <div className="mapSignalLayer" aria-label="지도 혜택 장면 선택">
             {LANDING_BENEFIT_SCENARIOS.map((scenario, index) => (
@@ -472,10 +508,27 @@ export default function LandingPage() {
                   index === activeScenarioIndex ? "true" : undefined
                 }
               >
-                {String(index + 1).padStart(2, "0")}
+                <span>{scenario.glyph}</span>
+                <small>{String(index + 1).padStart(2, "0")}</small>
               </button>
             ))}
           </div>
+          <motion.div
+            className="mapActiveRadar"
+            animate={{
+              left: `${activeScenario.mapX}%`,
+              top: `${activeScenario.mapY}%`,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 105,
+              damping: 20,
+              mass: 0.8,
+            }}
+            aria-hidden="true"
+          >
+            <i />
+          </motion.div>
           <motion.div
             className="mapActivePin"
             animate={{
@@ -513,19 +566,34 @@ export default function LandingPage() {
               transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
               aria-live="polite"
             >
-              <small>
-                {activeScenario.distanceM}m · {activeScenario.category} ·{" "}
-                {String(activeScenarioIndex + 1).padStart(2, "0")}/10
-              </small>
-              <strong>{activeScenario.merchant}</strong>
-              <span>
-                {activeScenario.cardName} · {formatKrw(activeScenario.kbBenefitKrw)}
-              </span>
-              <em>내 보유 카드 중 가장 큰 혜택</em>
+              <div className="mapMerchantMeta">
+                <small>
+                  {activeScenario.distanceM}m · {activeScenario.category}
+                </small>
+                <span>보유 카드 1순위</span>
+              </div>
+              <strong className="mapMerchantName">{activeScenario.merchant}</strong>
+              <div className="mapRecommendation">
+                <CardVisual
+                  name={activeScenario.cardName}
+                  code={activeScenario.cardCode}
+                  accent={activeScenario.accent}
+                  size="small"
+                />
+                <div className="mapRecommendationCopy">
+                  <small>이 매장에서</small>
+                  <b>{formatKrw(activeScenario.kbBenefitKrw)} 혜택</b>
+                  <span>{activeScenario.cardName}</span>
+                </div>
+              </div>
+              <em>{activeScenario.benefitCondition}</em>
             </motion.div>
           </AnimatePresence>
           <div className="mapSequenceTicker">
-            <span>혜택 추천 순회 중</span>
+            <span>
+              {String(activeScenarioIndex + 1).padStart(2, "0")} /{" "}
+              {LANDING_BENEFIT_SCENARIOS.length}
+            </span>
             <strong>{activeScenario.persona}</strong>
           </div>
         </div>
@@ -535,13 +603,40 @@ export default function LandingPage() {
             혜택을 찾아다니지 않아도, 지도가 먼저 알려줘요.
           </RevealHeading>
           <p>
-            매장을 누르면 내 보유 KB카드 중 혜택이 가장 큰 카드를
-            바로 확인할 수 있어요.
+            지금 있는 곳 주변을 업종별로 살펴보고, 매장을 누르면 내 보유
+            KB카드 중 혜택이 가장 큰 카드를 바로 확인할 수 있어요.
           </p>
-          <div className="mapChecks">
-            <span><Check size={16} /> 가까운 혜택 매장 찾기</span>
-            <span><Check size={16} /> 지금 쓸 카드 바로 확인</span>
+          <div className="mapCategoryPreview" aria-label="혜택처 업종 미리보기">
+            {MAP_PREVIEW_SCENARIO_INDICES.map((scenarioIndex) => {
+              const scenario = LANDING_BENEFIT_SCENARIOS[scenarioIndex];
+              return (
+                <button
+                  type="button"
+                  className={
+                    activeScenarioIndex === scenarioIndex ? "active" : ""
+                  }
+                  key={scenario.id}
+                  onClick={() => selectScenario(scenarioIndex)}
+                  aria-pressed={activeScenarioIndex === scenarioIndex}
+                >
+                  <span>{scenario.glyph}</span>
+                  {scenario.category}
+                </button>
+              );
+            })}
           </div>
+          <div className="mapChecks">
+            <span>
+              <Check size={17} /> GPS 주변 혜택처 확인
+            </span>
+            <span>
+              <Check size={17} /> 보유 카드 혜택 1순위 안내
+            </span>
+          </div>
+          <button className="mapExploreButton" type="button" onClick={enterExperience}>
+            내 주변 혜택처 보기
+            <ArrowRight size={19} />
+          </button>
         </div>
       </motion.section>
 
