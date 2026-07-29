@@ -13,13 +13,18 @@ import {
   MapPinned,
   RotateCcw,
   Sparkles,
+  X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getToken, startDemo } from "@/lib/api";
-import { KBBrand } from "./brand";
+import { KBBrand, StarFriend } from "./brand";
 import { LoadingState } from "./loading";
+
+// 브라우저 저장소를 사용하지 않고 현재 문서가 살아 있는 동안만 닫힘을 기억한다.
+// 전체 새로고침으로 모듈이 다시 로드되면 안내도 다시 나타난다.
+let coachNudgeDismissedForPageLoad = false;
 
 const nav = [
   { href: "/workspace/return", label: "리턴", icon: Home },
@@ -44,6 +49,7 @@ export function AppShell({
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [showCoachNudge, setShowCoachNudge] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +73,26 @@ export function AppShell({
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    // 코치 화면에서는 이미 목적을 달성했으므로 말풍선을 띄우지 않는다.
+    // 닫기 상태는 메모리에만 두어 새로고침하면 다시 안내할 수 있게 한다.
+    if (
+      !ready ||
+      pathname === "/workspace/coach" ||
+      coachNudgeDismissedForPageLoad
+    ) {
+      setShowCoachNudge(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowCoachNudge(true), 850);
+    return () => window.clearTimeout(timer);
+  }, [pathname, ready]);
+
+  const dismissCoachNudge = () => {
+    coachNudgeDismissedForPageLoad = true;
+    setShowCoachNudge(false);
+  };
 
   if (!ready) {
     // 인증 확인 전에 헤더·하단바를 먼저 그리면 레이아웃이 순간 이동하므로
@@ -121,6 +147,48 @@ export function AppShell({
         >
           {children}
         </motion.main>
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showCoachNudge && (
+          <motion.aside
+            className="coachNudge"
+            aria-label="AI 혜택 코치 안내"
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ type: "spring", stiffness: 360, damping: 27 }}
+          >
+            <StarFriend
+              friend="bibi"
+              pose={1}
+              motion="care"
+              className="coachNudgeFriend"
+            />
+            <div className="coachNudgeBubble">
+              <button
+                type="button"
+                className="coachNudgeAction"
+                onClick={() => {
+                  coachNudgeDismissedForPageLoad = true;
+                  setShowCoachNudge(false);
+                  router.push("/workspace/coach");
+                }}
+              >
+                <span>다음 결제, 코치에게 물어보세요</span>
+                <strong>추천 받아보기</strong>
+              </button>
+              <button
+                type="button"
+                className="coachNudgeClose"
+                onClick={dismissCoachNudge}
+                aria-label="코치 안내 닫기"
+              >
+                <X size={16} />
+              </button>
+            </div>
+          </motion.aside>
+        )}
       </AnimatePresence>
 
       <nav className="bottomNav" aria-label="주요 메뉴">

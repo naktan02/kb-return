@@ -22,6 +22,7 @@ from app.domain.types import EventType, PaymentEventIn
 from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
 from app.services.calculations import ingest_and_calculate, payload_digest
+from app.services.cardpicker_merchants import nearby_cardpicker_places
 from app.services.llm_gateway import choose_synthetic_activity
 
 logger = structlog.get_logger()
@@ -66,6 +67,8 @@ class SyntheticScenario:
     benefit_capture_rate: int
     cohort_percentile: int
     previous_month_spend_krw: int
+    home_lat: float
+    home_lng: float
     instruments: tuple[CardInstrument, ...]
     activities: tuple[ActivityTemplate, ...]
 
@@ -84,6 +87,8 @@ class SyntheticScenario:
             "lifestyle_summary": self.lifestyle_summary,
             "benefit_capture_rate": self.benefit_capture_rate,
             "cohort_percentile": self.cohort_percentile,
+            "previous_month_spend_krw": self.previous_month_spend_krw,
+            "home_location": {"lat": self.home_lat, "lng": self.home_lng},
             "owned_cards": self.owned_cards,
             "payment_portfolio": [
                 {
@@ -137,6 +142,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         benefit_capture_rate=68,
         cohort_percentile=17,
         previous_month_spend_krw=450_000,
+        home_lat=37.49812,
+        home_lng=127.02761,
         instruments=(
             comparison_instrument("SHINHAN_DEEP"),
             kb_instrument("KB-NORI2-KBPAY", "노리2 체크카드(KB Pay)", "KB_PAY"),
@@ -150,6 +157,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             ActivityTemplate("GS25 역삼점", "convenience", "5411", (8_700, 13_400), 500, 0),
             ActivityTemplate("배달의민족", "delivery", "5812", (31_500, 24_800), 500, 0),
             ActivityTemplate("넷플릭스", "subscription", "4899", (17_000,), 1000, 0),
+            ActivityTemplate("올리브영 강남타운점", "beauty", "5977", (34_800, 21_500), 500, 0),
+            ActivityTemplate("메가박스 코엑스", "culture", "7832", (28_000, 42_000), 500, 0),
+            ActivityTemplate("무신사 스토어", "shopping", "5699", (69_000, 118_000), 500, 0),
+            ActivityTemplate("파리바게뜨 역삼점", "bakery", "5462", (18_600, 11_200), 500, 0),
         ),
     ),
     "family_manager": SyntheticScenario(
@@ -164,6 +175,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         benefit_capture_rate=54,
         cohort_percentile=38,
         previous_month_spend_krw=1_180_000,
+        home_lat=37.5208718,
+        home_lng=126.9279072,
         instruments=(
             comparison_instrument("SHINHAN_MRLIFE"),
             kb_instrument("KB-WISH-TOGETHER", "WE:SH Together 카드"),
@@ -177,6 +190,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             ActivityTemplate("아웃백 여의도점", "food", "5812", (86_000, 112_000), 1000, 100),
             ActivityTemplate("CU 공덕역점", "convenience", "5411", (16_200, 9_800), 500, 0),
             ActivityTemplate("KT 통신요금", "telecom", "4814", (89_000,), 1000, 0),
+            ActivityTemplate("교보문고 여의도점", "education", "5942", (47_000, 82_000), 500, 0),
+            ActivityTemplate("세브란스 건강검진센터", "healthcare", "8099", (186_000,), 500, 0),
+            ActivityTemplate("롯데백화점 영등포점", "shopping", "5311", (142_000, 267_000), 500, 0),
+            ActivityTemplate("파리크라상 여의도점", "bakery", "5462", (27_500, 18_900), 500, 0),
         ),
     ),
     "global_nomad": SyntheticScenario(
@@ -191,6 +208,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         benefit_capture_rate=72,
         cohort_percentile=11,
         previous_month_spend_krw=860_000,
+        home_lat=37.521574,
+        home_lng=126.924258,
         instruments=(
             comparison_instrument("SAMSUNG_ID_GLOBAL"),
             kb_instrument("KB-WISH-TRAVEL", "WE:SH Travel 카드"),
@@ -206,6 +225,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             ActivityTemplate("Apple App Store", "app_store", "5818", (29_000, 7_500), 1000, 0),
             ActivityTemplate("Blue Bottle Shibuya", "overseas", "5814", (18_600, 24_300), 350, 100),
             ActivityTemplate("대한항공", "travel", "4511", (642_000,), 1000, 100),
+            ActivityTemplate("롯데면세점", "shopping", "5309", (238_000, 418_000), 500, 100),
+            ActivityTemplate("Google One", "subscription", "4899", (11_900,), 1000, 0),
+            ActivityTemplate("인천공항 리무진", "transit", "4131", (17_000, 34_000), 500, 0),
+            ActivityTemplate("카페 레이어드 더현대", "cafe", "5814", (24_000, 16_500), 1000, 0),
         ),
     ),
     "active_local": SyntheticScenario(
@@ -220,6 +243,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         benefit_capture_rate=61,
         cohort_percentile=29,
         previous_month_spend_krw=730_000,
+        home_lat=37.556675,
+        home_lng=126.923794,
         instruments=(
             comparison_instrument("SHINHAN_DEEP_OIL"),
             kb_instrument("KB-OUR-NEIGHBORHOOD", "우리동네 체크카드"),
@@ -233,9 +258,49 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             ActivityTemplate("GS칼텍스 합정점", "gas", "5541", (80_000, 65_000), 1000, 50),
             ActivityTemplate("올리브약국", "healthcare", "5912", (23_600, 41_200), 300, 0),
             ActivityTemplate("동네카페 온", "cafe", "5814", (14_500, 9_500), 500, 0),
+            ActivityTemplate("망원동 주민센터 주차장", "parking", "7523", (6_000,), 300, 0),
+            ActivityTemplate("홈플러스 합정점", "grocery", "5411", (96_000, 143_000), 500, 0),
+            ActivityTemplate("메세나폴리스 약국", "healthcare", "5912", (18_400, 37_000), 300, 0),
+            ActivityTemplate("월드컵시장 반찬가게", "local", "5499", (32_000, 46_000), 300, 0),
         ),
     ),
 }
+
+MERCHANT_ACTIVITY_DEFAULTS: dict[str, tuple[str, tuple[int, ...]]] = {
+    "cafe": ("5814", (12_800, 19_500)),
+    "convenience": ("5411", (8_900, 16_400)),
+    "food": ("5812", (38_000, 67_000)),
+    "grocery": ("5411", (72_000, 118_000)),
+    "shopping": ("5699", (64_000, 129_000)),
+    "healthcare": ("5912", (28_000, 54_000)),
+    "bakery": ("5462", (13_500, 22_000)),
+    "beauty": ("5977", (32_000, 58_000)),
+    "gas": ("5541", (65_000, 80_000)),
+    "education": ("8299", (92_000, 160_000)),
+    "culture": ("7832", (24_000, 38_000)),
+    "leisure": ("7999", (45_000, 78_000)),
+    "parking": ("7523", (6_000, 12_000)),
+    "local": ("5999", (31_000, 49_000)),
+}
+
+
+def _merchant_activity(place: dict) -> ActivityTemplate | None:
+    """원장 가맹점을 합성 결제의 허용된 활동 후보로 바꾼다."""
+
+    category = str(place.get("merchant_category") or "local")
+    default = MERCHANT_ACTIVITY_DEFAULTS.get(category)
+    merchant_name = str(place.get("name") or "").strip()
+    if default is None or not merchant_name:
+        return None
+    mcc, amounts = default
+    return ActivityTemplate(
+        merchant_name=merchant_name,
+        category=category,
+        mcc=mcc,
+        amounts_krw=amounts,
+        kb_reward_bps=500,
+        other_reward_bps=0,
+    )
 
 
 def get_scenario(code: str | None) -> SyntheticScenario:
@@ -270,6 +335,7 @@ def build_synthetic_event(
     sequence: int,
     occurred_at: datetime,
     activity_index: int | None = None,
+    activity_override: ActivityTemplate | None = None,
 ) -> PaymentEventIn:
     """선택된 활동을 실제 수신 API와 동일한 결제 이벤트 계약으로 만든다.
 
@@ -280,9 +346,11 @@ def build_synthetic_event(
     selected_index = (
         sequence % len(scenario.activities) if activity_index is None else activity_index
     )
-    if selected_index < 0 or selected_index >= len(scenario.activities):
+    if activity_override is None and (
+        selected_index < 0 or selected_index >= len(scenario.activities)
+    ):
         raise ValueError("activity_index is outside the approved scenario activity set")
-    activity = scenario.activities[selected_index]
+    activity = activity_override or scenario.activities[selected_index]
     instrument = scenario.instruments[sequence % len(scenario.instruments)]
     amount_index = (sequence // len(scenario.activities)) % len(activity.amounts_krw)
     amount_krw = activity.amounts_krw[amount_index]
@@ -354,6 +422,20 @@ async def generate_synthetic_activity_once(
                 or 0
             )
             scenario = get_scenario(demo_session.persona.get("scenario_code"))
+            cardpicker_places = await nearby_cardpicker_places(
+                active_settings,
+                lat=scenario.home_lat,
+                lng=scenario.home_lng,
+                radius_m=5_000,
+            )
+            dynamic_activities = [
+                activity
+                for activity in (
+                    _merchant_activity(place) for place in cardpicker_places[:24]
+                )
+                if activity is not None
+            ]
+            activity_candidates = [*scenario.activities, *dynamic_activities]
             # AI가 반환하는 것은 activities 안의 인덱스뿐이다. 아래에서 다시 배열을
             # 조회하므로 모델이 임의 금액이나 카드명을 넣어도 원장에 반영되지 않는다.
             decision = await choose_synthetic_activity(
@@ -372,7 +454,7 @@ async def generate_synthetic_activity_once(
                         "merchant_name": activity.merchant_name,
                         "category": activity.category,
                     }
-                    for index, activity in enumerate(scenario.activities)
+                    for index, activity in enumerate(activity_candidates)
                 ],
                 sequence=sequence,
                 hour_kst=current_time.astimezone(ZoneInfo("Asia/Seoul")).hour,
@@ -383,7 +465,16 @@ async def generate_synthetic_activity_once(
                 user_id=demo_session.user_id,
                 sequence=sequence,
                 occurred_at=current_time,
-                activity_index=decision.activity_index,
+                activity_index=(
+                    decision.activity_index
+                    if decision.activity_index < len(scenario.activities)
+                    else None
+                ),
+                activity_override=(
+                    activity_candidates[decision.activity_index]
+                    if decision.activity_index >= len(scenario.activities)
+                    else None
+                ),
             )
             _, run, _, duplicated = await ingest_and_calculate(
                 session,
@@ -402,6 +493,11 @@ async def generate_synthetic_activity_once(
                 "model": decision.model,
                 "prompt_version": decision.prompt_version,
                 "schema_version": decision.schema_version,
+                "merchant_reference": (
+                    "CARDPICKER_MERCHANT_LEDGER"
+                    if decision.activity_index >= len(scenario.activities)
+                    else "CURATED_ACTIVITY"
+                ),
                 "source_event_id": event.source_event_id,
                 "duplicated": duplicated,
             }

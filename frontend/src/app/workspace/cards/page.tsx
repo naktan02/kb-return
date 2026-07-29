@@ -15,10 +15,12 @@ import { endpoints } from "@/lib/api";
 import { won } from "@/lib/format";
 
 type FilterValue = "ALL" | "CREDIT" | "CHECK";
+const CARD_BATCH_SIZE = 24;
 
 export default function CardCatalogPage() {
   const router = useRouter();
   const [filter, setFilter] = useState<FilterValue>("ALL");
+  const [visibleCount, setVisibleCount] = useState(CARD_BATCH_SIZE);
   const { data, loading, error, refresh } = useResource(endpoints.cards, []);
   const cards = useMemo(
     () =>
@@ -43,13 +45,7 @@ export default function CardCatalogPage() {
             <p>자주 쓰는 곳에서 혜택이 큰 카드를 골라볼 수 있어요.</p>
             <div>
               <CheckCircle2 size={17} />
-              <span>
-                신용 {data.items.filter((card) => card.card_type === "CREDIT").length}종
-              </span>
-              <span>
-                체크 {data.items.filter((card) => card.card_type === "CHECK").length}종
-              </span>
-              <span>카드 혜택 자세히 보기</span>
+              <span>신용·체크카드의 주요 혜택을 한곳에서 살펴보세요</span>
             </div>
           </section>
 
@@ -57,22 +53,19 @@ export default function CardCatalogPage() {
             <Filter size={16} aria-hidden="true" />
             {(
               [
-                ["ALL", `전체 ${data.items.length}`],
-                [
-                  "CREDIT",
-                  `신용 ${data.items.filter((card) => card.card_type === "CREDIT").length}`,
-                ],
-                [
-                  "CHECK",
-                  `체크 ${data.items.filter((card) => card.card_type === "CHECK").length}`,
-                ],
+                ["ALL", "전체"],
+                ["CREDIT", "신용"],
+                ["CHECK", "체크"],
               ] as const
             ).map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 className={filter === value ? "active" : ""}
-                onClick={() => setFilter(value)}
+                onClick={() => {
+                  setFilter(value);
+                  setVisibleCount(CARD_BATCH_SIZE);
+                }}
                 aria-pressed={filter === value}
               >
                 {label}
@@ -81,7 +74,7 @@ export default function CardCatalogPage() {
           </div>
 
           <section className="catalogList">
-            {cards.map((card, index) => (
+            {cards.slice(0, visibleCount).map((card, index) => (
               <button
                 type="button"
                 key={card.code}
@@ -96,6 +89,7 @@ export default function CardCatalogPage() {
                   name={card.name}
                   code={card.code}
                   accent={card.accent}
+                  imageUrl={card.image_url}
                   size="small"
                 />
                 <div className="catalogCardCopy">
@@ -105,17 +99,34 @@ export default function CardCatalogPage() {
                   </small>
                   <strong>{card.name}</strong>
                   <span>
-                    {card.annual_fee_krw > 0
+                    {card.annual_fee_krw === null
+                      ? card.description
+                      : card.annual_fee_krw > 0
                       ? `연회비 ${won(card.annual_fee_krw)}`
                       : "연회비 없음"}
                   </span>
                 </div>
                 <i className={card.recommendation_eligible ? "eligible" : ""}>
-                  {card.recommendation_eligible ? "발급 가능" : "현재 발급 불가"}
+                  {card.calculation_ready
+                    ? card.recommendation_eligible
+                      ? "내 혜택 계산 가능"
+                      : "상품 정보 확인"
+                    : "혜택 확인"}
                 </i>
               </button>
             ))}
           </section>
+          {visibleCount < cards.length && (
+            <button
+              type="button"
+              className="catalogMore"
+              onClick={() =>
+                setVisibleCount((current) => current + CARD_BATCH_SIZE)
+              }
+            >
+              카드 더 보기
+            </button>
+          )}
         </div>
       )}
     </AppShell>

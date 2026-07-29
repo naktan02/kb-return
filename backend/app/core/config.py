@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     komsco_sync_emd_codes: str = "11680108"
     komsco_sync_per_page: int = 500
     komsco_sync_max_pages: int = 20
+    cardpicker_merchant_sync_enabled: bool = False
+    cardpicker_api_base_url: str = "http://host.docker.internal:13101"
+    cardpicker_merchant_source_system: str = "SBDC_COMMERCIAL_DISTRICT"
+    cardpicker_merchant_timeout_seconds: float = Field(default=2.5, ge=0.5, le=10)
     naver_maps_client_id: str = ""
     naver_maps_client_secret: SecretStr = SecretStr("")
 

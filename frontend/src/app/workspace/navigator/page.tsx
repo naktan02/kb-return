@@ -5,6 +5,7 @@
  * 막대 길이는 서버 금액의 비율만 시각화하며 한도·실적 금액을 화면에서 추정하지 않는다.
  */
 import { ChevronRight, CircleCheck, Target } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
@@ -16,9 +17,12 @@ import { compactWon, won } from "@/lib/format";
 
 export default function NavigatorPage() {
   const { data, loading, error, refresh } = useResource(endpoints.navigator, []);
-  const featuredCard = data?.cards.reduce((nearest, card) =>
-    card.remaining_to_tier_krw < nearest.remaining_to_tier_krw ? card : nearest,
-  );
+  const incompleteCards = data?.cards.filter((card) => !card.performance_met) ?? [];
+  const featuredCard = incompleteCards.length
+    ? incompleteCards.reduce((nearest, card) =>
+        card.remaining_to_tier_krw < nearest.remaining_to_tier_krw ? card : nearest,
+      )
+    : data?.cards[0];
   const featuredProgress = featuredCard
     ? Math.min(
         100,
@@ -29,7 +33,9 @@ export default function NavigatorPage() {
     : 0;
   const orderedCards = data
     ? [...data.cards].sort(
-        (a, b) => a.remaining_to_tier_krw - b.remaining_to_tier_krw,
+        (a, b) =>
+          Number(a.performance_met) - Number(b.performance_met) ||
+          a.remaining_to_tier_krw - b.remaining_to_tier_krw,
       )
     : [];
 
@@ -41,17 +47,30 @@ export default function NavigatorPage() {
         <div className="navigatorPage">
           <section className="navigatorLead">
             <span>7월 29일 기준</span>
-            <h1>이번 달 카드 실적</h1>
-            <p>다음 달 혜택을 위해 필요한 이용금액을 확인하세요.</p>
+            <h1>
+              다음 달 혜택,
+              <br />
+              지금 얼마나 준비됐을까요?
+            </h1>
+            <p>보유 카드마다 얼마나 이용했고 무엇을 더 받을 수 있는지 확인해 보세요.</p>
           </section>
 
           {featuredCard && (
             <section className="navigatorSummary">
               <div className="navigatorSummaryCopy">
-                <span>조금만 더 이용하면</span>
-                <strong>{won(featuredCard.remaining_to_tier_krw)}</strong>
-                <h2>{featuredCard.card_name} 실적을 채워요</h2>
-                <p>다음 달에도 혜택을 받을 수 있어요.</p>
+                <span>{data.guidance.eyebrow}</span>
+                {featuredCard.performance_met ? (
+                  <>
+                    <strong className="navigatorReady">준비 완료</strong>
+                    <h2>{featuredCard.card_name}</h2>
+                  </>
+                ) : (
+                  <>
+                    <strong>{won(featuredCard.remaining_to_tier_krw)}</strong>
+                    <h2>{featuredCard.card_name}로 조금만 더 이용해 보세요</h2>
+                  </>
+                )}
+                <p>{data.guidance.body}</p>
               </div>
               <div className="navigatorSummaryMeter">
                 <div>
@@ -62,7 +81,11 @@ export default function NavigatorPage() {
                   </strong>
                 </div>
                 <i>
-                  <b style={{ width: `${featuredProgress}%` }} />
+                  <motion.b
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: featuredProgress / 100 }}
+                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  />
                 </i>
                 <small>{Math.round(featuredProgress)}% 달성</small>
               </div>
@@ -78,9 +101,9 @@ export default function NavigatorPage() {
           <div className="navigatorSectionHeading">
             <div>
               <span>보유 카드</span>
-              <h2>{data.cards.length}장의 실적 현황</h2>
+              <h2>카드별 이용 현황</h2>
             </div>
-            <p>이번 달 실적이 적게 남은 카드부터 보여드려요.</p>
+            <p>조금만 더 이용하면 되는 카드부터 확인해 보세요.</p>
           </div>
 
           <div className="navigatorCardList">
@@ -99,6 +122,7 @@ export default function NavigatorPage() {
                       name={card.card_name}
                       code={card.card_code}
                       accent={card.accent}
+                      imageUrl={card.image_url}
                       size="small"
                     />
                     <div>
@@ -106,8 +130,19 @@ export default function NavigatorPage() {
                       <h2>{card.card_name}</h2>
                     </div>
                     <div className="navigatorRemaining">
-                      <span>조금만 더</span>
-                      <strong>{won(card.remaining_to_tier_krw)}</strong>
+                      {card.performance_met ? (
+                        <>
+                          <span>다음 달 혜택</span>
+                          <strong className="performanceComplete">
+                            <CircleCheck size={15} /> 준비 완료
+                          </strong>
+                        </>
+                      ) : (
+                        <>
+                          <span>조금만 더</span>
+                          <strong>{won(card.remaining_to_tier_krw)}</strong>
+                        </>
+                      )}
                     </div>
                     <ChevronRight size={19} />
                   </Link>
@@ -121,7 +156,11 @@ export default function NavigatorPage() {
                       </strong>
                     </div>
                     <div className="meterTrack">
-                      <i style={{ width: `${Math.min(100, performance)}%` }} />
+                      <motion.i
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: Math.min(100, performance) / 100 }}
+                        transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                      />
                       <b style={{ left: `${Math.min(97, performance)}%` }} />
                     </div>
                   </div>

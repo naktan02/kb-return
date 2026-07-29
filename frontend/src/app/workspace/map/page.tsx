@@ -6,12 +6,14 @@
  * 지도 렌더링 실패와 가맹점 추천 목록은 서로 독립적으로 동작한다.
  */
 import {
+  ArrowUpRight,
   ChevronRight,
   LocateFixed,
   MapPinned,
   Monitor,
   ShieldCheck,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
@@ -54,6 +56,7 @@ const CATEGORY_OPTIONS = [
 type LocationMode = "fallback" | "locating" | "gps";
 
 export default function MapPage() {
+  const router = useRouter();
   const [center, setCenter] = useState<{ lat: number; lng: number }>({
     lat: KB_HEADQUARTERS_LOCATION.lat,
     lng: KB_HEADQUARTERS_LOCATION.lng,
@@ -252,17 +255,23 @@ export default function MapPage() {
                     name={selected.recommended_card}
                     code={selected.card_code}
                     accent="#5B55E7"
+                    imageUrl={selected.card_image_url}
                     size="small"
                   />
                 </div>
                 <div>
-                  <span>{selected.name} 결제 추천</span>
+                  <span>{selected.name}에서 이용해 보세요</span>
                   <h2>{selected.recommended_card}</h2>
                   <p>{selected.reason}</p>
-                  <strong>내 보유 카드 중 가장 큰 혜택</strong>
-                  {selected.source && (
-                    <small>내 주변 혜택 매장</small>
-                  )}
+                  <strong>받을 수 있는 혜택 {selected.estimated_benefit_krw.toLocaleString("ko-KR")}원</strong>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      router.push(`/workspace/cards/${selected.card_code}`)
+                    }
+                  >
+                    카드 혜택 보기 <ArrowUpRight size={16} />
+                  </button>
                 </div>
               </section>
             )}
@@ -313,7 +322,7 @@ export default function MapPage() {
                     <div className="merchantCopy">
                       <strong>{place.name}</strong>
                       <span>{place.recommended_card}</span>
-                      <em>보유카드 1순위</em>
+                      <em>이 매장 추천</em>
                     </div>
                     <ChevronRight size={18} />
                   </button>

@@ -15,10 +15,11 @@ import {
   Info,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useParams, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
@@ -30,10 +31,29 @@ export default function ReplayPage() {
   const params = useParams<{ transactionId: string }>();
   const router = useRouter();
   const [showAudit, setShowAudit] = useState(false);
+  const [showReason, setShowReason] = useState(false);
   const { data, loading, error, refresh } = useResource(
     () => endpoints.replay(params.transactionId),
     [params.transactionId],
   );
+  const reasonTraces =
+    data?.candidates[0]?.traces.filter(
+      (trace) =>
+        trace.outcome === "APPLIED" || trace.reason !== "대상 업종 불일치",
+    ) ?? [];
+
+  useEffect(() => {
+    if (!showReason) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowReason(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [showReason]);
 
   async function trackCta(cardCode: string) {
     // 행동 기록 실패가 고객의 카드 상세 이동을 막아서는 안 된다. 분석 이벤트는
@@ -146,34 +166,79 @@ export default function ReplayPage() {
             </div>
           </section>
 
-          <section className="calculationProof">
-            <div className="sectionTitleRow">
-              <div>
-                <span>왜 이 금액인가요?</span>
-                <h2>이 혜택을 받을 수 있는 이유</h2>
-              </div>
-              <ShieldCheck size={24} />
+          <button
+            className="reasonTrigger"
+            type="button"
+            onClick={() => setShowReason(true)}
+          >
+            <span>
+              <ShieldCheck size={20} />
+            </span>
+            <div>
+              <strong>왜 이 카드가 잘 맞을까요?</strong>
+              <small>이용조건과 받을 수 있는 혜택을 쉽게 확인해 보세요</small>
             </div>
-            <ol>
-              {data.candidates[0].traces.map((trace) => (
-                <li
-                  key={trace.rule_id}
-                  className={trace.outcome === "APPLIED" ? "applied" : ""}
-                >
-                  <span>
-                    {trace.outcome === "APPLIED" ? <Check size={15} /> : "—"}
-                  </span>
+            <ChevronDown size={19} />
+          </button>
+
+          {showReason && (
+            <div
+              className="reasonSheetBackdrop"
+              role="presentation"
+              onClick={() => setShowReason(false)}
+            >
+              <section
+                className="reasonSheet"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="reason-sheet-title"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="reasonSheetHandle" aria-hidden="true" />
+                <header>
                   <div>
-                    <strong>{trace.label}</strong>
-                    <small>{trace.reason}</small>
+                    <span>추천 이유</span>
+                    <h2 id="reason-sheet-title">
+                      {data.candidates[0].card_name}가 잘 맞아요
+                    </h2>
                   </div>
-                  {trace.outcome === "APPLIED" && (
-                    <em>{won(trace.applied_benefit_krw)}</em>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
+                  <button
+                    type="button"
+                    onClick={() => setShowReason(false)}
+                    aria-label="닫기"
+                  >
+                    <X size={20} />
+                  </button>
+                </header>
+                <p className="reasonSheetSummary">
+                  이번 결제금액과 카드 이용조건을 함께 확인한 결과예요.
+                </p>
+                <ol>
+                  {reasonTraces.map((trace) => (
+                    <li
+                      key={trace.rule_id}
+                      className={trace.outcome === "APPLIED" ? "applied" : ""}
+                    >
+                      <span>
+                        {trace.outcome === "APPLIED" ? <Check size={15} /> : "—"}
+                      </span>
+                      <div>
+                        <strong>{trace.label}</strong>
+                        <small>{trace.reason}</small>
+                      </div>
+                      {trace.outcome === "APPLIED" && (
+                        <em>+{won(trace.applied_benefit_krw)}</em>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <footer>
+                  <span>혜택 정보 확인일</span>
+                  <strong>2026.07.29</strong>
+                </footer>
+              </section>
+            </div>
+          )}
 
           <button
             className="auditDisclosure"

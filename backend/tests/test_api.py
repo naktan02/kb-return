@@ -44,7 +44,10 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
 
     cards = await client.get("/api/v1/user/cards", headers=headers)
     assert cards.status_code == 200
-    assert len(cards.json()["items"]) == 30
+    card_items = cards.json()["items"]
+    assert len(card_items) >= 100
+    assert sum(item["calculation_ready"] for item in card_items) == 30
+    assert all(item["code"].startswith("KB-") for item in card_items)
 
     places = await client.get(
         "/api/v1/user/merchant-map/places",
@@ -154,4 +157,5 @@ async def test_health_contract(client: httpx.AsyncClient) -> None:
     assert live.status_code == 200
     assert ready.status_code == 200
     assert ready.json()["card_policy_count"] == 30
+    assert ready.json()["card_product_count"] >= 100
     assert ready.json()["comparison_card_count"] == 8

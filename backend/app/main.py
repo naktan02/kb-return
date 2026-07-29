@@ -24,6 +24,7 @@ from app.api.router import router
 from app.core.config import get_settings
 from app.domain.catalog import get_catalog
 from app.domain.comparison_catalog import get_comparison_catalog
+from app.domain.product_catalog import get_product_catalog
 from app.infrastructure.db import SessionLocal, engine
 from app.infrastructure.models import Base
 from app.services.policies import synchronize_catalog
@@ -62,6 +63,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         version=settings.app_version,
         policy_snapshot=get_catalog().snapshot_id,
         card_count=len(get_catalog().cards),
+        product_count=len(get_product_catalog().products),
     )
     yield
     await engine.dispose()
@@ -156,6 +158,7 @@ async def ready() -> JSONResponse:
                 "status": "ready",
                 "database": "ok",
                 "card_policy_count": len(get_catalog().cards),
+                "card_product_count": len(get_product_catalog().products),
                 "policy_snapshot": get_catalog().snapshot_id,
                 "comparison_card_count": len(get_comparison_catalog().cards),
                 "comparison_snapshot": get_comparison_catalog().snapshot_id,

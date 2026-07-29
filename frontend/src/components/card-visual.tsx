@@ -5,11 +5,13 @@
 export function CardVisual({
   name,
   code,
+  imageUrl,
   accent = "#ffbc00",
   size = "normal",
 }: {
   name: string;
   code?: string;
+  imageUrl?: string | null;
   accent?: string;
   size?: "small" | "normal" | "large";
 }) {
@@ -20,8 +22,13 @@ export function CardVisual({
       aria-label={`${name} 실제 카드 이미지`}
     >
       <img
-        src={`/cards/${encodeURIComponent(code || "KB-ALL")}.png`}
+        src={imageUrl || `/cards/${encodeURIComponent(code || "KB-ALL")}.png`}
         alt={`${name} 실제 카드`}
+        onError={(event) => {
+          const fallback = `/cards/${encodeURIComponent(code || "KB-ALL")}.png`;
+          if (event.currentTarget.src.endsWith(fallback)) return;
+          event.currentTarget.src = fallback;
+        }}
       />
     </div>
   );

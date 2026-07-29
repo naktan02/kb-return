@@ -112,6 +112,10 @@ export const endpoints = {
         integrated_count: number;
         notice: string;
       };
+      merchant_reference: {
+        cardpicker_count: number;
+        cardpicker_connected: boolean;
+      };
     }>(
       `/api/v1/user/merchant-map/places${query}`,
     )
@@ -132,6 +136,16 @@ export const endpoints = {
         annual_fee_krw: number;
         net_benefit_krw: number;
         basis: string;
+      } | null;
+      break_even: {
+        monthly_spend_krw: number;
+        months_to_fee_recovery: number;
+        message: string;
+      } | null;
+      application_bridge: {
+        title: string;
+        body: string;
+        cta_label: string;
       };
-    }>(`/api/v1/user/cards/${code}`),
+    }>(`/api/v1/user/cards/${encodeURIComponent(code)}`),
 };

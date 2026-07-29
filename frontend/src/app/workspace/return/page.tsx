@@ -11,7 +11,6 @@ import {
   ChevronRight,
   CircleCheck,
   Info,
-  MapPin,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -84,19 +83,60 @@ export default function ReturnHome() {
             <section className="scenarioLiveStrip" aria-live="polite">
               <span className="scenarioLivePulse" aria-hidden="true" />
               <div>
-                <span>{user.scenario_name} · 개인정보 없는 소비내역</span>
+                <span>{user.name}님의 소비 흐름</span>
                 <strong>
                   {user.age_band} {user.gender} · {user.job}
                 </strong>
-                <small>
-                  이 소비내역으로 놓친 혜택과 다음에 쓸 카드를 살펴볼 수 있어요
-                </small>
+                <small>{user.lifestyle_summary}</small>
               </div>
               <button type="button" onClick={() => router.push("/login")}>
                 변경
               </button>
             </section>
           )}
+
+          <motion.section
+            className="todayBriefing"
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="todayBriefingHead">
+              <span>오늘의 혜택 브리핑</span>
+              <small>지금 가장 먼저 확인할 내용이에요</small>
+            </div>
+            <button
+              className="todayBriefingPrimary"
+              type="button"
+              onClick={() => router.push(data.briefing.primary_action.href)}
+            >
+              <span className="briefingShard" aria-hidden="true">
+                <Sparkles size={19} />
+              </span>
+              <div>
+                <small>{data.briefing.primary_action.eyebrow}</small>
+                <strong>{data.briefing.primary_action.title}</strong>
+                <p>{data.briefing.primary_action.body}</p>
+              </div>
+              <span className="briefingCta">
+                {data.briefing.primary_action.cta_label}
+                <ArrowUpRight size={17} />
+              </span>
+            </button>
+            <div className="briefingActionRail">
+              {data.briefing.actions.slice(1).map((action) => (
+                <button
+                  type="button"
+                  key={`${action.kind}-${action.href}`}
+                  onClick={() => router.push(action.href)}
+                >
+                  <span>{action.eyebrow}</span>
+                  <strong>{action.title}</strong>
+                  <ChevronRight size={18} />
+                </button>
+              ))}
+            </div>
+          </motion.section>
 
           {data.items[0] && (
             <motion.button
@@ -111,9 +151,9 @@ export default function ReturnHome() {
                 <RotateCcw size={22} />
               </div>
               <div className="latestReplayCopy">
-                <span>더 받을 수 있었던 혜택을 찾았어요</span>
+                <span>최근 결제에서 확인한 혜택</span>
                 <strong>
-                  {data.items[0].top_card_name} 적용 혜택{" "}
+                  {data.items[0].top_card_name} 이용 시{" "}
                   <em>+{won(data.items[0].missed_benefit_krw)}</em>
                 </strong>
                 <small>
@@ -130,7 +170,7 @@ export default function ReturnHome() {
             <div className="sectionTitleRow">
               <div>
                 <span>이번 달 지난 결제</span>
-                <h2>{data.summary.replay_count}번의 결제에서 혜택을 더 받을 수 있었어요</h2>
+                <h2>다음 결제에 참고할 혜택을 모았어요</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
                 전체 <ChevronRight size={17} />
@@ -159,22 +199,9 @@ export default function ReturnHome() {
             </div>
           </section>
 
-          <section className="nextActionStrip">
-            <div className="nextActionIcon">
-              <MapPin size={22} />
-            </div>
-            <div>
-              <span>다음 결제는 미리 챙겨요</span>
-              <strong>주변 가맹점에서 쓸 카드를 확인하세요</strong>
-            </div>
-            <button type="button" onClick={() => router.push("/workspace/map")}>
-              지도 열기
-            </button>
-          </section>
-
           <div className="dataTrust">
             <Info size={15} />
-            <span>지난 결제에서 얼마나 더 받을 수 있었는지 확인할 수 있어요.</span>
+            <span>받은 혜택과 카드 이용조건을 함께 확인해 다음 결제에 참고할 수 있어요.</span>
           </div>
 
           <section className="returnFinalPrompt">

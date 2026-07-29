@@ -30,6 +30,7 @@ from app.domain.comparison_catalog import (
 )
 from app.domain.engine import BenefitEngine
 from app.domain.merchant_taxonomy import normalize_merchant_category
+from app.domain.product_catalog import get_product_catalog
 from app.domain.types import (
     CoachPlanRequest,
     DemoSessionRequest,
@@ -41,6 +42,7 @@ from app.domain.types import (
 )
 from app.infrastructure.db import get_session
 from app.infrastructure.models import (
+    BenefitCalculationEntry,
     BenefitCalculationRun,
     DemoSession,
     MerchantPlace,
@@ -54,12 +56,14 @@ from app.services.calculations import (
     get_replay_rows,
     ingest_and_calculate,
 )
+from app.services.cardpicker_merchants import nearby_cardpicker_places
 from app.services.coach import build_coach_plan
 from app.services.demo import create_demo
 from app.services.naver_static_map import (
     NaverStaticMapUnavailable,
     fetch_naver_static_map,
 )
+from app.services.portfolio import build_briefing, build_navigator_state
 from app.services.synthetic_activity import public_scenarios
 
 router = APIRouter()
@@ -183,6 +187,12 @@ async def replays(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     rows = await get_replay_rows(session, user_id)
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    persona = demo_session.persona if demo_session else {}
     items = []
     for run, transaction in rows:
         items.append(
@@ -209,6 +219,7 @@ async def replays(
                 "policy_snapshot": run.policy_snapshot,
             }
         )
+    navigator_state = build_navigator_state(persona, get_catalog())
     return {
         "items": items,
         "summary": {
@@ -217,6 +228,11 @@ async def replays(
             "replay_count": len(items),
             "as_of": datetime.now(UTC),
         },
+        "briefing": build_briefing(
+            persona=persona,
+            navigator_state=navigator_state,
+            recent_replays=items,
+        ),
     }
 
 
@@ -265,46 +281,20 @@ async def replay_detail(
 # 시에도 응답 계약은 유지하고, 계산은 별도 서비스에서 만든 월간 투영을 사용한다.
 # ---------------------------------------------------------------------------
 @router.get("/user/navigator")
-async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
-    _ = user_id
+async def navigator(
+    user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    persona = demo_session.persona if demo_session else {}
+    state = build_navigator_state(persona, get_catalog())
     return {
         "as_of": datetime.now(UTC),
-        "cards": [
-            {
-                "card_code": "KB-MY-WISH",
-                "card_name": "My WE:SH 카드",
-                "previous_month_spend_krw": 450000,
-                "current_month_spend_krw": 382000,
-                "next_tier_spend_krw": 400000,
-                "remaining_to_tier_krw": 18000,
-                "capture_rate": 64,
-                "accent": "#5B55E7",
-                "meters": [
-                    {"label": "KB Pay", "used_krw": 4200, "cap_krw": 5000},
-                    {"label": "음식·편의", "used_krw": 3600, "cap_krw": 5000},
-                    {"label": "배달·OTT", "used_krw": 5000, "cap_krw": 5000},
-                ],
-            },
-            {
-                "card_code": "KB-KPASS-CREDIT",
-                "card_name": "K-패스카드",
-                "previous_month_spend_krw": 330000,
-                "current_month_spend_krw": 241000,
-                "next_tier_spend_krw": 300000,
-                "remaining_to_tier_krw": 59000,
-                "capture_rate": 61,
-                "accent": "#3A78E0",
-                "meters": [
-                    {"label": "대중교통", "used_krw": 4200, "cap_krw": 5000},
-                    {"label": "통신·커피", "used_krw": 1900, "cap_krw": 5000},
-                ],
-            },
-        ],
-        "guidance": {
-            "title": "18,000원만 더 이용하면 이번 달 실적을 채울 수 있어요",
-            "body": "다음 달에도 혜택을 받을 수 있어요.",
-            "target_spend_krw": 18_000,
-        },
+        **state,
     }
 
 
@@ -612,6 +602,12 @@ async def merchant_places(
             .limit(500)
         )
     ).all()
+    cardpicker_rows = await nearby_cardpicker_places(
+        get_settings(),
+        lat=lat,
+        lng=lng,
+        radius_m=radius_m,
+    )
     # 출처가 다른 두 목록을 먼저 같은 내부 모양으로 맞춘다. 이후 필터와 추천을 한
     # 번만 적용해야 공공 가맹점과 기준 가맹점의 결과 기준이 달라지지 않는다.
     raw_items = [dict(item) for item in PLACES]
@@ -632,6 +628,7 @@ async def merchant_places(
                 "provenance": row.provenance[-1:] if row.provenance else [],
             }
         )
+    raw_items.extend(cardpicker_rows)
     enriched_items = []
     category_counts: dict[str, dict[str, str | int]] = {}
     for item in raw_items:
@@ -657,12 +654,16 @@ async def merchant_places(
             owned_cards,
             category_code,
         )
+        product_profile = get_product_catalog().by_code.get(card_code)
         enriched_items.append(
             {
                 **item,
                 "distance_m": distance,
                 "recommended_card": card_name,
                 "card_code": card_code,
+                "card_image_url": (
+                    product_profile.image_url if product_profile else None
+                ),
                 "estimated_benefit_krw": benefit_krw,
                 "reason": reason,
             }
@@ -679,6 +680,10 @@ async def merchant_places(
             "source": "한국조폐공사 카드 가맹점 기본정보",
             "integrated_count": len(public_rows),
             "notice": "위치가 확인된 주변 매장만 보여드려요.",
+        },
+        "merchant_reference": {
+            "cardpicker_count": len(cardpicker_rows),
+            "cardpicker_connected": bool(cardpicker_rows),
         },
     }
 
@@ -819,43 +824,118 @@ async def monthly_report(
 @router.get("/user/cards")
 async def cards(user_id: UUID = Depends(current_user_id)) -> dict:
     _ = user_id
-    catalog = get_catalog()
     return {
         "items": [
-            {
-                "code": card.code,
-                "name": card.name,
-                "card_type": card.card_type,
-                "annual_fee_krw": card.annual_fee_krw,
-                "description": card.description,
-                "accent": card.accent,
-                "tags": card.tags,
-                "policy_version": card.policy_version,
-                "source_url": card.source_url,
-                "source_sha256": card.source_sha256,
-                "recommendation_eligible": card.recommendation_eligible,
-            }
-            for card in catalog.cards
-        ]
+            product.public_view() for product in get_product_catalog().products
+        ],
     }
 
 
 @router.get("/user/cards/{card_code}")
-async def card_detail(card_code: str, user_id: UUID = Depends(current_user_id)) -> dict:
-    _ = user_id
+async def card_detail(
+    card_code: str,
+    user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    product = get_product_catalog().by_code.get(card_code)
+    if product is None:
+        raise HTTPException(status_code=404, detail="카드 상품을 찾을 수 없습니다.")
     card = get_catalog().by_code.get(card_code)
     if card is None:
-        raise HTTPException(status_code=404, detail="카드 상품을 찾을 수 없습니다.")
+        return {
+            **product.public_view(),
+            "rules": [],
+            "application_url": product.source_url,
+            "annual_projection": None,
+            "break_even": None,
+            "application_bridge": {
+                "title": "상품 혜택을 더 확인해 보세요",
+                "body": "세부 이용 조건과 연회비는 KB국민카드 상품 안내에서 확인할 수 있어요.",
+                "cta_label": "상품 혜택 확인",
+            },
+        }
+
+    recent = (
+        await session.execute(
+            select(BenefitCalculationEntry, PaymentTransactionEvent)
+            .join(
+                BenefitCalculationRun,
+                BenefitCalculationRun.id == BenefitCalculationEntry.run_id,
+            )
+            .join(
+                PaymentTransactionEvent,
+                PaymentTransactionEvent.id
+                == BenefitCalculationRun.transaction_event_id,
+            )
+            .where(
+                BenefitCalculationRun.user_id == user_id,
+                BenefitCalculationEntry.card_code == card_code,
+                BenefitCalculationEntry.expected_benefit_krw > 0,
+            )
+            .order_by(BenefitCalculationRun.created_at.desc())
+            .limit(1)
+        )
+    ).first()
+    annual_projection = None
+    break_even = None
+    if recent is not None:
+        entry, transaction = recent
+        estimated_benefit = entry.annual_net_benefit_krw + card.annual_fee_krw
+        annual_projection = {
+            "estimated_benefit_krw": estimated_benefit,
+            "annual_fee_krw": card.annual_fee_krw,
+            "net_benefit_krw": entry.annual_net_benefit_krw,
+            "basis": "최근 결제와 같은 소비가 이어질 때 받을 수 있는 혜택이에요.",
+        }
+        if card.annual_fee_krw == 0:
+            break_even = {
+                "monthly_spend_krw": 0,
+                "months_to_fee_recovery": 0,
+                "message": "연회비 부담 없이 혜택을 받을 수 있어요.",
+            }
+        else:
+            monthly_benefit = max(1, estimated_benefit // 12)
+            # 표시용 손익분기점도 원 단위 정수로만 계산한다. 연회비를 최근 거래의
+            # 혜택률로 나눈 뒤 월평균으로 환산하고, 사용자가 이해하기 쉬운 천원
+            # 단위로 올림한다.
+            break_even_numerator = card.annual_fee_krw * abs(
+                transaction.amount_krw
+            )
+            break_even_denominator = (
+                max(1, entry.expected_benefit_krw) * 12
+            )
+            raw_monthly_spend = (
+                break_even_numerator + break_even_denominator - 1
+            ) // break_even_denominator
+            monthly_spend = (
+                raw_monthly_spend + 999
+            ) // 1_000 * 1_000
+            break_even = {
+                "monthly_spend_krw": monthly_spend,
+                "months_to_fee_recovery": (
+                    card.annual_fee_krw + monthly_benefit - 1
+                )
+                // monthly_benefit,
+                "message": (
+                    f"비슷한 소비가 이어지면 월 {monthly_spend:,}원부터 "
+                    "연회비보다 큰 혜택을 기대할 수 있어요."
+                ),
+            }
     return {
+        **product.public_view(),
         **card.model_dump(mode="json"),
         "application_url": card.source_url,
-        "annual_projection": {
-            "estimated_benefit_krw": 186400 if card.card_type == "CREDIT" else 112800,
-            "annual_fee_krw": card.annual_fee_krw,
-            "net_benefit_krw": (
-                186400 - card.annual_fee_krw if card.card_type == "CREDIT" else 112800
+        "calculation_ready": True,
+        "annual_projection": annual_projection,
+        "break_even": break_even,
+        "application_bridge": {
+            "title": "내 소비와 잘 맞는지 확인했어요",
+            "body": (
+                break_even["message"]
+                if break_even is not None
+                else "결제내역이 쌓이면 연회비를 포함한 혜택을 확인할 수 있어요."
             ),
-            "basis": "최근 3개월 소비내역으로 예상한 금액이에요.",
+            "cta_label": "발급하러 가기",
         },
     }
 

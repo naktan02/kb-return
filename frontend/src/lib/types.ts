@@ -24,6 +24,8 @@ export type DemoSession = {
     lifestyle_summary: string;
     benefit_capture_rate: number;
     cohort_percentile: number;
+    previous_month_spend_krw: number;
+    home_location: { lat: number; lng: number };
     owned_cards: string[];
     payment_portfolio: Array<{
       issuer_code: string;
@@ -77,6 +79,29 @@ export type ReplayList = {
     replay_count: number;
     as_of: string;
   };
+  briefing: {
+    primary_action: NextBestAction;
+    actions: NextBestAction[];
+    customer_context: {
+      scenario_name: string;
+      owned_card_count: number;
+    };
+  };
+};
+
+export type NextBestAction = {
+  kind:
+    | "COMPLETE_PERFORMANCE"
+    | "USE_OWNED_CARD"
+    | "REVIEW_REPLAY"
+    | "FIND_NEARBY";
+  eyebrow: string;
+  title: string;
+  body: string;
+  cta_label: string;
+  href: string;
+  card_code: string | null;
+  amount_krw: number | null;
 };
 
 export type RuleTrace = {
@@ -158,15 +183,18 @@ export type NavigatorData = {
     current_month_spend_krw: number;
     next_tier_spend_krw: number;
     remaining_to_tier_krw: number;
+    performance_met: boolean;
     capture_rate: number;
     accent: string;
-    meters: Array<{ label: string; used_krw: number; cap_krw: number }>;
+    image_url: string | null;
+    meters: Array<{
+      rule_id: string;
+      label: string;
+      used_krw: number;
+      cap_krw: number;
+    }>;
   }>;
-  guidance: {
-    title: string;
-    body: string;
-    target_spend_krw: number;
-  };
+  guidance: NextBestAction;
 };
 
 export type MerchantPlace = {
@@ -179,6 +207,7 @@ export type MerchantPlace = {
   distance_m: number | null;
   recommended_card: string;
   card_code: string;
+  card_image_url: string | null;
   estimated_benefit_krw: number;
   reason: string;
   source?: string;
@@ -186,14 +215,18 @@ export type MerchantPlace = {
 
 export type CardSummary = {
   code: string;
+  official_product_code: string | null;
   name: string;
   card_type: "CREDIT" | "CHECK";
-  annual_fee_krw: number;
+  annual_fee_krw: number | null;
   description: string;
   accent: string;
   tags: string[];
-  policy_version: string;
+  policy_version: string | null;
   source_url: string;
-  source_sha256: string;
+  source_checked_at: string;
+  source_sha256: string | null;
+  image_url: string | null;
+  calculation_ready: boolean;
   recommendation_eligible: boolean;
 };

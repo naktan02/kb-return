@@ -27,23 +27,28 @@ export default function CardDetailPage() {
       {data && (
         <div className="cardDetailPage">
           <section className="cardDetailHero">
-            <span>나의 소비패턴 1순위</span>
+            <span>
+              {data.calculation_ready ? "내 소비에 맞춰 확인한 카드" : "KB국민카드"}
+            </span>
             <h1>{data.name}</h1>
             <p>{data.description}</p>
             <CardVisual
               name={data.name}
               code={data.code}
               accent={data.accent}
+              imageUrl={data.image_url}
               size="large"
             />
-            <div className="cardProjection">
-              <span>1년 동안 받을 수 있는 혜택</span>
-              <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
-              <small>{data.annual_projection.basis}</small>
-            </div>
+            {data.annual_projection && (
+              <div className="cardProjection">
+                <span>1년 동안 받을 수 있는 혜택</span>
+                <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
+                <small>{data.annual_projection.basis}</small>
+              </div>
+            )}
           </section>
 
-          <section className="cardPolicyList">
+          {data.rules.length > 0 && <section className="cardPolicyList">
             <div className="sectionTitleRow">
               <div>
                 <span>주요 혜택</span>
@@ -69,9 +74,9 @@ export default function CardDetailPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </section>}
 
-          <section className="feeComparison">
+          {data.annual_projection && <section className="feeComparison">
             <div>
               <span>1년 예상 혜택</span>
               <strong>{won(data.annual_projection.estimated_benefit_krw)}</strong>
@@ -84,6 +89,18 @@ export default function CardDetailPage() {
               <span>연간 순혜택</span>
               <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
             </div>
+          </section>}
+
+          <section className="applicationBridge">
+            <span>{data.calculation_ready ? "내 소비 기준" : "상품 안내"}</span>
+            <h2>{data.application_bridge.title}</h2>
+            <p>{data.application_bridge.body}</p>
+            {data.break_even && data.break_even.months_to_fee_recovery > 0 && (
+              <small>
+                비슷한 혜택을 받으면 약 {data.break_even.months_to_fee_recovery}개월
+                안에 연회비만큼의 혜택을 받을 수 있어요.
+              </small>
+            )}
           </section>
 
           <div className="cardSource">
@@ -103,7 +120,7 @@ export default function CardDetailPage() {
             target="_blank"
             rel="noreferrer"
           >
-            발급하러 가기
+            {data.application_bridge.cta_label}
             <ArrowUpRight size={19} />
           </a>
           <p className="applicationNotice">
