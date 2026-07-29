@@ -2,7 +2,7 @@
 
 모든 응답은 `X-Request-ID`를 포함한다. 검증 오류는 `application/problem+json`과 RFC 7807 형태로 반환한다.
 
-## 합성 소비 시나리오
+## AI 소비활동 프로필
 
 ```http
 GET /api/v1/demo/scenarios
@@ -17,7 +17,7 @@ Content-Type: application/json
 {"scenario_code":"global_nomad"}
 ```
 
-세션 응답에는 합성 여부, KB 2종·타사 2종 결제 포트폴리오, 자동 활동 여부가 포함된다. 이후 워커가 멱등키를 가진 합성 승인 이벤트를 지속적으로 추가한다.
+세션 응답에는 데이터 구분, KB 2종·타사 2종 결제 포트폴리오, 자동 활동 여부가 포함된다. 이후 워커가 멱등키를 가진 테스트 승인 이벤트를 지속적으로 추가한다.
 
 ## 결제 이벤트
 

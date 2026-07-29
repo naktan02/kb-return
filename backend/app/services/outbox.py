@@ -79,10 +79,7 @@ async def run_worker() -> None:
     while True:
         processed = await dispatch_once()
         loop_time = asyncio.get_running_loop().time()
-        if (
-            settings.synthetic_activity_enabled
-            and loop_time - activity_checked_at >= 2
-        ):
+        if settings.synthetic_activity_enabled and loop_time - activity_checked_at >= 2:
             try:
                 await generate_synthetic_activity_once(settings)
             except Exception:

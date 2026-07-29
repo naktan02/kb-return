@@ -21,7 +21,7 @@ export default function ReplaysPage() {
           <section className="listSummary">
             <span>7월 누적</span>
             <h1>{won(data.summary.monthly_missed_benefit_krw)}</h1>
-            <p>KB국민카드로 바꿨다면 더 받을 수 있었던 혜택이에요.</p>
+            <p>거래시점 KB국민카드 정책 대사로 확인된 추가 혜택이에요.</p>
           </section>
 
           <div className="listControls">
@@ -44,7 +44,9 @@ export default function ReplaysPage() {
                 <div>
                   <small>{dateLabel(item.occurred_at)}</small>
                   <strong>{item.merchant_name}</strong>
-                  <span>{won(item.amount_krw)} 결제</span>
+                  <span>
+                    {won(item.amount_krw)} 결제 · {item.origin_card.display_name}
+                  </span>
                 </div>
                 <aside>
                   <small>놓친 혜택</small>
@@ -59,4 +61,3 @@ export default function ReplaysPage() {
     </AppShell>
   );
 }
-

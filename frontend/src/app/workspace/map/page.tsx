@@ -1,7 +1,12 @@
 "use client";
 
-import { ChevronRight, LocateFixed, ShieldCheck } from "lucide-react";
-import { useCallback, useState } from "react";
+import {
+  ChevronRight,
+  LocateFixed,
+  MapPinned,
+  ShieldCheck,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
@@ -9,30 +14,117 @@ import { ErrorState, LoadingState } from "@/components/loading";
 import { MerchantMap } from "@/components/merchant-map";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints } from "@/lib/api";
-import { won } from "@/lib/format";
 import type { MerchantPlace } from "@/lib/types";
 
+const DEFAULT_CENTER = { lat: 37.4998, lng: 127.0272 };
+const CATEGORY_OPTIONS = [
+  ["all", "전체"],
+  ["cafe", "카페"],
+  ["convenience", "편의점"],
+  ["food", "음식점"],
+  ["grocery", "마트"],
+  ["shopping", "쇼핑"],
+  ["healthcare", "병원·약국"],
+  ["bakery", "베이커리"],
+  ["beauty", "뷰티"],
+  ["gas", "주유"],
+  ["delivery", "배달"],
+  ["education", "교육"],
+  ["accommodation", "숙박"],
+  ["leisure", "레저"],
+  ["telecom", "통신"],
+  ["culture", "문화"],
+  ["transit", "교통"],
+  ["local", "지역 가맹점"],
+] as const;
+
+type LocationMode = "default" | "locating" | "gps" | "denied";
+
 export default function MapPage() {
-  const { data, loading, error, refresh } = useResource(endpoints.places, []);
+  const [center, setCenter] = useState(DEFAULT_CENTER);
+  const [radiusM, setRadiusM] = useState(3000);
+  const [category, setCategory] = useState("all");
+  const [locationMode, setLocationMode] = useState<LocationMode>("default");
   const [selected, setSelected] = useState<MerchantPlace | null>(null);
   const select = useCallback((place: MerchantPlace) => setSelected(place), []);
+  const { data, loading, error, refresh } = useResource(
+    () =>
+      endpoints.places({
+        lat: center.lat,
+        lng: center.lng,
+        radiusM,
+        category,
+      }),
+    [center.lat, center.lng, radiusM, category],
+  );
+
+  const locate = useCallback(() => {
+    if (!navigator.geolocation) {
+      setLocationMode("denied");
+      return;
+    }
+    setLocationMode("locating");
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setCenter({ lat: coords.latitude, lng: coords.longitude });
+        setLocationMode("gps");
+      },
+      () => setLocationMode("denied"),
+      { enableHighAccuracy: true, timeout: 8_000, maximumAge: 60_000 },
+    );
+  }, []);
+
+  useEffect(() => {
+    locate();
+  }, [locate]);
+
+  useEffect(() => {
+    setSelected(null);
+  }, [category, radiusM, center.lat, center.lng]);
+
+  const categoryCount = (code: string) =>
+    data?.categories.find((item) => item.code === code)?.count ?? 0;
 
   return (
-    <AppShell title="혜택 지도" action={<LocateFixed size={20} />}>
-      {loading && <LoadingState label="주변 가맹점 혜택을 찾고 있어요" />}
+    <AppShell
+      title="혜택 지도"
+      action={
+        <button
+          className={`mapLocateAction ${locationMode === "gps" ? "active" : ""}`}
+          type="button"
+          onClick={locate}
+          aria-label="현재 위치로 이동"
+        >
+          <LocateFixed size={20} />
+        </button>
+      }
+    >
+      {loading && <LoadingState label="내 주변 가맹점 혜택을 찾고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="mapPage">
           <div className="mapCanvas">
             <MerchantMap
-              center={data.center}
+              center={center}
               places={data.items}
               selectedId={selected?.id}
               onSelect={select}
             />
             <div className="mapTopNotice">
               <ShieldCheck size={16} />
-              <span>보유 KB카드 2장 기준</span>
+              <span>내 보유 KB카드 {data.owned_card_count}장만 비교</span>
+            </div>
+            <div className="mapRadiusControl" aria-label="검색 반경 선택">
+              {[1000, 3000, 5000].map((value) => (
+                <button
+                  type="button"
+                  className={radiusM === value ? "selected" : ""}
+                  key={value}
+                  onClick={() => setRadiusM(value)}
+                >
+                  {value / 1000}km
+                </button>
+              ))}
             </div>
           </div>
 
@@ -40,8 +132,12 @@ export default function MapPage() {
             <div className="sheetHandle" />
             <div className="sheetLead">
               <div>
-                <span>강남역 주변</span>
-                <h1>지금 여기서는 이 카드</h1>
+                <span>
+                  {locationMode === "gps"
+                    ? `내 위치 반경 ${radiusM / 1000}km`
+                    : `강남역 기본 위치 반경 ${radiusM / 1000}km`}
+                </span>
+                <h1>가까운 곳부터 혜택 찾기</h1>
               </div>
               <StarFriend
                 friend="ager"
@@ -50,37 +146,69 @@ export default function MapPage() {
                 className="mapFriend"
               />
             </div>
-            <div className="mapPublicSource">
-              <ShieldCheck size={15} />
-              <div>
-                <strong>{data.public_data.source}</strong>
-                <span>
-                  기준일 스냅샷 연동 · 좌표 검증{" "}
-                  {data.public_data.integrated_count}건
-                </span>
-              </div>
-            </div>
-            <div className="merchantScroller">
-              {data.items.slice(0, 10).map((place) => (
+
+            <div className="mapCategoryRail" aria-label="가맹점 업종 필터">
+              {CATEGORY_OPTIONS.map(([code, label]) => (
                 <button
                   type="button"
-                  key={place.id}
-                  className={selected?.id === place.id ? "selected" : ""}
-                  onClick={() => setSelected(place)}
+                  className={category === code ? "selected" : ""}
+                  key={code}
+                  onClick={() => setCategory(code)}
                 >
-                  <div className="merchantDistance">
-                    <strong>{place.distance_m ? `${place.distance_m}m` : "공공"}</strong>
-                    <span>{place.category}</span>
-                  </div>
-                  <div className="merchantCopy">
-                    <strong>{place.name}</strong>
-                    <span>{place.recommended_card}</span>
-                    <em>약 {won(place.estimated_benefit_krw)}</em>
-                  </div>
-                  <ChevronRight size={18} />
+                  <strong>{label}</strong>
+                  <span>
+                    {code === "all"
+                      ? data.categories.reduce((sum, item) => sum + item.count, 0)
+                      : categoryCount(code)}
+                  </span>
                 </button>
               ))}
             </div>
+
+            <div className="mapPublicSource">
+              <ShieldCheck size={15} />
+              <div>
+                <strong>네이버 지도 × {data.public_data.source}</strong>
+                <span>
+                  GPS 거리순 · 표준 업종분류 · 공공데이터{" "}
+                  {data.public_data.integrated_count}건 연동
+                </span>
+              </div>
+            </div>
+
+            {data.items.length ? (
+              <div className="merchantScroller">
+                {data.items.slice(0, 30).map((place) => (
+                  <button
+                    type="button"
+                    key={place.id}
+                    className={selected?.id === place.id ? "selected" : ""}
+                    onClick={() => setSelected(place)}
+                  >
+                    <div className="merchantDistance">
+                      <strong>
+                        {place.distance_m && place.distance_m >= 1000
+                          ? `${(place.distance_m / 1000).toFixed(1)}km`
+                          : `${place.distance_m ?? 0}m`}
+                      </strong>
+                      <span>{place.category}</span>
+                    </div>
+                    <div className="merchantCopy">
+                      <strong>{place.name}</strong>
+                      <span>{place.recommended_card}</span>
+                      <em>보유카드 1순위</em>
+                    </div>
+                    <ChevronRight size={18} />
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="mapEmpty">
+                <MapPinned size={24} />
+                <strong>이 조건의 인근 가맹점이 아직 없어요</strong>
+                <span>검색 반경을 넓히거나 다른 업종을 선택해 보세요.</span>
+              </div>
+            )}
           </section>
 
           {selected && (
@@ -97,7 +225,7 @@ export default function MapPage() {
                 <span>{selected.name} 결제 추천</span>
                 <h2>{selected.recommended_card}</h2>
                 <p>{selected.reason}</p>
-                <strong>예상 혜택 {won(selected.estimated_benefit_krw)}</strong>
+                <strong>보유카드 정책 기준 1순위</strong>
                 {selected.source && (
                   <small>출처 · 한국조폐공사 카드 가맹점 기본정보</small>
                 )}

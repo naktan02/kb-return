@@ -5,8 +5,10 @@ RUN npm ci
 
 FROM node:24-alpine AS builder
 WORKDIR /app
+ARG NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID=""
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_OPTIONS=--max-old-space-size=768
+ENV NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID=${NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

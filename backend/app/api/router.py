@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,12 @@ from app.api.dependencies import current_user_id
 from app.core.config import get_settings
 from app.core.security import issue_access_token, verify_event_signature
 from app.domain.catalog import get_catalog
+from app.domain.comparison_catalog import (
+    get_comparison_catalog,
+    unknown_transaction_card,
+)
+from app.domain.engine import BenefitEngine
+from app.domain.merchant_taxonomy import normalize_merchant_category
 from app.domain.types import (
     CoachPlanRequest,
     DemoSessionRequest,
@@ -21,10 +28,12 @@ from app.domain.types import (
     PaymentEventIn,
     PublicMerchantSyncRequest,
     RecommendationEventIn,
+    TransactionContext,
 )
 from app.infrastructure.db import get_session
 from app.infrastructure.models import (
     BenefitCalculationRun,
+    DemoSession,
     MerchantPlace,
     OutboxMessage,
     PaymentTransactionEvent,
@@ -45,6 +54,30 @@ router = APIRouter()
 
 def request_id_of(request: Request) -> str:
     return str(getattr(request.state, "request_id", uuid4()))
+
+
+def transaction_card_view(transaction: PaymentTransactionEvent) -> dict:
+    comparison_catalog = get_comparison_catalog()
+    # `issuer_code` carried a product code in the first demo schema. Keep this
+    # read fallback so immutable legacy ledger rows remain explainable.
+    product_code = transaction.card_product_code or (
+        transaction.issuer_code if transaction.issuer_code in comparison_catalog.by_code else None
+    )
+    if product_code and product_code in comparison_catalog.by_code:
+        return comparison_catalog.by_code[product_code].public_view()
+    if product_code and product_code in get_catalog().by_code:
+        product = get_catalog().by_code[product_code]
+        return {
+            "issuer_code": "KB_CARD",
+            "issuer_name": "KB국민카드",
+            "product_code": product.code,
+            "product_name": product.name,
+            "display_name": product.name,
+            "disclosure_scope": "CUSTOMER_OWNED_TRANSACTION",
+            "benefits_inferred": False,
+            "source_url": product.source_url,
+        }
+    return unknown_transaction_card(transaction.issuer_code)
 
 
 @router.post("/demo/session", response_model=DemoSessionResponse, status_code=201)
@@ -129,6 +162,8 @@ async def replays(
                 "amount_krw": transaction.amount_krw,
                 "actual_reward_krw": transaction.actual_reward_krw,
                 "issuer_code": transaction.issuer_code,
+                "card_product_code": transaction.card_product_code,
+                "origin_card": transaction_card_view(transaction),
                 "source_system": transaction.source_system,
                 "synthetic": transaction.source_system == "SYNTHETIC_ACTIVITY_BOT",
                 "comparison_available": run.comparison_available,
@@ -173,6 +208,8 @@ async def replay_detail(
             "amount_krw": transaction.amount_krw,
             "actual_reward_krw": transaction.actual_reward_krw,
             "issuer_code": transaction.issuer_code,
+            "card_product_code": transaction.card_product_code,
+            "origin_card": transaction_card_view(transaction),
             "state": run.calculation_state,
         },
         "comparison_available": run.comparison_available,
@@ -278,15 +315,159 @@ PLACES = [
         "estimated_benefit_krw": 1450,
         "reason": "대중교통 10% 할인과 K-패스 환급을 함께 확인하세요",
     },
+    {
+        "id": "place-twosome-gangnam",
+        "name": "투썸플레이스 강남역점",
+        "category": "카페",
+        "merchant_category": "cafe",
+        "lat": 37.49776,
+        "lng": 127.02562,
+    },
+    {
+        "id": "place-mega-gangnam",
+        "name": "메가MGC커피 강남역점",
+        "category": "카페",
+        "merchant_category": "cafe",
+        "lat": 37.50046,
+        "lng": 127.02814,
+    },
+    {
+        "id": "place-gs25-gangnam",
+        "name": "GS25 강남스타점",
+        "category": "편의점",
+        "merchant_category": "convenience",
+        "lat": 37.49911,
+        "lng": 127.03015,
+    },
+    {
+        "id": "place-emart24-gangnam",
+        "name": "이마트24 강남센터점",
+        "category": "편의점",
+        "merchant_category": "convenience",
+        "lat": 37.50143,
+        "lng": 127.02618,
+    },
+    {
+        "id": "place-shakeshack-gangnam",
+        "name": "쉐이크쉑 강남점",
+        "category": "음식점",
+        "merchant_category": "food",
+        "lat": 37.50256,
+        "lng": 127.02579,
+    },
+    {
+        "id": "place-oliveyoung-gangnam",
+        "name": "올리브영 강남타운",
+        "category": "쇼핑",
+        "merchant_category": "shopping",
+        "lat": 37.50091,
+        "lng": 127.02696,
+    },
+    {
+        "id": "place-daiso-gangnam",
+        "name": "다이소 강남고속터미널점",
+        "category": "쇼핑",
+        "merchant_category": "shopping",
+        "lat": 37.50432,
+        "lng": 127.02348,
+    },
+    {
+        "id": "place-kyobo-gangnam",
+        "name": "교보문고 강남점",
+        "category": "문화",
+        "merchant_category": "culture",
+        "lat": 37.50386,
+        "lng": 127.02404,
+    },
+    {
+        "id": "place-clinic-gangnam",
+        "name": "강남연세의원",
+        "category": "병원·약국",
+        "merchant_category": "healthcare",
+        "lat": 37.49684,
+        "lng": 127.02853,
+    },
 ]
+
+
+def distance_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
+    earth_radius_m = 6_371_000
+    lat_delta = math.radians(lat2 - lat1)
+    lng_delta = math.radians(lng2 - lng1)
+    a = (
+        math.sin(lat_delta / 2) ** 2
+        + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(lng_delta / 2) ** 2
+    )
+    return round(earth_radius_m * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a)))
+
+
+def owned_card_recommendation(
+    owned_cards: list[str],
+    merchant_category: str,
+) -> tuple[str, str, int, str]:
+    catalog = get_catalog()
+    valid_cards = [catalog.by_code[code] for code in owned_cards if code in catalog.by_code]
+    if not valid_cards:
+        valid_cards = [catalog.cards[0]]
+    representative_amounts = {
+        "cafe": 12_000,
+        "convenience": 15_000,
+        "food": 45_000,
+        "grocery": 90_000,
+        "healthcare": 50_000,
+        "bakery": 18_000,
+        "beauty": 55_000,
+        "gas": 70_000,
+        "education": 120_000,
+        "accommodation": 180_000,
+        "leisure": 60_000,
+        "telecom": 75_000,
+        "delivery": 32_000,
+        "culture": 30_000,
+        "shopping": 70_000,
+        "transit": 18_000,
+        "local": 35_000,
+    }
+    transaction = TransactionContext(
+        merchant_name="지도 가맹점 사전 비교",
+        merchant_category=merchant_category,
+        amount_krw=representative_amounts.get(merchant_category, 35_000),
+        actual_reward_krw=0,
+        payment_method="KB_PAY",
+        previous_month_spend_krw=450_000,
+    )
+    engine = BenefitEngine(catalog)
+    results = [
+        engine.evaluate_card(card, transaction)
+        for card in valid_cards
+        if card.recommendation_eligible
+    ]
+    if not results:
+        results = [engine.evaluate_card(card, transaction) for card in valid_cards]
+    best = max(results, key=lambda item: item.expected_benefit_krw)
+    reason = (
+        "현재 보유 카드의 업종별 혜택 정책을 기준으로 우선순위를 확인했어요."
+        if best.expected_benefit_krw
+        else "현재 보유 카드 중 이 가맹점에서 우선 사용할 카드를 안내해요."
+    )
+    return best.card_code, best.card_name, best.expected_benefit_krw, reason
 
 
 @router.get("/user/merchant-map/places")
 async def merchant_places(
     user_id: UUID = Depends(current_user_id),
     session: AsyncSession = Depends(get_session),
+    lat: float = Query(default=37.4998, ge=33.0, le=39.0),
+    lng: float = Query(default=127.0272, ge=124.0, le=132.0),
+    radius_m: int = Query(default=3000, ge=500, le=10000),
+    category: str | None = Query(default=None, max_length=30),
 ) -> dict:
-    _ = user_id
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    owned_cards = list((demo_session.persona if demo_session else {}).get("owned_cards", []))
     public_rows = (
         await session.scalars(
             select(MerchantPlace)
@@ -296,33 +477,71 @@ async def merchant_places(
                 MerchantPlace.longitude.is_not(None),
             )
             .order_by(MerchantPlace.updated_at.desc())
-            .limit(100)
+            .limit(500)
         )
     ).all()
-    public_items = [
-        {
-            "id": f"public-{row.id}",
-            "name": row.display_name,
-            "category": row.merchant_category or "지역 가맹점",
-            "merchant_category": row.merchant_category or "local",
-            "lat": float(row.latitude),
-            "lng": float(row.longitude),
-            "distance_m": None,
-            "recommended_card": "우리동네 체크카드",
-            "card_code": "KB-OUR-NEIGHBORHOOD",
-            "estimated_benefit_krw": 750,
-            "reason": "한국조폐공사 가맹점 원장과 KB 생활혜택 정책이 일치해요",
-            "source": "KOMSCO_CARD_FRANCHISES_V3",
-            "provenance": row.provenance[-1:] if row.provenance else [],
-        }
-        for row in public_rows
-    ]
+    raw_items = [dict(item) for item in PLACES]
+    for row in public_rows:
+        category_code, category_label = normalize_merchant_category(
+            row.merchant_category,
+            row.display_name,
+        )
+        raw_items.append(
+            {
+                "id": f"public-{row.id}",
+                "name": row.display_name,
+                "category": category_label,
+                "merchant_category": category_code,
+                "lat": float(row.latitude),
+                "lng": float(row.longitude),
+                "source": "KOMSCO_CARD_FRANCHISES_V3",
+                "provenance": row.provenance[-1:] if row.provenance else [],
+            }
+        )
+    enriched_items = []
+    category_counts: dict[str, dict[str, str | int]] = {}
+    for item in raw_items:
+        category_code, category_label = normalize_merchant_category(
+            item.get("merchant_category"),
+            item["name"],
+        )
+        item["merchant_category"] = category_code
+        item["category"] = category_label
+        distance = distance_meters(lat, lng, float(item["lat"]), float(item["lng"]))
+        if distance > radius_m:
+            continue
+        category_entry = category_counts.setdefault(
+            category_code,
+            {"code": category_code, "label": category_label, "count": 0},
+        )
+        category_entry["count"] = int(category_entry["count"]) + 1
+        if category and category != "all" and category_code != category:
+            continue
+        card_code, card_name, benefit_krw, reason = owned_card_recommendation(
+            owned_cards,
+            category_code,
+        )
+        enriched_items.append(
+            {
+                **item,
+                "distance_m": distance,
+                "recommended_card": card_name,
+                "card_code": card_code,
+                "estimated_benefit_krw": benefit_krw,
+                "reason": reason,
+            }
+        )
+    enriched_items.sort(key=lambda item: item["distance_m"])
     return {
-        "center": {"lat": 37.4998, "lng": 127.0272},
-        "items": [*PLACES, *public_items],
+        "center": {"lat": lat, "lng": lng},
+        "radius_m": radius_m,
+        "items": enriched_items[:150],
+        "categories": sorted(category_counts.values(), key=lambda item: str(item["label"])),
+        "owned_card_count": len(owned_cards),
+        "map_provider": "NAVER_MAPS",
         "public_data": {
             "source": "한국조폐공사 카드 가맹점 기본정보",
-            "integrated_count": len(public_items),
+            "integrated_count": len(public_rows),
             "notice": "좌표가 확인된 공공데이터 가맹점만 지도에 표시합니다.",
         },
     }

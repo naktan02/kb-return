@@ -14,8 +14,8 @@ class PolicyCatalog:
     def __init__(self, cards: list[CardPolicy]) -> None:
         self.cards = tuple(cards)
         self.by_code = {card.code: card for card in cards}
-        if len(cards) != 30 or len(self.by_code) != 30:
-            raise ValueError("KB Re:Turn 정책 카탈로그는 정확히 30종이어야 합니다.")
+        if len(cards) < 30 or len(self.by_code) != len(cards):
+            raise ValueError("KB Re:Turn 정책 카탈로그는 중복 없이 최소 30종이어야 합니다.")
         if any(not card.code.startswith("KB-") for card in cards):
             raise ValueError("비KB 상품은 정책 카탈로그에 등록할 수 없습니다.")
 

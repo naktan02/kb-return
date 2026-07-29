@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     komsco_sync_emd_codes: str = "11680108"
     komsco_sync_per_page: int = 500
     komsco_sync_max_pages: int = 20
+    naver_maps_client_id: str = ""
+    naver_maps_client_secret: SecretStr = SecretStr("")
 
     @property
     def allowed_host_list(self) -> list[str]:

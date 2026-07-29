@@ -49,7 +49,7 @@ export function AppShell({
       } catch (error) {
         if (!cancelled) {
           setAuthError(
-            error instanceof Error ? error.message : "데모 세션을 시작하지 못했습니다.",
+            error instanceof Error ? error.message : "서비스 연결을 시작하지 못했습니다.",
           );
         }
       }
@@ -71,7 +71,7 @@ export function AppShell({
             </button>
           </div>
         ) : (
-          <LoadingState label="안전한 데모 세션을 열고 있어요" />
+          <LoadingState label="안전하게 서비스에 연결하고 있어요" />
         )}
       </main>
     );
@@ -136,4 +136,3 @@ export function AppShell({
     </div>
   );
 }
-

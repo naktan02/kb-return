@@ -106,12 +106,12 @@ export default function ReturnHome() {
               <div className="latestReplayCopy">
                 <span>방금 놓친 혜택을 찾았어요</span>
                 <strong>
-                  {data.items[0].top_card_name}였다면{" "}
+                  {data.items[0].top_card_name} 적용 혜택{" "}
                   <em>+{won(data.items[0].missed_benefit_krw)}</em>
                 </strong>
                 <small>
                   {data.items[0].merchant_name} ·{" "}
-                  {data.items[0].synthetic ? "AI 시나리오 봇" : data.items[0].issuer_code} ·{" "}
+                  {data.items[0].origin_card.display_name} ·{" "}
                   {dateLabel(data.items[0].occurred_at)}
                 </small>
               </div>
@@ -173,23 +173,11 @@ export default function ReturnHome() {
             </span>
           </div>
 
-          <button
-            className="catalogLink"
-            type="button"
-            onClick={() => router.push("/workspace/cards")}
-          >
-            <div>
-              <span>정책 기준일 2026.07.29</span>
-              <strong>검수된 KB국민카드 30종 보기</strong>
-            </div>
-            <ChevronRight size={20} />
-          </button>
-
           <section className="returnFinalPrompt">
             <Sparkles size={22} />
             <h2>다음 달에는 얼마나 돌려받을 수 있을까요?</h2>
             <button type="button" onClick={() => router.push("/workspace/coach")}>
-              소비계획 시뮬레이션
+              다음 결제 계획 세우기
             </button>
           </section>
         </div>

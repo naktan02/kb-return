@@ -37,10 +37,28 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert detail.status_code == 200
     assert detail.json()["candidates"][0]["card_code"] == "KB-NORI2-KBPAY"
     assert detail.json()["candidates"][0]["missed_benefit_krw"] == 2000
+    assert detail.json()["transaction"]["origin_card"]["product_name"] == ("신한카드 Deep Dream")
+    assert detail.json()["transaction"]["origin_card"]["benefits_inferred"] is False
 
     cards = await client.get("/api/v1/user/cards", headers=headers)
     assert cards.status_code == 200
     assert len(cards.json()["items"]) == 30
+
+    places = await client.get(
+        "/api/v1/user/merchant-map/places",
+        params={"lat": 37.4998, "lng": 127.0272, "radius_m": 3000},
+        headers=headers,
+    )
+    assert places.status_code == 200
+    assert places.json()["map_provider"] == "NAVER_MAPS"
+    assert places.json()["owned_card_count"] == 2
+    assert len(places.json()["items"]) >= 10
+    assert {item["card_code"] for item in places.json()["items"]}.issubset(
+        set(payload["user"]["owned_cards"])
+    )
+    assert {"cafe", "convenience", "food"}.issubset(
+        {item["code"] for item in places.json()["categories"]}
+    )
 
 
 @pytest.mark.asyncio
@@ -59,6 +77,11 @@ async def test_demo_session_supports_four_selectable_scenarios(
     assert demo.json()["user"]["scenario_code"] == "global_nomad"
     assert demo.json()["user"]["age_band"] == "30대"
     assert len(demo.json()["user"]["payment_portfolio"]) == 4
+    assert {
+        item["issuer_code"]
+        for item in demo.json()["user"]["payment_portfolio"]
+        if not item["is_kb"]
+    } == {"SAMSUNG_CARD", "SHINHAN_CARD"}
 
     invalid = await client.post(
         "/api/v1/demo/session",
@@ -113,3 +136,4 @@ async def test_health_contract(client: httpx.AsyncClient) -> None:
     assert live.status_code == 200
     assert ready.status_code == 200
     assert ready.json()["card_policy_count"] == 30
+    assert ready.json()["comparison_card_count"] == 8

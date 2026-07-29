@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 
 from app.core.config import Settings, get_settings
 from app.domain.catalog import get_catalog
+from app.domain.comparison_catalog import get_comparison_catalog
 from app.domain.types import EventType, PaymentEventIn
 from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
@@ -23,6 +24,7 @@ SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
 @dataclass(frozen=True)
 class CardInstrument:
     issuer_code: str
+    product_code: str
     label: str
     payment_method: str
     is_kb: bool
@@ -56,7 +58,7 @@ class SyntheticScenario:
 
     @property
     def owned_cards(self) -> list[str]:
-        return [instrument.issuer_code for instrument in self.instruments if instrument.is_kb]
+        return [instrument.product_code for instrument in self.instruments if instrument.is_kb]
 
     def persona(self) -> dict:
         return {
@@ -73,6 +75,7 @@ class SyntheticScenario:
             "payment_portfolio": [
                 {
                     "issuer_code": instrument.issuer_code,
+                    "product_code": instrument.product_code,
                     "label": instrument.label,
                     "is_kb": instrument.is_kb,
                 }
@@ -81,6 +84,27 @@ class SyntheticScenario:
             "synthetic": True,
             "synthetic_activity_enabled": True,
         }
+
+
+def comparison_instrument(code: str) -> CardInstrument:
+    product = get_comparison_catalog().by_code[code]
+    return CardInstrument(
+        issuer_code=product.issuer_code,
+        product_code=product.code,
+        label=product.product_name,
+        payment_method="OTHER_CARD",
+        is_kb=False,
+    )
+
+
+def kb_instrument(code: str, label: str, payment_method: str = "KB_CARD") -> CardInstrument:
+    return CardInstrument(
+        issuer_code="KB_CARD",
+        product_code=code,
+        label=label,
+        payment_method=payment_method,
+        is_kb=True,
+    )
 
 
 SCENARIOS: dict[str, SyntheticScenario] = {
@@ -97,10 +121,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         cohort_percentile=17,
         previous_month_spend_krw=450_000,
         instruments=(
-            CardInstrument("SHINHAN_DEEP", "신한 Deep Dream", "OTHER_CARD", False),
-            CardInstrument("KB-NORI2-KBPAY", "노리2 체크카드(KB Pay)", "KB_PAY", True),
-            CardInstrument("SAMSUNG_TAPTAP", "삼성 taptap O", "OTHER_CARD", False),
-            CardInstrument("KB-MY-WISH", "My WE:SH 카드", "KB_PAY", True),
+            comparison_instrument("SHINHAN_DEEP"),
+            kb_instrument("KB-NORI2-KBPAY", "노리2 체크카드(KB Pay)", "KB_PAY"),
+            comparison_instrument("SAMSUNG_TAPTAP"),
+            kb_instrument("KB-MY-WISH", "My WE:SH 카드", "KB_PAY"),
         ),
         activities=(
             ActivityTemplate("스타벅스 강남R점", "cafe", "5814", (20_000, 12_800), 1000, 0),
@@ -124,10 +148,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         cohort_percentile=38,
         previous_month_spend_krw=1_180_000,
         instruments=(
-            CardInstrument("HYUNDAI_M", "현대카드 M", "OTHER_CARD", False),
-            CardInstrument("KB-WISH-TOGETHER", "WE:SH Together 카드", "KB_CARD", True),
-            CardInstrument("LOTTE_LIKIT", "롯데 LIKIT", "OTHER_CARD", False),
-            CardInstrument("KB-GOODDAY", "굿데이카드", "KB_CARD", True),
+            comparison_instrument("SHINHAN_MRLIFE"),
+            kb_instrument("KB-WISH-TOGETHER", "WE:SH Together 카드"),
+            comparison_instrument("SAMSUNG_ID_ON"),
+            kb_instrument("KB-GOODDAY", "굿데이카드"),
         ),
         activities=(
             ActivityTemplate("이마트 마포점", "grocery", "5411", (128_300, 76_400), 1000, 100),
@@ -140,7 +164,7 @@ SCENARIOS: dict[str, SyntheticScenario] = {
     ),
     "global_nomad": SyntheticScenario(
         code="global_nomad",
-        display_name="이서연",
+        display_name="이유진",
         scenario_name="글로벌 노마드",
         age_band="30대",
         gender="여성",
@@ -151,10 +175,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         cohort_percentile=11,
         previous_month_spend_krw=860_000,
         instruments=(
-            CardInstrument("SAMSUNG_ID_GLOBAL", "삼성 iD GLOBAL", "OTHER_CARD", False),
-            CardInstrument("KB-WISH-TRAVEL", "WE:SH Travel 카드", "KB_CARD", True),
-            CardInstrument("WOORI_CARD_DA", "우리 카드의정석", "OTHER_CARD", False),
-            CardInstrument("KB-TRAVELERS-SPECIAL", "트래블러스 체크카드", "KB_CARD", True),
+            comparison_instrument("SAMSUNG_ID_GLOBAL"),
+            kb_instrument("KB-WISH-TRAVEL", "WE:SH Travel 카드"),
+            comparison_instrument("SHINHAN_PLY"),
+            kb_instrument("KB-TRAVELERS-SPECIAL", "트래블러스 체크카드"),
         ),
         activities=(
             ActivityTemplate(
@@ -180,10 +204,10 @@ SCENARIOS: dict[str, SyntheticScenario] = {
         cohort_percentile=29,
         previous_month_spend_krw=730_000,
         instruments=(
-            CardInstrument("HANA_ANYPLUS", "하나 Any PLUS", "OTHER_CARD", False),
-            CardInstrument("KB-OUR-NEIGHBORHOOD", "우리동네 체크카드", "KB_CARD", True),
-            CardInstrument("NH_OLBAREUN", "NH 올바른카드", "OTHER_CARD", False),
-            CardInstrument("KB-GOODDAY", "굿데이카드", "KB_CARD", True),
+            comparison_instrument("SHINHAN_DEEP_OIL"),
+            kb_instrument("KB-OUR-NEIGHBORHOOD", "우리동네 체크카드"),
+            comparison_instrument("SAMSUNG_ID_ALL"),
+            kb_instrument("KB-GOODDAY", "굿데이카드"),
         ),
         activities=(
             ActivityTemplate("연세우리내과", "healthcare", "8011", (56_000, 34_500), 300, 0),
@@ -253,6 +277,7 @@ def build_synthetic_event(
         actual_reward_krw=actual_reward_krw,
         payment_method=instrument.payment_method,
         issuer_code=instrument.issuer_code,
+        card_product_code=instrument.product_code,
     )
 
 
@@ -284,10 +309,8 @@ async def generate_synthetic_activity_once(
             )
             if last_created_at is not None and last_created_at.tzinfo is None:
                 last_created_at = last_created_at.replace(tzinfo=UTC)
-            if (
-                last_created_at is not None
-                and current_time - last_created_at
-                < timedelta(seconds=active_settings.synthetic_activity_interval_seconds)
+            if last_created_at is not None and current_time - last_created_at < timedelta(
+                seconds=active_settings.synthetic_activity_interval_seconds
             ):
                 continue
             sequence = int(
@@ -361,9 +384,7 @@ async def generate_synthetic_activity_once(
                     target_id=str(run.id),
                     request_id=f"synthetic-bot:{event.source_event_id}",
                     previous_hash=previous_hash,
-                    event_hash=payload_digest(
-                        {"previous_hash": previous_hash, **decision_details}
-                    ),
+                    event_hash=payload_digest({"previous_hash": previous_hash, **decision_details}),
                     deployment_version=active_settings.app_version,
                     details=decision_details,
                 )

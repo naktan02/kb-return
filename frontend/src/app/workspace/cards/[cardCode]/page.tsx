@@ -33,7 +33,7 @@ export default function CardDetailPage() {
               size="large"
             />
             <div className="cardProjection">
-              <span>예상 연간 순혜택</span>
+              <span>산정 연간 순혜택</span>
               <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
               <small>{data.annual_projection.basis}</small>
             </div>
@@ -69,7 +69,7 @@ export default function CardDetailPage() {
 
           <section className="feeComparison">
             <div>
-              <span>연간 예상 혜택</span>
+              <span>연간 산정 혜택</span>
               <strong>{won(data.annual_projection.estimated_benefit_krw)}</strong>
             </div>
             <div>

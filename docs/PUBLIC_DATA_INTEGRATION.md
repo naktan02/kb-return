@@ -55,6 +55,19 @@
 
 스냅샷의 업무키는 `source + 제공기관 + 기준일 + 법정동 + 정규화 상호/주소`로 만든다. 내용이 바뀌면 같은 업무키의 원문 해시와 `last_seen_at`을 갱신한다.
 
+## 지도·업종 정규화
+
+- 지도 공급자: NAVER Maps JavaScript API v3 (`ncpKeyId`)
+- 위치: 브라우저 GPS 동의 시 고객 좌표, 미동의 시 서비스 기본 중심점
+- 조회: 반경 1km·3km·5km, 거리순 최대 150건
+- 추천: 해당 고객의 `owned_cards`에 포함된 KB국민카드만 규칙 엔진으로 비교
+- 업종: KOMSCO `ksic_cd_nm`과 CardPicker 가맹점 분류를 공통 표준 코드로 변환
+
+표준 분류는 카페, 편의점, 베이커리, 배달, 음식점, 마트, 병원·약국,
+뷰티, 주유, 교육, 숙박, 레저, 통신, 문화, 쇼핑, 교통, 지역 가맹점으로
+구성한다. 원천 분류는 provenance에 보존하고 화면 필터와 계산에는 표준
+코드만 사용한다.
+
 ## 실행
 
 ```bash
@@ -81,4 +94,3 @@ curl -X POST https://kbreturn.825722.xyz/api/v1/internal/public-data/card-franch
 - `frcs_nm/frcs_addr/ksic_cd_nm/lat/lot` 정규화 성공
 - 전화번호·사업자번호 최소화
 - 인증키가 오류와 구조화 로그에 포함되지 않음
-

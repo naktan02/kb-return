@@ -41,7 +41,7 @@ FONT_BOLD = Path("C:/Windows/Fonts/malgunbd.ttf")
 SLIDES = [
     (
         "놓친 혜택은 되돌리고,\n다음 결제는 더 똑똑하게.",
-        "타사 카드 결제 한 건을 30종 KB국민카드 정책으로 다시 계산하는 Benefit Intelligence",
+        "승인 원장·정책 기준시점·혜택 한도를 연결하는 KB Benefit Intelligence",
         ["KB AI Challenge 2026", "KB Re:Turn"],
     ),
     (
@@ -50,9 +50,9 @@ SLIDES = [
         ["문제 정의", "결제 후 후회", "복잡한 정책"],
     ),
     (
-        "한 건의 결제를\n반사실적으로 리플레이",
-        "실제 받은 혜택을 원장값으로 보존하고, 동일 거래를 KB국민카드로 결제했다면 받을 수 있었던 혜택을 재현합니다.",
-        ["실제 혜택 0원", "KB 예상 혜택 2,000원", "놓친 혜택 +2,000원"],
+        "한 건의 승인을\n거래시점 정책과 대사",
+        "실제 수혜액을 원장값으로 보존하고, 거래시점 정책·실적·잔여 한도로 대사차이를 확정합니다.",
+        ["실제 혜택 0원", "KB 적용 가능 혜택 2,000원", "놓친 혜택 +2,000원"],
     ),
     (
         "한 번에 이어지는\n모바일 고객 여정",
@@ -82,7 +82,7 @@ SLIDES = [
     (
         "한국조폐공사 공공데이터를\n지도 추천에 연결",
         "지역사랑상품권 카드 가맹점 기본정보를 정규화·마스킹·출처 추적하고, 매장별 보유 KB카드의 잔여 한도를 반영합니다.",
-        ["공공데이터포털 REST", "PostGIS", "MapLibre"],
+        ["공공데이터포털 REST", "PostGIS", "NAVER Maps API"],
     ),
     (
         "추가 소비를 만들지 않는\n혜택 소진 네비게이션",
@@ -102,7 +102,7 @@ SLIDES = [
     (
         "평가 기준 100점을\n구현 장면으로 증명",
         "문제 정의 15 · 활용 가능성 15 · 창의성/효과 20 · 기술 적정성 20 · 계획 구체성 15 · 실현 가능성 15",
-        ["142 backend tests", "6 frontend tests", "Playwright E2E"],
+        ["143 backend tests", "6 frontend tests", "Playwright E2E"],
     ),
     (
         "놓친 혜택을\n다음 행동으로 되돌립니다.",
@@ -384,7 +384,7 @@ def build_cardnews() -> Path:
     draw.text((70, 58), "KB AI Challenge 2026 · KB Re:Turn", font=small, fill=f"#{CHARCOAL}")
     draw.text((70, 135), "카페 결제 20,000원,\n놓친 혜택은?", font=title, fill=f"#{CHARCOAL}", spacing=6)
     draw.text((70, 350), "+2,000원", font=amount, fill=f"#{CHARCOAL}")
-    cardnews_subtitle = "노리2 체크카드(KB Pay)였다면"
+    cardnews_subtitle = "거래시점 노리2 체크카드(KB Pay) 정책 적용"
     draw.text(
         (72, 465),
         cardnews_subtitle,
@@ -400,7 +400,7 @@ def build_cardnews() -> Path:
 
     draw.text((70, 595), "실제 받은 혜택", font=regular, fill=f"#{WARM_GRAY}")
     draw.text((70, 650), "0원", font=amount, fill=f"#{CHARCOAL}")
-    draw.text((520, 595), "KB국민카드였다면", font=regular, fill=f"#{WARM_GRAY}")
+    draw.text((520, 595), "KB 적용 가능 혜택", font=regular, fill=f"#{WARM_GRAY}")
     draw.text((520, 650), "2,000원", font=amount, fill=f"#{GREEN}")
     draw.line((70, 790, 1010, 790), fill="#D8D2C8", width=2)
     draw.text((70, 845), "정책 적용 근거", font=medium, fill=f"#{CHARCOAL}")

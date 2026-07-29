@@ -72,18 +72,40 @@ export const endpoints = {
   replays: () => api<ReplayList>("/api/v1/user/replays"),
   replay: (id: string) => api<ReplayDetail>(`/api/v1/user/replays/${id}`),
   navigator: () => api<NavigatorData>("/api/v1/user/navigator"),
-  places: () =>
+  places: (params?: {
+    lat?: number;
+    lng?: number;
+    radiusM?: number;
+    category?: string;
+  }) => {
+    const search = new URLSearchParams();
+    if (params?.lat !== undefined) search.set("lat", String(params.lat));
+    if (params?.lng !== undefined) search.set("lng", String(params.lng));
+    if (params?.radiusM !== undefined) {
+      search.set("radius_m", String(params.radiusM));
+    }
+    if (params?.category && params.category !== "all") {
+      search.set("category", params.category);
+    }
+    const query = search.size ? `?${search.toString()}` : "";
+    return (
     api<{
       center: { lat: number; lng: number };
+      radius_m: number;
       items: MerchantPlace[];
+      categories: Array<{ code: string; label: string; count: number }>;
+      owned_card_count: number;
+      map_provider: "NAVER_MAPS";
       public_data: {
         source: string;
         integrated_count: number;
         notice: string;
       };
     }>(
-      "/api/v1/user/merchant-map/places",
-    ),
+      `/api/v1/user/merchant-map/places${query}`,
+    )
+    );
+  },
   cards: () => api<{ items: CardSummary[] }>("/api/v1/user/cards"),
   card: (code: string) =>
     api<CardSummary & {

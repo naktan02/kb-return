@@ -16,31 +16,31 @@ const scenarios: Array<{
   code: ScenarioCode;
   friend: StarFriendName;
   title: string;
-  detail: string;
+  introduction: string;
 }> = [
   {
     code: "young_professional",
     friend: "kiki",
     title: "민지 · 20대 여성",
-    detail: "서비스 기획자 · 카페·문화",
+    introduction: "출퇴근길 카페와 간편결제, 주말 문화생활을 즐겨요.",
   },
   {
     code: "family_manager",
     friend: "bibi",
     title: "준호 · 40대 남성",
-    detail: "제조업 팀장 · 마트·교육",
+    introduction: "가족을 위해 마트·교육·주유비를 꼼꼼하게 관리해요.",
   },
   {
     code: "global_nomad",
     friend: "lamu",
-    title: "서연 · 30대 여성",
-    detail: "개발자 · 여행·구독",
+    title: "유진 · 30대 여성",
+    introduction: "출장과 여행이 잦고 글로벌 구독 서비스를 꾸준히 이용해요.",
   },
   {
     code: "active_local",
     friend: "collie",
     title: "영수 · 50대 남성",
-    detail: "카페 운영 · 동네·건강",
+    introduction: "동네 상권의 병원·식당을 자주 찾고 차량 이동이 많아요.",
   },
 ];
 
@@ -107,8 +107,8 @@ export default function LoginPage() {
         <span className="loginEyebrow">KB AI Challenge 2026</span>
         <h1>{loading ? "혜택을 연결할게요." : "바로 살펴볼까요?"}</h1>
         <p>
-          아이디나 비밀번호 없이, 개인정보가 없는 합성 결제내역으로
-          시작합니다.
+          아이디나 비밀번호 없이, 개인정보 입력이 필요 없는 소비 프로필로
+          바로 시작합니다.
         </p>
         <div className="scenarioSelector" role="radiogroup" aria-label="소비 시나리오 선택">
           {scenarios.map((scenario) => (
@@ -127,7 +127,7 @@ export default function LoginPage() {
               />
               <span>
                 <strong>{scenario.title}</strong>
-                <small>{scenario.detail}</small>
+                <small>{scenario.introduction}</small>
               </span>
             </button>
           ))}
@@ -153,7 +153,7 @@ export default function LoginPage() {
         <div className="loginTrust">
           <ShieldCheck size={18} />
           <div>
-            <strong>합성 데이터로 안전하게</strong>
+            <strong>개인정보 입력 없이 안전하게</strong>
             <span>카드번호·계좌번호·비밀번호를 입력받지 않습니다.</span>
           </div>
         </div>

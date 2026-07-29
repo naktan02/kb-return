@@ -26,23 +26,27 @@ export default function CardCatalogPage() {
 
   return (
     <AppShell title="KB 카드 정책 원장" back action={<ShieldCheck size={20} />}>
-      {loading && <LoadingState label="30종 정책을 검증하고 있어요" />}
+      {loading && <LoadingState label="카드 정책 원장을 검증하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="catalogPage">
           <section className="catalogIntro">
             <span>POLICY MASTER · 2026.07.29</span>
             <h1>
-              추천 가능한 카드,
-              <strong>KB국민카드만 30종</strong>
+              추천 가능한
+              <strong>KB국민카드 정책 원장</strong>
             </h1>
             <p>
               전월실적·할인한도·제외조건·연회비를 버전 정책으로 계산합니다.
             </p>
             <div>
               <CheckCircle2 size={17} />
-              <span>신용 20종</span>
-              <span>체크 10종</span>
+              <span>
+                신용 {data.items.filter((card) => card.card_type === "CREDIT").length}종
+              </span>
+              <span>
+                체크 {data.items.filter((card) => card.card_type === "CHECK").length}종
+              </span>
               <span>공식 출처 연결</span>
             </div>
           </section>
@@ -51,9 +55,15 @@ export default function CardCatalogPage() {
             <Filter size={16} aria-hidden="true" />
             {(
               [
-                ["ALL", "전체 30"],
-                ["CREDIT", "신용 20"],
-                ["CHECK", "체크 10"],
+                ["ALL", `전체 ${data.items.length}`],
+                [
+                  "CREDIT",
+                  `신용 ${data.items.filter((card) => card.card_type === "CREDIT").length}`,
+                ],
+                [
+                  "CHECK",
+                  `체크 ${data.items.filter((card) => card.card_type === "CHECK").length}`,
+                ],
               ] as const
             ).map(([value, label]) => (
               <button

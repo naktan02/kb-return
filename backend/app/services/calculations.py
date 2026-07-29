@@ -105,6 +105,7 @@ async def ingest_and_calculate(
         actual_reward_krw=event.actual_reward_krw,
         payment_method=event.payment_method,
         issuer_code=event.issuer_code,
+        card_product_code=event.card_product_code,
         processing_state="RECEIVED",
         payload_hash=digest,
     )

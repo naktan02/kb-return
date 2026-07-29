@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "maplibre-gl/dist/maplibre-gl.css";
 
 @font-face {
   font-family: "KBFG Text";
@@ -1148,6 +1147,7 @@ a {
 
 .progressRing {
   --progress: 0deg;
+  position: relative;
   display: grid;
   width: 94px;
   aspect-ratio: 1;
@@ -1155,6 +1155,7 @@ a {
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(var(--kb-yellow) var(--progress), #494847 0);
+  animation: ringCharge 1.05s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .progressRing::before {
@@ -1926,10 +1927,28 @@ a {
   overflow: hidden;
   font-family: ui-monospace, monospace;
   font-size: 10px;
+  font-weight: 800;
   text-overflow: ellipsis;
 }
 
-.auditPanel a {
+.auditScopeNote {
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--kb-gray);
+  background: rgb(255 255 255 / 62%);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.auditLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.auditLinks a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2144,6 +2163,8 @@ a {
   height: 100%;
   border-radius: inherit;
   background: var(--kb-yellow);
+  transform-origin: left center;
+  animation: benefitCharge 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .meterTrack b {
@@ -2156,6 +2177,7 @@ a {
   background: var(--kb-charcoal);
   box-shadow: 0 2px 7px rgb(0 0 0 / 22%);
   transform: translate(-50%, -50%);
+  animation: markerCharge 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .benefitMeters {
@@ -2214,6 +2236,16 @@ a {
   height: 100%;
   border-radius: inherit;
   background: var(--kb-charcoal);
+  transform-origin: left center;
+  animation: benefitCharge 0.82s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.benefitMeterRows > div:nth-child(2) > i b {
+  animation-delay: 90ms;
+}
+
+.benefitMeterRows > div:nth-child(3) > i b {
+  animation-delay: 180ms;
 }
 
 .navigatorPolicy {
@@ -2256,13 +2288,17 @@ a {
 }
 
 .merchantMap {
+  position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   background: #e6e2d7;
 }
 
-.maplibregl-canvas {
-  filter: saturate(0.35) contrast(0.95) sepia(0.08);
+.naverMapCanvas {
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.72) contrast(0.98);
 }
 
 .merchantMarker {
@@ -2272,20 +2308,88 @@ a {
   padding: 0;
   place-items: center;
   border: 4px solid white;
-  border-radius: 50% 50% 50% 7px;
+  border-radius: 50%;
   color: var(--kb-charcoal);
   background: var(--kb-yellow);
   box-shadow: 0 7px 16px rgb(0 0 0 / 25%);
   font-size: 9px;
   font-weight: 900;
-  transform: rotate(-45deg);
+  transform: translateY(-2px);
   transition: transform 160ms ease;
 }
 
 .merchantMarker.selected {
   color: white;
   background: var(--kb-charcoal);
-  transform: rotate(-45deg) scale(1.18);
+  transform: translateY(-4px) scale(1.18);
+}
+
+.naverUserMarker {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+}
+
+.naverUserMarker span {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(43 121 255 / 18%);
+  animation: locationPulse 1.8s ease-out infinite;
+}
+
+.naverUserMarker i {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #2877f0;
+  box-shadow: 0 2px 8px rgb(25 85 178 / 45%);
+}
+
+@keyframes locationPulse {
+  0% {
+    opacity: 1;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.mapProviderError {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  width: min(270px, calc(100% - 40px));
+  padding: 18px;
+  gap: 5px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 12px 32px rgb(38 38 38 / 15%);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(12px);
+}
+
+.mapProviderError svg {
+  margin: 0 auto 4px;
+  color: #976600;
+}
+
+.mapProviderError strong {
+  font-size: 12px;
+}
+
+.mapProviderError span {
+  color: var(--kb-warm-gray);
+  font-size: 9px;
+  line-height: 1.45;
 }
 
 .mapTopNotice {
@@ -2307,6 +2411,53 @@ a {
 
 .mapTopNotice svg {
   color: var(--kb-positive);
+}
+
+.mapRadiusControl {
+  position: absolute;
+  bottom: 44px;
+  left: 16px;
+  display: flex;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 12%);
+  backdrop-filter: blur(10px);
+}
+
+.mapRadiusControl button {
+  min-width: 42px;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--kb-warm-gray);
+  background: transparent;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.mapRadiusControl button.selected {
+  color: white;
+  background: var(--kb-charcoal);
+}
+
+.mapLocateAction {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+}
+
+.mapLocateAction.active {
+  color: #136dd9;
+  background: #e8f1ff;
 }
 
 .merchantSheet {
@@ -2342,6 +2493,62 @@ a {
 .mapPublicSource span {
   color: var(--kb-gray);
   font-size: 9px;
+}
+
+.mapCategoryRail {
+  display: flex;
+  margin: 18px -18px 12px;
+  padding: 0 18px 6px;
+  gap: 7px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.mapCategoryRail::-webkit-scrollbar {
+  display: none;
+}
+
+.mapCategoryRail button {
+  display: inline-flex;
+  min-width: max-content;
+  height: 37px;
+  padding: 0 12px;
+  align-items: center;
+  gap: 6px;
+  scroll-snap-align: start;
+  border: 1px solid var(--kb-line);
+  border-radius: 999px;
+  color: var(--kb-gray);
+  background: white;
+}
+
+.mapCategoryRail button.selected {
+  border-color: var(--kb-charcoal);
+  color: white;
+  background: var(--kb-charcoal);
+}
+
+.mapCategoryRail strong {
+  font-size: 10px;
+}
+
+.mapCategoryRail span {
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--kb-warm-gray);
+  background: #eeeae1;
+  font-size: 8px;
+  font-weight: 900;
+}
+
+.mapCategoryRail button.selected span {
+  color: var(--kb-charcoal);
+  background: var(--kb-yellow);
 }
 
 .sheetHandle {
@@ -2415,6 +2622,31 @@ a {
 .merchantScroller button.selected {
   border-color: var(--kb-charcoal);
   box-shadow: inset 0 0 0 1px var(--kb-charcoal);
+}
+
+.mapEmpty {
+  display: grid;
+  margin: 20px 0 8px;
+  padding: 30px 18px;
+  place-items: center;
+  gap: 6px;
+  border-radius: 18px;
+  background: var(--kb-ivory);
+  text-align: center;
+}
+
+.mapEmpty svg {
+  margin-bottom: 4px;
+  color: var(--kb-warm-gray);
+}
+
+.mapEmpty strong {
+  font-size: 12px;
+}
+
+.mapEmpty span {
+  color: var(--kb-warm-gray);
+  font-size: 9px;
 }
 
 .merchantDistance,
@@ -2882,6 +3114,8 @@ a {
   height: 100%;
   border-radius: inherit;
   background: var(--kb-yellow);
+  transform-origin: left center;
+  animation: benefitCharge 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .cohortTrack b {
@@ -2898,6 +3132,7 @@ a {
   box-shadow: 0 5px 12px rgb(0 0 0 / 15%);
   font-size: 9px;
   transform: translate(-50%, -50%);
+  animation: markerCharge 1.02s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .cohortFeature > p {
@@ -2939,6 +3174,70 @@ a {
   display: block;
   height: 100%;
   background: var(--kb-yellow);
+  transform-origin: left center;
+  animation: benefitCharge 0.86s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.categoryReport > div:nth-of-type(2) > i b {
+  animation-delay: 80ms;
+}
+
+.categoryReport > div:nth-of-type(3) > i b {
+  animation-delay: 160ms;
+}
+
+.categoryReport > div:nth-of-type(4) > i b {
+  animation-delay: 240ms;
+}
+
+@property --progress {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ringCharge {
+  from {
+    --progress: 0deg;
+    filter: saturate(0.55);
+    transform: scale(0.88);
+  }
+  72% {
+    transform: scale(1.045);
+  }
+  to {
+    filter: saturate(1);
+    transform: scale(1);
+  }
+}
+
+@keyframes benefitCharge {
+  from {
+    filter: saturate(0.55);
+    transform: scaleX(0);
+  }
+  78% {
+    filter: saturate(1.2);
+  }
+  to {
+    filter: saturate(1);
+    transform: scaleX(1);
+  }
+}
+
+@keyframes markerCharge {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.35);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 .categoryReport > div strong,
@@ -3317,7 +3616,7 @@ a {
   display: grid;
   grid-template-columns: 43px minmax(0, 1fr);
   align-items: center;
-  min-height: 72px;
+  min-height: 92px;
   padding: 8px 9px;
   gap: 8px;
   overflow: hidden;
@@ -3356,21 +3655,23 @@ a {
   gap: 4px;
 }
 
-.scenarioSelector strong,
-.scenarioSelector small {
+.scenarioSelector strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .scenarioSelector strong {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 
 .scenarioSelector small {
   color: var(--kb-warm-gray);
-  font-size: 8px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
 }
 
 .scenarioSelector > button.selected small {

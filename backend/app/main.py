@@ -17,6 +17,7 @@ from sqlalchemy import text
 from app.api.router import router
 from app.core.config import get_settings
 from app.domain.catalog import get_catalog
+from app.domain.comparison_catalog import get_comparison_catalog
 from app.infrastructure.db import SessionLocal, engine
 from app.infrastructure.models import Base
 from app.services.policies import synchronize_catalog
@@ -136,15 +137,19 @@ async def ready() -> JSONResponse:
                 "database": "ok",
                 "card_policy_count": len(get_catalog().cards),
                 "policy_snapshot": get_catalog().snapshot_id,
+                "comparison_card_count": len(get_comparison_catalog().cards),
+                "comparison_snapshot": get_comparison_catalog().snapshot_id,
+                "map_provider": {
+                    "name": "NAVER_MAPS",
+                    "configured": bool(settings.naver_maps_client_id),
+                },
                 "synthetic_activity": {
                     "enabled": settings.synthetic_activity_enabled,
                     "scenario_count": len(SCENARIOS),
                     "interval_seconds": settings.synthetic_activity_interval_seconds,
                     "ai_selector": (
                         "LLM_JSON_SCHEMA"
-                        if settings.llm_enabled
-                        and settings.llm_base_url
-                        and settings.llm_model
+                        if settings.llm_enabled and settings.llm_base_url and settings.llm_model
                         else "LOCAL_CONTEXT_MODEL"
                     ),
                 },

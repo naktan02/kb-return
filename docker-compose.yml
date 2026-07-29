@@ -25,6 +25,8 @@ x-backend-environment: &backend-environment
   KOMSCO_SYNC_EMD_CODES: ${KOMSCO_SYNC_EMD_CODES:-11680108}
   KOMSCO_SYNC_PER_PAGE: ${KOMSCO_SYNC_PER_PAGE:-500}
   KOMSCO_SYNC_MAX_PAGES: ${KOMSCO_SYNC_MAX_PAGES:-20}
+  NAVER_MAPS_CLIENT_ID: ${NAVER_MAPS_CLIENT_ID:-}
+  NAVER_MAPS_CLIENT_SECRET: ${NAVER_MAPS_CLIENT_SECRET:-}
 
 services:
   postgres:
@@ -136,6 +138,8 @@ services:
   web:
     build:
       context: ./frontend
+      args:
+        NEXT_PUBLIC_NAVER_MAPS_CLIENT_ID: ${NAVER_MAPS_CLIENT_ID:-}
     restart: unless-stopped
     mem_limit: 384m
     memswap_limit: 512m

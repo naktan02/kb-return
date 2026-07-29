@@ -7,6 +7,7 @@ from uuid import uuid4
 import pytest
 
 from app.core.config import Settings
+from app.domain.comparison_catalog import get_comparison_catalog
 from app.services import llm_gateway
 from app.services.llm_gateway import choose_synthetic_activity
 from app.services.synthetic_activity import (
@@ -20,14 +21,27 @@ from app.services.synthetic_activity import (
 def test_four_scenarios_have_mixed_realistic_card_portfolios() -> None:
     assert len(SCENARIOS) == 4
     assert len(public_scenarios()) == 4
+    assert SCENARIOS["global_nomad"].display_name == "이유진"
+    comparison_catalog = get_comparison_catalog()
+    assert len(comparison_catalog.cards) == 8
+    assert {card.issuer_code for card in comparison_catalog.cards} == {
+        "SAMSUNG_CARD",
+        "SHINHAN_CARD",
+    }
     for scenario in SCENARIOS.values():
         assert scenario.age_band
         assert scenario.gender
         assert scenario.job
         assert scenario.preferences
+        assert scenario.lifestyle_summary.endswith(("요.", "아요.", "어요."))
         assert len(scenario.activities) >= 6
         assert sum(instrument.is_kb for instrument in scenario.instruments) == 2
         assert sum(not instrument.is_kb for instrument in scenario.instruments) == 2
+        assert all(
+            instrument.product_code in comparison_catalog.by_code
+            for instrument in scenario.instruments
+            if not instrument.is_kb
+        )
 
 
 def test_synthetic_events_rotate_kb_and_comparison_cards() -> None:
@@ -46,7 +60,7 @@ def test_synthetic_events_rotate_kb_and_comparison_cards() -> None:
     ]
 
     assert {event.source_system for event in events} == {SYNTHETIC_SOURCE_SYSTEM}
-    assert [event.issuer_code.startswith("KB-") for event in events] == [
+    assert [event.issuer_code == "KB_CARD" for event in events] == [
         False,
         True,
         False,

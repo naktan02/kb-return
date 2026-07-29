@@ -50,11 +50,13 @@ export default function ReplayPage() {
             <span>{dateLabel(data.transaction.occurred_at)}</span>
             <h1>{data.transaction.merchant_name}</h1>
             <strong>{won(data.transaction.amount_krw)}</strong>
-            <small>타사 카드 · 승인 완료</small>
+            <small>
+              {data.transaction.origin_card.display_name} · 승인 완료
+            </small>
           </section>
 
           <div className="replayConnector">
-            <span>동일 거래를 KB국민카드로 다시 계산</span>
+            <span>거래시점 KB국민카드 정책 대사 결과</span>
             <ArrowDown size={19} />
           </div>
 
@@ -67,7 +69,7 @@ export default function ReplayPage() {
             <span className="benefitRevealLabel">되돌릴 수 있었던 혜택</span>
             <strong>+{won(data.candidates[0].missed_benefit_krw)}</strong>
             <p>
-              실제 혜택 {won(data.transaction.actual_reward_krw)} → KB 예상 혜택{" "}
+              실제 혜택 {won(data.transaction.actual_reward_krw)} → KB 정책 적용 혜택{" "}
               {won(data.candidates[0].expected_benefit_krw)}
             </p>
           </motion.section>
@@ -87,7 +89,7 @@ export default function ReplayPage() {
               <p>
                 연회비를 제외해도 연간{" "}
                 <strong>{won(data.candidates[0].annual_net_benefit_krw)}</strong>{" "}
-                순혜택을 기대할 수 있어요.
+                연간 순혜택으로 산정됐어요.
               </p>
               <div className="tagRow">
                 {data.candidates[0].tags.map((tag) => (
@@ -142,6 +144,10 @@ export default function ReplayPage() {
             <div className="auditPanel">
               <dl>
                 <div>
+                  <dt>정책 기준일</dt>
+                  <dd>2026.07.29</dd>
+                </div>
+                <div>
                   <dt>정책 버전</dt>
                   <dd>{data.candidates[0].policy_version}</dd>
                 </div>
@@ -157,14 +163,34 @@ export default function ReplayPage() {
                   <dt>결과 해시</dt>
                   <dd>{data.output_hash.slice(0, 18)}…</dd>
                 </div>
+                <div>
+                  <dt>원 결제수단</dt>
+                  <dd>{data.transaction.origin_card.display_name}</dd>
+                </div>
               </dl>
-              <a
-                href={data.candidates[0].source_url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                KB국민카드 공식 정책 원문 <ExternalLink size={14} />
-              </a>
+              <p className="auditScopeNote">
+                타사 혜택은 추정하지 않고 승인 원장의 실제 수혜액만 사용합니다.
+                상품명은 고객 본인의 결제 상세에서만 표시합니다.
+              </p>
+              <div className="auditLinks">
+                <a
+                  href={data.candidates[0].source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  추천 카드 공식 상품 안내 <ExternalLink size={14} />
+                </a>
+                {data.transaction.origin_card.source_url &&
+                  data.transaction.origin_card.issuer_code !== "KB_CARD" && (
+                    <a
+                      href={data.transaction.origin_card.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      원 결제수단 공식 상품 안내 <ExternalLink size={14} />
+                    </a>
+                  )}
+              </div>
             </div>
           )}
 

@@ -96,6 +96,7 @@ class PaymentTransactionEvent(Base):
     actual_reward_krw: Mapped[int | None] = mapped_column(BigInteger)
     payment_method: Mapped[str] = mapped_column(String(30))
     issuer_code: Mapped[str] = mapped_column(String(30))
+    card_product_code: Mapped[str | None] = mapped_column(String(50))
     processing_state: Mapped[str] = mapped_column(String(30), default="RECEIVED")
     payload_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

@@ -32,6 +32,7 @@ class PaymentEventIn(BaseModel):
     actual_reward_krw: int | None = None
     payment_method: str = Field(default="OTHER_CARD", max_length=30)
     issuer_code: str = Field(default="OTHER", max_length=30)
+    card_product_code: str | None = Field(default=None, max_length=50)
 
     @field_validator("amount_krw")
     @classmethod

@@ -85,9 +85,7 @@ def local_contextual_activity_decision(
         score += 0.62 if index == exploration_index else 0
         score += (len(activities) - index) * 0.0001
         scores.append((index, score, preference_match, time_match))
-    chosen_index, chosen_score, preference_match, time_match = max(
-        scores, key=lambda item: item[1]
-    )
+    chosen_index, chosen_score, preference_match, time_match = max(scores, key=lambda item: item[1])
     denominator = sum(math.exp(item[1]) for item in scores)
     confidence = math.exp(chosen_score) / denominator
     if preference_match and time_match:
@@ -121,12 +119,7 @@ async def choose_synthetic_activity(
         sequence=sequence,
         hour_kst=hour_kst,
     )
-    if not (
-        settings.llm_enabled
-        and settings.llm_base_url
-        and settings.llm_model
-        and activities
-    ):
+    if not (settings.llm_enabled and settings.llm_base_url and settings.llm_model and activities):
         return fallback
 
     schema = {
@@ -196,9 +189,7 @@ async def choose_synthetic_activity(
         body = response.json()
         content = body["choices"][0]["message"]["content"]
         if isinstance(content, list):
-            content = "".join(
-                part.get("text", "") for part in content if isinstance(part, dict)
-            )
+            content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
         choice = ActivityChoice.model_validate_json(content)
         if choice.activity_index >= len(activities):
             return fallback

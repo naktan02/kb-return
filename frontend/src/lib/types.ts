@@ -23,6 +23,7 @@ export type DemoSession = {
     owned_cards: string[];
     payment_portfolio: Array<{
       issuer_code: string;
+      product_code: string;
       label: string;
       is_kb: boolean;
     }>;
@@ -30,6 +31,17 @@ export type DemoSession = {
     synthetic_activity_enabled: boolean;
   };
   first_replay_id: string;
+};
+
+export type OriginCard = {
+  issuer_code: string;
+  issuer_name: string;
+  product_code: string | null;
+  product_name: string | null;
+  display_name: string;
+  disclosure_scope: "CUSTOMER_OWNED_TRANSACTION";
+  benefits_inferred: false;
+  source_url: string | null;
 };
 
 export type ReplayListItem = {
@@ -41,6 +53,8 @@ export type ReplayListItem = {
   amount_krw: number;
   actual_reward_krw: number | null;
   issuer_code: string;
+  card_product_code: string | null;
+  origin_card: OriginCard;
   source_system: string;
   synthetic: boolean;
   comparison_available: boolean;
@@ -101,6 +115,8 @@ export type ReplayDetail = {
     amount_krw: number;
     actual_reward_krw: number | null;
     issuer_code: string;
+    card_product_code: string | null;
+    origin_card: OriginCard;
     state: string;
   };
   comparison_available: boolean;

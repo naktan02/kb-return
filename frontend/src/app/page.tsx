@@ -105,8 +105,8 @@ export default function LandingPage() {
             <RisingLine text="되돌려요." line={3} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            타사 카드 결제와 30종 KB국민카드 정책을 같은 기준으로 재생해,
-            다음 결제까지 정확하게 안내합니다.
+            승인 원장의 실제 수혜액과 거래시점 KB국민카드 정책을 대사해,
+            놓친 혜택과 다음 결제수단을 정확하게 안내합니다.
           </p>
           <div className="heroActions">
             <button
@@ -120,7 +120,7 @@ export default function LandingPage() {
           </div>
           <p className="syntheticNotice">
             <Fingerprint size={14} />
-            개인정보 없는 합성 결제내역으로 체험합니다.
+            개인정보 입력 없이 구성된 소비 프로필로 바로 시작합니다.
           </p>
         </motion.div>
 
@@ -141,7 +141,7 @@ export default function LandingPage() {
           >
             <span>이번 결제에서</span>
             <strong>+2,000원</strong>
-            <small>돌려받을 수 있었어요</small>
+            <small>거래시점 추가 혜택</small>
           </motion.div>
           <StarFriend
             friend="kiki"
@@ -173,7 +173,7 @@ export default function LandingPage() {
         </div>
 
         <div className="heroProof">
-          <span>정책 30종</span>
+          <span>정책 원장 버전관리</span>
           <span>계산근거 100%</span>
           <span>실제 혜택 원장 비교</span>
         </div>
@@ -197,7 +197,7 @@ export default function LandingPage() {
           </div>
           <RotateCcw className="momentArrow" />
           <div className="momentBetter">
-            <span>KB국민카드였다면</span>
+            <span>KB 정책 적용 혜택</span>
             <strong>2,000원</strong>
           </div>
         </div>
@@ -243,7 +243,7 @@ export default function LandingPage() {
           >
             <span>02</span>
             <RotateCcw />
-            <h3>30종 정책 재생</h3>
+            <h3>정책 기준시점 대사</h3>
             <p>실적, 한도, 제외조건과 정책 기준시점을 순서대로 반영합니다.</p>
           </motion.article>
           <motion.article

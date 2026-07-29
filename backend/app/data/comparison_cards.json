@@ -1,0 +1,98 @@
+[
+  {
+    "code": "SAMSUNG_TAPTAP",
+    "issuer_code": "SAMSUNG_CARD",
+    "issuer_name": "삼성카드",
+    "product_name": "삼성카드 taptap O",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.samsungcard.com/home/card/cardinfo/PGHPPCCCardCardinfoDetails001?code=AAP1483",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SAMSUNG_ID_ON",
+    "issuer_code": "SAMSUNG_CARD",
+    "issuer_name": "삼성카드",
+    "product_name": "삼성 iD ON 카드",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.samsungcard.com/personal/card/showroom/UHPPCA0212M0.jsp?click=cardfinder_bottom_id",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SAMSUNG_ID_GLOBAL",
+    "issuer_code": "SAMSUNG_CARD",
+    "issuer_name": "삼성카드",
+    "product_name": "삼성 iD GLOBAL 카드",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.samsungcard.com/home/card/apply/PGHPPCPCardApplyNewGeneral001?bgdAlncPdC=AAP1824",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SAMSUNG_ID_ALL",
+    "issuer_code": "SAMSUNG_CARD",
+    "issuer_name": "삼성카드",
+    "product_name": "삼성 iD ALL 카드",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.samsungcard.com/personal/card/showroom/UHPPCA0212M0.jsp?click=cardfinder_bottom_id",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SHINHAN_DEEP",
+    "issuer_code": "SHINHAN_CARD",
+    "issuer_name": "신한카드",
+    "product_name": "신한카드 Deep Dream",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1214145_2207.html",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SHINHAN_MRLIFE",
+    "issuer_code": "SHINHAN_CARD",
+    "issuer_name": "신한카드",
+    "product_name": "신한카드 Mr.Life",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1187937_2207.html",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SHINHAN_PLY",
+    "issuer_code": "SHINHAN_CARD",
+    "issuer_name": "신한카드",
+    "product_name": "신한카드 플리",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1216829_2207.html",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  },
+  {
+    "code": "SHINHAN_DEEP_OIL",
+    "issuer_code": "SHINHAN_CARD",
+    "issuer_name": "신한카드",
+    "product_name": "신한카드 Deep Oil",
+    "card_type": "CREDIT",
+    "product_status": "ACTIVE",
+    "policy_basis_date": "2026-07-29",
+    "source_checked_at": "2026-07-29",
+    "source_url": "https://www.shinhancard.com/pconts/html/card/apply/credit/1188274_2207.html",
+    "comparison_mode": "ACTUAL_REWARD_LEDGER_ONLY"
+  }
+]

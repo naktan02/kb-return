@@ -68,7 +68,7 @@ function downloadCardNews(report: Report) {
   context.fillText(report.character.message, 130, 940);
   context.fillStyle = "#6b6963";
   context.font = "400 24px 'KBFG Text', sans-serif";
-  context.fillText("합성 소비데이터 기반 데모 · 실제 발급 전 상품설명서 확인", 80, 1250);
+  context.fillText("개인정보 입력 없는 소비 프로필 · 발급 전 상품설명서 확인", 80, 1250);
   const link = document.createElement("a");
   link.download = `KB-ReTurn-${report.year_month}-cardnews.png`;
   link.href = canvas.toDataURL("image/png");
