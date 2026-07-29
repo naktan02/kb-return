@@ -9,10 +9,13 @@ def test_cohort_benefit_positions_cover_age_gender_and_all_customers() -> None:
         "ALL_CUSTOMERS",
     ]
     assert all(item["available"] for item in cohorts)
-    assert all(item["simulation_count"] >= 1_000 for item in cohorts)
+    assert all(item["source_observation_count"] == 10_825 for item in cohorts)
     assert all(1 <= item["percentile"] <= 99 for item in cohorts)
     assert all(item["estimated"] is True for item in cohorts)
-    assert all(item["method"] == "PUBLIC_DATA_POLICY_REPLAY" for item in cohorts)
+    assert all(
+        item["method"] == "OFFICIAL_AGGREGATE_POLICY_CALIBRATION"
+        for item in cohorts
+    )
 
 
 def test_better_capture_rate_always_improves_estimated_position() -> None:

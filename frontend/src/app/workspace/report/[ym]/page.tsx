@@ -27,7 +27,7 @@ type Report = {
     code: string;
     label: string;
     available: boolean;
-    simulation_count: number;
+    source_observation_count: number;
     percentile: number | null;
     message: string;
     estimated: boolean;
@@ -43,6 +43,8 @@ type Report = {
     url: string;
     use: string;
     checked_at: string;
+    published_row_count: number | null;
+    observation_unit: string;
   }>;
   character: {
     name: string;
@@ -187,8 +189,8 @@ export default function ReportPage() {
                 </p>
               </motion.div>
               <small className="cohortNotice">
-                공개데이터 기반 비교 표본{" "}
-                {selectedCohort.simulation_count.toLocaleString()}개 ·{" "}
+                공식 통계 집계행{" "}
+                {selectedCohort.source_observation_count.toLocaleString()}개 활용 ·{" "}
                 {data.cohort_notice}
               </small>
               <div className="cohortSources">

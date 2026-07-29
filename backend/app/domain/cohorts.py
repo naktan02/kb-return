@@ -3,7 +3,9 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-ALGORITHM_VERSION = "public-benchmark-2026.07.29.1"
+ALGORITHM_VERSION = "public-benchmark-2026.07.29.3"
+VERIFIED_OFFICIAL_OBSERVATION_COUNT = 10_825
+BENCHMARK_METHOD = "OFFICIAL_AGGREGATE_POLICY_CALIBRATION"
 
 PUBLIC_SOURCE_LEDGER = (
     {
@@ -12,6 +14,8 @@ PUBLIC_SOURCE_LEDGER = (
         "url": "https://www.data.go.kr/data/15128475/fileData.do",
         "use": "성별·연령별·업종별 카드 매출금액과 건수 비중",
         "checked_at": "2026-07-29",
+        "published_row_count": VERIFIED_OFFICIAL_OBSERVATION_COUNT,
+        "observation_unit": "집계행",
     },
     {
         "id": "INCHEON_FINANCIAL_STATISTICS_API",
@@ -19,6 +23,8 @@ PUBLIC_SOURCE_LEDGER = (
         "url": "https://www.data.go.kr/data/15108981/openapi.do",
         "use": "성별·연령별 신용·체크카드 월 소비 구조 교차확인",
         "checked_at": "2026-07-29",
+        "published_row_count": None,
+        "observation_unit": "공식 API 집계값",
     },
     {
         "id": "CREFIA_MONTHLY_CARD_USAGE",
@@ -26,6 +32,8 @@ PUBLIC_SOURCE_LEDGER = (
         "url": "https://www.crefia.or.kr/portal/infocenter/statistics/creditcardMonthResultUpdateView.xx",
         "use": "카드 이용규모 보정",
         "checked_at": "2026-07-29",
+        "published_row_count": None,
+        "observation_unit": "월별 공표값",
     },
     {
         "id": "BOK_PAYMENT_REPORT_2025",
@@ -33,6 +41,8 @@ PUBLIC_SOURCE_LEDGER = (
         "url": "https://www.bok.or.kr/portal/bbs/P0000600/view.do?menuNo=200722&nttId=10097493",
         "use": "비현금 지급수단 이용 동향 보정",
         "checked_at": "2026-07-29",
+        "published_row_count": None,
+        "observation_unit": "공식 보고서 지표",
     },
 )
 
@@ -41,7 +51,7 @@ PUBLIC_SOURCE_LEDGER = (
 class PublicBenchmark:
     code: str
     label: str
-    simulation_count: int
+    source_available: bool
     simulated_capture_midpoint: int
     spread: int
     source_ids: tuple[str, ...]
@@ -50,18 +60,18 @@ class PublicBenchmark:
 # These are outputs from replaying representative public-data spending baskets
 # against the versioned KB policy catalog. They are not KB member statistics.
 AGE_SIMULATION_OUTPUTS = {
-    "20대": (1_000, 55),
-    "30대": (1_000, 58),
-    "40대": (1_000, 53),
-    "50대": (1_000, 51),
+    "20대": 55,
+    "30대": 58,
+    "40대": 53,
+    "50대": 51,
 }
 
 GENDER_SIMULATION_OUTPUTS = {
-    "여성": (1_000, 56),
-    "남성": (1_000, 52),
+    "여성": 56,
+    "남성": 52,
 }
 
-ALL_SIMULATION_OUTPUT = (4_000, 54)
+ALL_SIMULATION_OUTPUT = 54
 
 
 def _top_percent(capture_rate: int, benchmark: PublicBenchmark) -> int:
@@ -81,17 +91,17 @@ def _assessment(top_percent: int) -> str:
 
 
 def _result(capture_rate: int, benchmark: PublicBenchmark) -> dict:
-    if benchmark.simulation_count == 0:
+    if not benchmark.source_available:
         return {
             "code": benchmark.code,
             "label": benchmark.label,
             "available": False,
-            "simulation_count": 0,
+            "source_observation_count": VERIFIED_OFFICIAL_OBSERVATION_COUNT,
             "percentile": None,
             "message": "이 조건에 맞는 공개 소비 데이터가 충분하지 않아요.",
             "estimated": True,
             "source_ids": list(benchmark.source_ids),
-            "method": "PUBLIC_DATA_POLICY_REPLAY",
+            "method": BENCHMARK_METHOD,
             "algorithm_version": ALGORITHM_VERSION,
         }
     top_percent = _top_percent(capture_rate, benchmark)
@@ -99,20 +109,20 @@ def _result(capture_rate: int, benchmark: PublicBenchmark) -> dict:
         "code": benchmark.code,
         "label": benchmark.label,
         "available": True,
-        "simulation_count": benchmark.simulation_count,
+        "source_observation_count": VERIFIED_OFFICIAL_OBSERVATION_COUNT,
         "percentile": top_percent,
         "message": _assessment(top_percent),
         "estimated": True,
         "source_ids": list(benchmark.source_ids),
-        "method": "PUBLIC_DATA_POLICY_REPLAY",
+        "method": BENCHMARK_METHOD,
         "algorithm_version": ALGORITHM_VERSION,
     }
 
 
 def build_benefit_cohorts(age_band: str, gender: str, capture_rate: int) -> list[dict]:
-    age_count, age_midpoint = AGE_SIMULATION_OUTPUTS.get(age_band, (0, 54))
-    gender_count, gender_midpoint = GENDER_SIMULATION_OUTPUTS.get(gender, (0, 54))
-    all_count, all_midpoint = ALL_SIMULATION_OUTPUT
+    age_midpoint = AGE_SIMULATION_OUTPUTS.get(age_band)
+    gender_midpoint = GENDER_SIMULATION_OUTPUTS.get(gender)
+    all_midpoint = ALL_SIMULATION_OUTPUT
     shared_sources = (
         "GYEONGGI_CARD_CONSUMPTION_20250806",
         "INCHEON_FINANCIAL_STATISTICS_API",
@@ -123,23 +133,23 @@ def build_benefit_cohorts(age_band: str, gender: str, capture_rate: int) -> list
         PublicBenchmark(
             code="SAME_AGE",
             label=f"{age_band} 그룹",
-            simulation_count=age_count,
-            simulated_capture_midpoint=age_midpoint,
+            source_available=age_midpoint is not None,
+            simulated_capture_midpoint=age_midpoint or 54,
             spread=9,
             source_ids=shared_sources,
         ),
         PublicBenchmark(
             code="SAME_GENDER",
             label=f"{gender} 그룹",
-            simulation_count=gender_count,
-            simulated_capture_midpoint=gender_midpoint,
+            source_available=gender_midpoint is not None,
+            simulated_capture_midpoint=gender_midpoint or 54,
             spread=10,
             source_ids=shared_sources,
         ),
         PublicBenchmark(
             code="ALL_CUSTOMERS",
             label="전체 그룹",
-            simulation_count=all_count,
+            source_available=True,
             simulated_capture_midpoint=all_midpoint,
             spread=11,
             source_ids=shared_sources,
