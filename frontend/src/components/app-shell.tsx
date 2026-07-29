@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getToken, startDemo } from "@/lib/api";
 import { KBBrand, StarFriend } from "./brand";
 import { LoadingState } from "./loading";
@@ -33,6 +33,11 @@ const nav = [
   { href: "/workspace/map", label: "지도", icon: MapPinned },
   { href: "/workspace/coach", label: "코치", icon: Bot },
 ];
+
+// 탭을 누른 직후 화면이 번쩍 바뀌지 않도록 서비스가 다음 화면을 준비하는
+// 짧은 시간을 의도적으로 보여준다. 체감 지연이 되지 않는 범위에서 모션을 읽을
+// 수 있는 길이로 고정해 빠른 API 응답에서도 전환 경험을 동일하게 만든다.
+const TAB_TRANSITION_DELAY_MS = 720;
 
 export function AppShell({
   children,
@@ -50,6 +55,8 @@ export function AppShell({
   const [ready, setReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [showCoachNudge, setShowCoachNudge] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const tabTransitionTimer = useRef<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,9 +96,29 @@ export function AppShell({
     return () => window.clearTimeout(timer);
   }, [pathname, ready]);
 
+  useEffect(
+    () => () => {
+      if (tabTransitionTimer.current !== null) {
+        window.clearTimeout(tabTransitionTimer.current);
+      }
+    },
+    [],
+  );
+
   const dismissCoachNudge = () => {
     coachNudgeDismissedForPageLoad = true;
     setShowCoachNudge(false);
+  };
+
+  const moveToTab = (href: string) => {
+    if (href === pathname || pendingHref) return;
+
+    setShowCoachNudge(false);
+    setPendingHref(href);
+    tabTransitionTimer.current = window.setTimeout(() => {
+      tabTransitionTimer.current = null;
+      router.push(href);
+    }, TAB_TRANSITION_DELAY_MS);
   };
 
   if (!ready) {
@@ -107,7 +134,7 @@ export function AppShell({
             </button>
           </div>
         ) : (
-          <LoadingState label="안전하게 서비스에 연결하고 있어요" />
+          <LoadingState label="KB Re:Turn에 안전하게 연결하고 있어요" />
         )}
       </main>
     );
@@ -150,6 +177,21 @@ export function AppShell({
       </AnimatePresence>
 
       <AnimatePresence>
+        {pendingHref && (
+          <motion.div
+            className="tabTransitionLoading"
+            aria-busy="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <LoadingState label="KB Re:Turn이 다음 혜택을 찾아주고 있어요" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {showCoachNudge && (
           <motion.aside
             className="coachNudge"
@@ -176,7 +218,7 @@ export function AppShell({
                 }}
               >
                 <span>어떤 카드가 좋을까요?</span>
-                <strong>비비와 같이 골라 보기</strong>
+                <strong>KB Re:Turn과 같이 골라 보기</strong>
               </button>
               <button
                 type="button"
@@ -195,6 +237,7 @@ export function AppShell({
         {nav.map((item) => {
           const Icon = item.icon;
           const active =
+            pendingHref === item.href ||
             pathname === item.href ||
             (item.href === "/workspace/replays" && pathname.startsWith("/workspace/replay/"));
           return (
@@ -202,7 +245,8 @@ export function AppShell({
               type="button"
               className={active ? "active" : ""}
               key={item.href}
-              onClick={() => router.push(item.href)}
+              onClick={() => moveToTab(item.href)}
+              disabled={pendingHref !== null}
               aria-current={active ? "page" : undefined}
             >
               <Icon size={21} strokeWidth={active ? 2.4 : 1.8} />

@@ -41,7 +41,9 @@ export default function NavigatorPage() {
 
   return (
     <AppShell title="다음 달 혜택 챙기기" action={<Target size={20} />}>
-      {loading && <LoadingState label="키키가 카드별 혜택을 살펴보고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 카드별 혜택을 살펴보고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="navigatorPage">

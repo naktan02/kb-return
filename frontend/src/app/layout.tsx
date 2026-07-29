@@ -16,7 +16,10 @@ export const metadata: Metadata = {
   applicationName: "KB Re:Turn",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },
-  icons: [{ rel: "icon", url: "/brand/kb-symbol.jpg" }],
+  icons: {
+    icon: [{ url: "/favicon.ico", type: "image/x-icon" }],
+    shortcut: ["/favicon.ico"],
+  },
 };
 
 export const viewport: Viewport = {

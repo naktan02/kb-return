@@ -32,7 +32,9 @@ export default function CardCatalogPage() {
 
   return (
     <AppShell title="KB 카드 둘러보기" back action={<ShieldCheck size={20} />}>
-      {loading && <LoadingState label="카드 혜택 정보를 확인하고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 카드 혜택을 확인하고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="catalogPage">

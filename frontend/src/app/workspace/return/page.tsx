@@ -42,7 +42,9 @@ export default function ReturnHome() {
 
   return (
     <AppShell action={<Bell size={20} />}>
-      {loading && <LoadingState label="비비가 이번 달 혜택을 모으고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 이번 달 혜택을 모으고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="returnPage">
@@ -103,7 +105,7 @@ export default function ReturnHome() {
           >
             <div className="todayBriefingHead">
               <span>오늘은 어떤 혜택을 챙겨 볼까요?</span>
-              <small>비비가 먼저 골라 왔어요</small>
+              <small>KB Re:Turn이 먼저 골라 왔어요</small>
             </div>
             <button
               className="todayBriefingPrimary"
@@ -208,7 +210,7 @@ export default function ReturnHome() {
             <Sparkles size={22} />
             <h2>다음 달 혜택도 같이 준비해 볼까요?</h2>
             <button type="button" onClick={() => router.push("/workspace/coach")}>
-              비비와 계획 세우기
+              KB Re:Turn과 계획 세우기
             </button>
           </section>
         </div>

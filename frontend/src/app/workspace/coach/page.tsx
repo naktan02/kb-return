@@ -67,11 +67,11 @@ export default function CoachPage() {
   }
 
   return (
-    <AppShell title="비비의 혜택 코치" action={<Bot size={20} />}>
+    <AppShell title="KB Re:Turn 혜택 코치" action={<Bot size={20} />}>
       <div className="coachPage">
         <section className="coachIntro">
           <div>
-            <span>비비와 함께 카드 골라 보기</span>
+            <span>KB Re:Turn과 함께 카드 골라 보기</span>
             <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
             <p>어떤 카드가 좋을지 같이 골라 볼게요.</p>
           </div>
@@ -103,7 +103,7 @@ export default function CoachPage() {
             <span>{prompt.length}/600</span>
             <button type="submit" disabled={loading}>
               {loading ? <Sparkles size={19} /> : <Send size={19} />}
-              {loading ? "비비가 생각하는 중" : "같이 골라 보기"}
+              {loading ? "KB Re:Turn이 생각하는 중" : "같이 골라 보기"}
             </button>
           </div>
         </form>

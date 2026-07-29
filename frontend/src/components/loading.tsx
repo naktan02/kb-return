@@ -4,7 +4,11 @@
  */
 import { StarFriend } from "./brand";
 
-export function LoadingState({ label = "받을 수 있는 혜택을 찾고 있어요" }: { label?: string }) {
+export function LoadingState({
+  label = "KB Re:Turn이 받을 수 있는 혜택을 찾고 있어요",
+}: {
+  label?: string;
+}) {
   return (
     <div className="loadingState" role="status">
       <div className="loadingOrbit">

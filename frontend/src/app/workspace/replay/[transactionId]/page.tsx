@@ -70,7 +70,9 @@ export default function ReplayPage() {
 
   return (
     <AppShell title="결제 속 혜택 찾기" back>
-      {loading && <LoadingState label="비비가 결제 속 숨은 혜택을 찾고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 결제 속 숨은 혜택을 찾고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && data.candidates[0] && (
         <div className="replayDetailPage">
@@ -94,7 +96,7 @@ export default function ReplayPage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.16 }}
           >
-            <span className="benefitRevealLabel">비비가 찾아낸 혜택</span>
+            <span className="benefitRevealLabel">KB Re:Turn이 찾아낸 혜택</span>
             <strong>+{won(data.candidates[0].missed_benefit_krw)}</strong>
             <p>
               실제 혜택 {won(data.transaction.actual_reward_krw)} → KB카드 이용 시 혜택{" "}
@@ -176,7 +178,7 @@ export default function ReplayPage() {
             </span>
             <div>
               <strong>왜 이 카드일까요?</strong>
-              <small>비비가 찾은 이유를 같이 살펴봐요</small>
+              <small>KB Re:Turn이 찾은 이유를 같이 살펴봐요</small>
             </div>
             <ChevronDown size={19} />
           </button>
@@ -197,7 +199,7 @@ export default function ReplayPage() {
                 <div className="reasonSheetHandle" aria-hidden="true" />
                 <header>
                   <div>
-                    <span>비비가 찾은 이유</span>
+                    <span>KB Re:Turn이 찾은 이유</span>
                     <h2 id="reason-sheet-title">
                       {data.candidates[0].card_name}가 잘 맞아요
                     </h2>

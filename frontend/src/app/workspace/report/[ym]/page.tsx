@@ -120,7 +120,9 @@ export default function ReportPage() {
 
   return (
     <AppShell title="월간 Re:Turn" back action={<Sparkles size={20} />}>
-      {loading && <LoadingState label="월간 성적표를 만들고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 월간 혜택을 정리하고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="reportPage">

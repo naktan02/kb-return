@@ -1898,6 +1898,23 @@ a {
   font-size: 13px;
 }
 
+.tabTransitionLoading {
+  position: fixed;
+  z-index: 45;
+  top: 69px;
+  right: max(calc((100vw - 640px) / 2), 0px);
+  bottom: calc(68px + var(--safe-bottom));
+  left: max(calc((100vw - 640px) / 2), 0px);
+  overflow: hidden;
+  background: rgb(247 245 239 / 97%);
+  backdrop-filter: blur(16px);
+}
+
+.tabTransitionLoading .loadingState {
+  min-height: 100%;
+  padding: 24px;
+}
+
 .errorState {
   display: flex;
   min-height: 260px;
@@ -5221,9 +5238,18 @@ a {
 .applicationNotice {
   margin: 13px 10px 0;
   color: var(--kb-warm-gray);
-  font-size: 13px;
-  line-height: 1.5;
-  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: left;
+}
+
+.applicationNotice p {
+  margin: 0;
+}
+
+.applicationNotice p + p {
+  margin-top: 8px;
 }
 
 /* 13. 시나리오 선택과 원탭 로그인 전환 */

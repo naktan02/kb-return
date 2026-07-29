@@ -181,7 +181,9 @@ export default function MapPage() {
         </button>
       }
     >
-      {loading && <LoadingState label="아거가 내 주변 혜택을 찾고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 내 주변 혜택을 찾고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="mapPage">

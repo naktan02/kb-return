@@ -22,7 +22,9 @@ export default function CardDetailPage() {
 
   return (
     <AppShell title="이 카드 어때요?" back>
-      {loading && <LoadingState label="카드 혜택을 확인하고 있어요" />}
+      {loading && (
+        <LoadingState label="KB Re:Turn이 카드 혜택을 확인하고 있어요" />
+      )}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="cardDetailPage">
@@ -123,9 +125,24 @@ export default function CardDetailPage() {
             {data.application_bridge.cta_label}
             <ArrowUpRight size={19} />
           </a>
-          <p className="applicationNotice">
-            실제 카드 발급은 KB국민카드의 심사와 상품설명서 확인을 거쳐 진행됩니다.
-          </p>
+          <div
+            className="applicationNotice"
+            role="note"
+            aria-label="신용카드 이용 안내"
+          >
+            <p>
+              상환능력에 비해 신용카드 사용액이 과도할 경우 귀하의
+              개인신용평점이 하락할 수 있습니다.
+            </p>
+            <p>
+              개인신용평점 하락 시 금융거래 관련된 불이익이 발생할 수
+              있습니다.
+            </p>
+            <p>
+              일정기간 원리금을 연체할 경우, 모든 원리금을 변제할 의무가
+              발생할 수 있습니다.
+            </p>
+          </div>
         </div>
       )}
     </AppShell>
