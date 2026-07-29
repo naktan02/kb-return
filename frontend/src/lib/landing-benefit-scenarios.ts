@@ -1,0 +1,211 @@
+export type LandingBenefitScenario = {
+  id: string;
+  persona: string;
+  occurredAgo: string;
+  merchant: string;
+  category: string;
+  amountKrw: number;
+  actualBenefitKrw: number;
+  kbBenefitKrw: number;
+  cardName: string;
+  cardCode: string;
+  accent: string;
+  policy: string;
+  distanceM: number;
+  mapX: number;
+  mapY: number;
+  glyph: string;
+};
+
+export const LANDING_BENEFIT_SCENARIOS = [
+  {
+    id: "cafe-nori2",
+    persona: "20대 서비스 기획자",
+    occurredAgo: "18분 전",
+    merchant: "스타벅스 강남R점",
+    category: "카페",
+    amountKrw: 20_000,
+    actualBenefitKrw: 0,
+    kbBenefitKrw: 2_000,
+    cardName: "노리2 체크카드(KB Pay)",
+    cardCode: "KB-NORI2-KBPAY",
+    accent: "#232323",
+    policy:
+      "스타벅스 10% 할인 정책과 현재 실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 180,
+    mapX: 58,
+    mapY: 25,
+    glyph: "☕",
+  },
+  {
+    id: "shopping-coupang",
+    persona: "30대 글로벌 마케터",
+    occurredAgo: "31분 전",
+    merchant: "쿠팡",
+    category: "온라인 쇼핑",
+    amountKrw: 83_900,
+    actualBenefitKrw: 839,
+    kbBenefitKrw: 1_678,
+    cardName: "쿠팡 와우 카드",
+    cardCode: "KB-COUPANG-WOW",
+    accent: "#6f49e8",
+    policy:
+      "쿠팡 2% 적립 정책과 이번 달 적립한도 잔액을 거래시점 기준으로 적용했습니다.",
+    distanceM: 620,
+    mapX: 74,
+    mapY: 62,
+    glyph: "쇼",
+  },
+  {
+    id: "convenience-mywish",
+    persona: "20대 취업 준비생",
+    occurredAgo: "46분 전",
+    merchant: "CU 여의IFC점",
+    category: "편의점",
+    amountKrw: 18_000,
+    actualBenefitKrw: 0,
+    kbBenefitKrw: 1_800,
+    cardName: "My WE:SH 카드",
+    cardCode: "KB-MY-WISH",
+    accent: "#ff478f",
+    policy:
+      "음식점·편의점 10% 할인 정책과 전월실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 260,
+    mapX: 35,
+    mapY: 58,
+    glyph: "24",
+  },
+  {
+    id: "gas-goodday",
+    persona: "50대 자영업자",
+    occurredAgo: "1시간 전",
+    merchant: "SK에너지 여의도주유소",
+    category: "주유",
+    amountKrw: 80_000,
+    actualBenefitKrw: 800,
+    kbBenefitKrw: 8_000,
+    cardName: "굿데이카드",
+    cardCode: "KB-GOODDAY",
+    accent: "#2570dd",
+    policy:
+      "주유 10% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    distanceM: 740,
+    mapX: 18,
+    mapY: 31,
+    glyph: "油",
+  },
+  {
+    id: "transit-kpass",
+    persona: "40대 영업 매니저",
+    occurredAgo: "1시간 12분 전",
+    merchant: "서울교통공사",
+    category: "대중교통",
+    amountKrw: 52_000,
+    actualBenefitKrw: 520,
+    kbBenefitKrw: 5_000,
+    cardName: "K-패스카드",
+    cardCode: "KB-KPASS-CREDIT",
+    accent: "#3a78e0",
+    policy:
+      "대중교통 10% 할인과 월 5천원 할인한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 360,
+    mapX: 47,
+    mapY: 72,
+    glyph: "T",
+  },
+  {
+    id: "delivery-easyon",
+    persona: "30대 프로덕트 디자이너",
+    occurredAgo: "1시간 28분 전",
+    merchant: "배달의민족",
+    category: "배달",
+    amountKrw: 32_000,
+    actualBenefitKrw: 320,
+    kbBenefitKrw: 1_600,
+    cardName: "Easy on카드",
+    cardCode: "KB-EASY-ON",
+    accent: "#19a9a0",
+    policy:
+      "Food on 5% 할인 정책과 전월실적·잔여한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 430,
+    mapX: 80,
+    mapY: 38,
+    glyph: "배",
+  },
+  {
+    id: "subscription-toktok",
+    persona: "30대 콘텐츠 에디터",
+    occurredAgo: "2시간 전",
+    merchant: "넷플릭스",
+    category: "구독",
+    amountKrw: 17_000,
+    actualBenefitKrw: 0,
+    kbBenefitKrw: 3_400,
+    cardName: "톡톡 with카드",
+    cardCode: "KB-TOKTOK-WITH",
+    accent: "#df3535",
+    policy:
+      "구독 20% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    distanceM: 910,
+    mapX: 25,
+    mapY: 78,
+    glyph: "▶",
+  },
+  {
+    id: "movie-nori2",
+    persona: "20대 대학생",
+    occurredAgo: "2시간 21분 전",
+    merchant: "CGV 여의도",
+    category: "영화",
+    amountKrw: 24_000,
+    actualBenefitKrw: 1_000,
+    kbBenefitKrw: 4_000,
+    cardName: "노리2 체크카드(KB Pay)",
+    cardCode: "KB-NORI2-KBPAY",
+    accent: "#232323",
+    policy:
+      "CGV 4천원 할인 정책과 최소 결제금액·월 이용한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 514,
+    mapX: 62,
+    mapY: 48,
+    glyph: "文",
+  },
+  {
+    id: "grocery-goodday",
+    persona: "40대 워킹맘",
+    occurredAgo: "2시간 44분 전",
+    merchant: "이마트 여의도점",
+    category: "마트",
+    amountKrw: 96_000,
+    actualBenefitKrw: 960,
+    kbBenefitKrw: 9_600,
+    cardName: "굿데이카드",
+    cardCode: "KB-GOODDAY",
+    accent: "#2570dd",
+    policy:
+      "마트 10% 할인 정책과 전월실적·월 할인한도 잔액을 거래시점 기준으로 적용했습니다.",
+    distanceM: 680,
+    mapX: 42,
+    mapY: 20,
+    glyph: "장",
+  },
+  {
+    id: "food-mywish",
+    persona: "30대 백엔드 개발자",
+    occurredAgo: "3시간 전",
+    merchant: "카츠8 IFC몰점",
+    category: "음식점",
+    amountKrw: 68_000,
+    actualBenefitKrw: 680,
+    kbBenefitKrw: 5_000,
+    cardName: "My WE:SH 카드",
+    cardCode: "KB-MY-WISH",
+    accent: "#ff478f",
+    policy:
+      "음식점 10% 할인과 월 5천원 할인한도를 거래시점 기준으로 적용했습니다.",
+    distanceM: 510,
+    mapX: 68,
+    mapY: 76,
+    glyph: "식",
+  },
+] as const satisfies readonly LandingBenefitScenario[];

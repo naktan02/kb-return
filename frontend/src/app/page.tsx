@@ -3,17 +3,34 @@
 import {
   ArrowRight,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Database,
   Fingerprint,
   MapPinned,
+  Pause,
+  Play,
   RotateCcw,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { motion, useReducedMotion, useScroll } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+} from "motion/react";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { KBBrand, StarFriend, StarFriendsCrew } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
+import { LANDING_BENEFIT_SCENARIOS } from "@/lib/landing-benefit-scenarios";
+
+const SCENARIO_ROTATION_MS = 4_800;
+
+function formatKrw(amount: number): string {
+  return `${amount.toLocaleString("ko-KR")}원`;
+}
 
 function RisingLine({
   text,
@@ -70,9 +87,42 @@ export default function LandingPage() {
   const router = useRouter();
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
+  const [activeScenarioIndex, setActiveScenarioIndex] = useState(0);
+  const [scenarioPaused, setScenarioPaused] = useState(false);
+  const [rotationEpoch, setRotationEpoch] = useState(0);
+  const activeScenario = LANDING_BENEFIT_SCENARIOS[activeScenarioIndex];
+
+  useEffect(() => {
+    if (reduced || scenarioPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveScenarioIndex(
+        (current) => (current + 1) % LANDING_BENEFIT_SCENARIOS.length,
+      );
+    }, SCENARIO_ROTATION_MS);
+    return () => window.clearInterval(timer);
+  }, [reduced, rotationEpoch, scenarioPaused]);
 
   function enterExperience() {
     router.push("/login");
+  }
+
+  function selectScenario(index: number) {
+    setActiveScenarioIndex(index);
+    setRotationEpoch((current) => current + 1);
+  }
+
+  function moveScenario(direction: -1 | 1) {
+    setActiveScenarioIndex(
+      (current) =>
+        (current + direction + LANDING_BENEFIT_SCENARIOS.length) %
+        LANDING_BENEFIT_SCENARIOS.length,
+    );
+    setRotationEpoch((current) => current + 1);
+  }
+
+  function toggleScenarioRotation() {
+    setScenarioPaused((current) => !current);
+    setRotationEpoch((current) => current + 1);
   }
 
   return (
@@ -186,25 +236,119 @@ export default function LandingPage() {
         viewport={{ once: true, amount: 0.28 }}
         transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="momentMeta">
-          <span>20대 서비스 기획자 · 18분 전</span>
-          <strong>스타벅스 강남R점 · 타사 카드 20,000원</strong>
-        </div>
-        <div className="momentComparison">
+        <div className="momentHeader">
           <div>
-            <span>실제 받은 혜택</span>
-            <strong>0원</strong>
+            <span>LIVE BENEFIT REPLAY</span>
+            <strong>결제 장면을 정책 원장으로 다시 봅니다</strong>
           </div>
-          <RotateCcw className="momentArrow" />
-          <div className="momentBetter">
-            <span>KB 정책 적용 혜택</span>
-            <strong>2,000원</strong>
+          <div className="scenarioControls" aria-label="혜택 장면 순환 제어">
+            <button
+              type="button"
+              onClick={() => moveScenario(-1)}
+              aria-label="이전 혜택 장면"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <strong>
+              {String(activeScenarioIndex + 1).padStart(2, "0")}
+              <span>/ {LANDING_BENEFIT_SCENARIOS.length}</span>
+            </strong>
+            <button
+              type="button"
+              onClick={() => moveScenario(1)}
+              aria-label="다음 혜택 장면"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <button
+              type="button"
+              className="scenarioPause"
+              onClick={toggleScenarioRotation}
+              disabled={Boolean(reduced)}
+              aria-label={
+                scenarioPaused ? "혜택 장면 자동 순환 재생" : "혜택 장면 자동 순환 일시정지"
+              }
+            >
+              {scenarioPaused || reduced ? <Play size={15} /> : <Pause size={15} />}
+            </button>
           </div>
         </div>
-        <p>
-          노리2 체크카드의 커피 10% 할인 정책과 현재 실적·잔여한도를
-          거래시점 기준으로 적용했습니다.
-        </p>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            className="momentScenario"
+            key={activeScenario.id}
+            initial={
+              reduced
+                ? false
+                : { opacity: 0, y: 34, filter: "blur(8px)" }
+            }
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={
+              reduced
+                ? { opacity: 0 }
+                : { opacity: 0, y: -22, filter: "blur(6px)" }
+            }
+            transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
+            aria-live="polite"
+          >
+            <div className="momentMeta">
+              <div>
+                <span>
+                  {activeScenario.persona} · {activeScenario.occurredAgo}
+                </span>
+                <strong>
+                  {activeScenario.merchant} · 타사 카드{" "}
+                  {formatKrw(activeScenario.amountKrw)}
+                </strong>
+              </div>
+              <div className="momentCard">
+                <CardVisual
+                  name={activeScenario.cardName}
+                  code={activeScenario.cardCode}
+                  accent={activeScenario.accent}
+                  size="small"
+                />
+                <small>{activeScenario.cardName}</small>
+              </div>
+            </div>
+            <div className="momentComparison">
+              <div>
+                <span>실제 받은 혜택</span>
+                <strong>{formatKrw(activeScenario.actualBenefitKrw)}</strong>
+              </div>
+              <RotateCcw className="momentArrow" />
+              <div className="momentBetter">
+                <span>KB 정책 적용 혜택</span>
+                <strong>{formatKrw(activeScenario.kbBenefitKrw)}</strong>
+              </div>
+            </div>
+            <p>
+              <strong>{activeScenario.cardName}</strong>의{" "}
+              {activeScenario.policy}
+            </p>
+          </motion.div>
+        </AnimatePresence>
+        <div className="scenarioTimeline" aria-label="혜택 장면 선택">
+          <motion.i
+            key={`${activeScenario.id}-${rotationEpoch}-${scenarioPaused}`}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: scenarioPaused || reduced ? 0 : 1 }}
+            transition={{ duration: SCENARIO_ROTATION_MS / 1000, ease: "linear" }}
+          />
+          {LANDING_BENEFIT_SCENARIOS.map((scenario, index) => (
+            <button
+              type="button"
+              className={index === activeScenarioIndex ? "active" : ""}
+              key={scenario.id}
+              onClick={() => selectScenario(index)}
+              aria-label={`${index + 1}번 ${scenario.category} 혜택 장면`}
+              aria-current={index === activeScenarioIndex ? "true" : undefined}
+            >
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <strong>{scenario.category}</strong>
+            </button>
+          ))}
+        </div>
       </motion.section>
 
       <motion.section
@@ -287,16 +431,84 @@ export default function LandingPage() {
         viewport={{ once: true, amount: 0.16 }}
         transition={{ duration: 0.82, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className="mapIllustration" aria-hidden="true">
+        <div className="mapIllustration">
           <div className="mapRoad roadOne" />
           <div className="mapRoad roadTwo" />
-          <span className="mapPin pinOne">KB</span>
-          <span className="mapPin pinTwo">+</span>
-          <span className="mapPin pinThree">₩</span>
-          <div className="mapMerchantLabel">
-            <small>180m · 카페</small>
-            <strong>여기서는 My WE:SH</strong>
-            <span>KB Pay 결제 시 약 1,200원</span>
+          <div className="mapLiveStamp">
+            <i />
+            <span>주변 혜택 탐색 중</span>
+          </div>
+          <div className="mapSignalLayer" aria-label="지도 혜택 장면 선택">
+            {LANDING_BENEFIT_SCENARIOS.map((scenario, index) => (
+              <button
+                type="button"
+                className={index === activeScenarioIndex ? "active" : ""}
+                style={{
+                  left: `${scenario.mapX}%`,
+                  top: `${scenario.mapY}%`,
+                }}
+                key={scenario.id}
+                onClick={() => selectScenario(index)}
+                aria-label={`${scenario.merchant} 혜택 보기`}
+                aria-current={
+                  index === activeScenarioIndex ? "true" : undefined
+                }
+              >
+                {String(index + 1).padStart(2, "0")}
+              </button>
+            ))}
+          </div>
+          <motion.div
+            className="mapActivePin"
+            animate={{
+              left: `${activeScenario.mapX}%`,
+              top: `${activeScenario.mapY}%`,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 125,
+              damping: 18,
+              mass: 0.7,
+            }}
+            aria-hidden="true"
+          >
+            <span>{activeScenario.glyph}</span>
+          </motion.div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              className={`mapMerchantLabel ${
+                activeScenario.mapX < 48 ? "labelRight" : "labelLeft"
+              }`}
+              key={activeScenario.id}
+              initial={
+                reduced
+                  ? false
+                  : { opacity: 0, y: 22, scale: 0.96, filter: "blur(6px)" }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                filter: "blur(0px)",
+              }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              aria-live="polite"
+            >
+              <small>
+                {activeScenario.distanceM}m · {activeScenario.category} ·{" "}
+                {String(activeScenarioIndex + 1).padStart(2, "0")}/10
+              </small>
+              <strong>{activeScenario.merchant}</strong>
+              <span>
+                {activeScenario.cardName} · {formatKrw(activeScenario.kbBenefitKrw)}
+              </span>
+              <em>보유 카드 정책 우선순위 1위</em>
+            </motion.div>
+          </AnimatePresence>
+          <div className="mapSequenceTicker">
+            <span>AUTO NAVIGATION</span>
+            <strong>{activeScenario.persona}</strong>
           </div>
         </div>
         <div className="sectionLead sectionLeadLight">
