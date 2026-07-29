@@ -35,7 +35,8 @@ cd "$release_dir"
 docker compose -f docker-compose.yml -f docker-compose.production.yml config --quiet
 COMPOSE_PARALLEL_LIMIT=1 docker compose -f docker-compose.yml -f docker-compose.production.yml build --pull
 docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --remove-orphans
-./ops/scripts/verify.sh http://127.0.0.1:18080 "$release_sha"
+public_port="$(sed -n 's/^PUBLIC_PORT=//p' .env | tail -n 1)"
+./ops/scripts/verify.sh "http://127.0.0.1:${public_port:-18080}" "$release_sha"
 
 ln -sfn "$release_dir" "$service_root/current.next"
 mv -Tf "$service_root/current.next" "$service_root/current"
