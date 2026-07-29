@@ -139,7 +139,7 @@ export default function LandingPage() {
           <KBBrand />
           <span className="officialBadge">
             <ShieldCheck size={15} />
-            KB AI Challenge 2026
+            KB AI Challenge 2026 · 서비스 체험
           </span>
         </header>
 
@@ -173,7 +173,7 @@ export default function LandingPage() {
           </div>
           <p className="syntheticNotice">
             <Fingerprint size={14} />
-            개인정보 입력 없이 구성된 소비 프로필로 바로 시작합니다.
+            서비스 체험을 위해 구성된 소비내역을 사용합니다.
           </p>
         </motion.div>
 
@@ -240,7 +240,7 @@ export default function LandingPage() {
         <div className="heroProof">
           <span>신뢰정직 · 검증된 카드 혜택 기준</span>
           <span>전문성 · 계산근거 100%</span>
-          <span>고객중심 · 실제 혜택 원장 비교</span>
+          <span>고객중심 · 실제 받은 혜택과 비교</span>
         </div>
       </section>
 
@@ -378,11 +378,11 @@ export default function LandingPage() {
         transition={{ duration: 0.7 }}
       >
         <div className="sectionLead">
-          <p className="eyebrow">DETERMINISTIC BY DESIGN</p>
-          <RevealHeading reduced={reduced}>AI가 금액을 상상하지 않도록.</RevealHeading>
+          <p className="eyebrow">AI BENEFIT GUIDE</p>
+          <RevealHeading reduced={reduced}>혜택 금액은 정확하게, 설명은 쉽게.</RevealHeading>
           <p>
-            전문성과 신뢰정직의 원칙 아래 혜택 계산은 버전이 고정된 정책 엔진이,
-            AI는 고객의 질문을 이해하고 결과를 설명하는 일만 맡습니다.
+            카드별 이용실적과 남은 할인한도를 확인한 뒤, AI가 다음 결제에서
+            챙길 수 있는 혜택을 쉬운 말로 알려드려요.
           </p>
         </div>
         <div className="systemFlow">
@@ -394,8 +394,8 @@ export default function LandingPage() {
           >
             <span>01</span>
             <Database />
-            <h3>거래 원장 수신</h3>
-            <p>승인·취소·정정을 멱등하게 기록하고 실제 수혜액을 보존합니다.</p>
+            <h3>지난 결제 확인</h3>
+            <p>취소나 변경된 내역까지 빠뜨리지 않고 실제 받은 혜택을 확인해요.</p>
           </motion.article>
           <motion.article
             initial={reduced ? false : { opacity: 0, y: 34 }}
@@ -405,8 +405,8 @@ export default function LandingPage() {
           >
             <span>02</span>
             <RotateCcw />
-            <h3>정책 기준시점 대사</h3>
-            <p>실적, 한도, 제외조건과 정책 기준시점을 순서대로 반영합니다.</p>
+            <h3>카드 혜택 비교</h3>
+            <p>전월 이용금액, 남은 할인한도, 이용 조건을 차례로 살펴봐요.</p>
           </motion.article>
           <motion.article
             initial={reduced ? false : { opacity: 0, y: 34 }}
@@ -416,8 +416,8 @@ export default function LandingPage() {
           >
             <span>03</span>
             <Sparkles />
-            <h3>다음 행동 안내</h3>
-            <p>추가 소비 없이 보유 카드와 예정 지출 안에서 최선의 선택을 안내합니다.</p>
+            <h3>오래 쓰기 좋은 카드 안내</h3>
+            <p>한 번의 할인보다 평소 소비에 꾸준히 도움이 되는 카드를 먼저 알려드려요.</p>
           </motion.article>
         </div>
       </motion.section>

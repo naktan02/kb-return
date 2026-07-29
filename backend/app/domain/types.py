@@ -5,7 +5,14 @@ from enum import StrEnum
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 
 
 class EventType(StrEnum):
@@ -132,6 +139,23 @@ class RuleTrace(BaseModel):
     cap_after_krw: int = 0
 
 
+class RecommendationSignal(BaseModel):
+    code: str
+    label: str
+    score: int = Field(ge=0, le=100)
+    weight: int = Field(ge=0, le=100)
+    evidence: str
+
+
+class RecommendationIntelligence(BaseModel):
+    score: int = Field(ge=0, le=100)
+    grade: str
+    ready_for_application: bool
+    summary: str
+    signals: list[RecommendationSignal]
+    algorithm_version: str = "benefit-fit-2026.07.29.1"
+
+
 class CandidateResult(BaseModel):
     card_code: str
     card_name: str
@@ -148,6 +172,94 @@ class CandidateResult(BaseModel):
     reason_codes: list[str]
     accent: str
     tags: list[str]
+
+    @computed_field
+    @property
+    def intelligence(self) -> RecommendationIntelligence:
+        """Expose an explainable, amount-safe recommendation score.
+
+        The feature weights are intentionally transparent. This score may order or
+        gate a recommendation, but it never changes a benefit amount.
+        """
+
+        annual_value_score = min(100, self.annual_net_benefit_krw * 100 // 60_000)
+        transaction_fit_score = min(100, self.expected_benefit_krw * 100 // 2_000)
+        capped_traces = [
+            trace
+            for trace in self.traces
+            if trace.outcome == "APPLIED" and trace.cap_before_krw > 0
+        ]
+        if capped_traces:
+            headroom_score = round(
+                sum(
+                    trace.cap_after_krw * 100 / trace.cap_before_krw
+                    for trace in capped_traces
+                )
+                / len(capped_traces)
+            )
+        else:
+            headroom_score = 85 if self.expected_benefit_krw > 0 else 0
+        confidence_score = max(0, min(100, self.confidence))
+        score = round(
+            annual_value_score * 0.35
+            + transaction_fit_score * 0.30
+            + headroom_score * 0.20
+            + confidence_score * 0.15
+        )
+        if score >= 85:
+            grade = "아주 잘 맞아요"
+        elif score >= 70:
+            grade = "잘 맞아요"
+        elif score >= 55:
+            grade = "살펴볼 만해요"
+        else:
+            grade = "조금 더 지켜봐요"
+
+        minimum_customer_value = max(30_000, self.annual_fee_krw * 2)
+        ready_for_application = (
+            score >= 70 and self.annual_net_benefit_krw >= minimum_customer_value
+        )
+        summary = (
+            "한 번의 할인뿐 아니라 1년 동안 이어지는 혜택까지 확인했어요."
+            if ready_for_application
+            else "이번 혜택과 평소 소비가 꾸준히 이어지는지 조금 더 살펴보는 편이 좋아요."
+        )
+        return RecommendationIntelligence(
+            score=score,
+            grade=grade,
+            ready_for_application=ready_for_application,
+            summary=summary,
+            signals=[
+                RecommendationSignal(
+                    code="ANNUAL_CUSTOMER_VALUE",
+                    label="1년 혜택",
+                    score=annual_value_score,
+                    weight=35,
+                    evidence=f"연회비를 뺀 예상 혜택 {self.annual_net_benefit_krw:,}원",
+                ),
+                RecommendationSignal(
+                    code="TRANSACTION_FIT",
+                    label="이번 결제 적합도",
+                    score=transaction_fit_score,
+                    weight=30,
+                    evidence=f"이번 결제에서 받을 수 있는 혜택 {self.expected_benefit_krw:,}원",
+                ),
+                RecommendationSignal(
+                    code="BENEFIT_HEADROOM",
+                    label="혜택 조건 적합도",
+                    score=headroom_score,
+                    weight=20,
+                    evidence="이용할 혜택의 할인한도 조건까지 함께 확인",
+                ),
+                RecommendationSignal(
+                    code="CALCULATION_CONFIDENCE",
+                    label="추천 신뢰도",
+                    score=confidence_score,
+                    weight=15,
+                    evidence="공식 혜택 조건과 결제 정보를 함께 확인",
+                ),
+            ],
+        )
 
 
 class CoachPlanRequest(BaseModel):

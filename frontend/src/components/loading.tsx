@@ -7,7 +7,7 @@ export function LoadingState({ label = "혜택을 계산하고 있어요" }: { l
         <StarFriend friend="ager" pose={2} motion="curious" />
       </div>
       <strong>{label}</strong>
-      <span>거래시점 KB국민카드 정책을 동일 기준으로 대사합니다.</span>
+      <span>카드별 이용실적과 남은 혜택을 확인하고 있어요.</span>
     </div>
   );
 }

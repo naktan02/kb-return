@@ -86,6 +86,23 @@ export type RuleTrace = {
   cap_after_krw: number;
 };
 
+export type RecommendationSignal = {
+  code: string;
+  label: string;
+  score: number;
+  weight: number;
+  evidence: string;
+};
+
+export type RecommendationIntelligence = {
+  score: number;
+  grade: string;
+  ready_for_application: boolean;
+  summary: string;
+  signals: RecommendationSignal[];
+  algorithm_version: string;
+};
+
 export type Candidate = {
   card_code: string;
   card_name: string;
@@ -102,6 +119,7 @@ export type Candidate = {
   reason_codes: string[];
   accent: string;
   tags: string[];
+  intelligence: RecommendationIntelligence;
 };
 
 export type ReplayDetail = {
@@ -136,9 +154,6 @@ export type NavigatorData = {
     current_month_spend_krw: number;
     next_tier_spend_krw: number;
     remaining_to_tier_krw: number;
-    benefit_used_krw: number;
-    benefit_cap_krw: number;
-    benefit_remaining_krw: number;
     capture_rate: number;
     accent: string;
     meters: Array<{ label: string; used_krw: number; cap_krw: number }>;
@@ -146,7 +161,7 @@ export type NavigatorData = {
   guidance: {
     title: string;
     body: string;
-    additional_spend_krw: number;
+    target_spend_krw: number;
   };
 };
 

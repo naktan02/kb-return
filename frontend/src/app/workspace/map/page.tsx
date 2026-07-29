@@ -240,9 +240,9 @@ export default function MapPage() {
                   <span>{selected.name} 결제 추천</span>
                   <h2>{selected.recommended_card}</h2>
                   <p>{selected.reason}</p>
-                  <strong>보유카드 정책 기준 1순위</strong>
+                  <strong>내 보유 카드 중 가장 큰 혜택</strong>
                   {selected.source && (
-                    <small>출처 · 한국조폐공사 카드 가맹점 기본정보</small>
+                    <small>공공 가맹점 정보</small>
                   )}
                 </div>
               </section>

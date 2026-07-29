@@ -15,6 +15,7 @@ from app.api.dependencies import current_user_id
 from app.core.config import get_settings
 from app.core.security import issue_access_token, verify_event_signature
 from app.domain.catalog import get_catalog
+from app.domain.cohorts import PUBLIC_SOURCE_LEDGER, build_benefit_cohorts
 from app.domain.comparison_catalog import (
     get_comparison_catalog,
     unknown_transaction_card,
@@ -218,9 +219,9 @@ async def replay_detail(
         "output_hash": run.output_hash,
         "candidates": [candidate.model_dump(mode="json") for candidate in candidates[:10]],
         "calculation_notice": (
-            "실제 수혜액과 거래시점에 유효한 KB국민카드 정책을 동일 기준으로 비교했습니다."
+            "실제로 받은 혜택과 결제 당시 적용되는 KB국민카드 혜택을 비교했어요."
             if run.comparison_available
-            else "실제 수혜액이 없어 놓친 혜택 비교를 제공하지 않습니다."
+            else "실제로 받은 혜택을 확인할 수 없어 이번 결제는 비교하지 않았어요."
         ),
     }
 
@@ -238,9 +239,6 @@ async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
                 "current_month_spend_krw": 382000,
                 "next_tier_spend_krw": 400000,
                 "remaining_to_tier_krw": 18000,
-                "benefit_used_krw": 12800,
-                "benefit_cap_krw": 20000,
-                "benefit_remaining_krw": 7200,
                 "capture_rate": 64,
                 "accent": "#5B55E7",
                 "meters": [
@@ -256,9 +254,6 @@ async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
                 "current_month_spend_krw": 241000,
                 "next_tier_spend_krw": 300000,
                 "remaining_to_tier_krw": 59000,
-                "benefit_used_krw": 6100,
-                "benefit_cap_krw": 10000,
-                "benefit_remaining_krw": 3900,
                 "capture_rate": 61,
                 "accent": "#3A78E0",
                 "meters": [
@@ -268,9 +263,9 @@ async def navigator(user_id: UUID = Depends(current_user_id)) -> dict:
             },
         ],
         "guidance": {
-            "title": "추가 소비 없이 18,000원만 결제수단을 바꿔보세요",
-            "body": "예정된 장보기 결제를 My WE:SH로 하면 다음 실적 구간에 도달해요.",
-            "additional_spend_krw": 0,
+            "title": "18,000원 더 이용하면 다음 실적 구간이에요",
+            "body": "My WE:SH 카드로 이용하면 다음 결제부터 받을 수 있는 혜택이 넓어져요.",
+            "target_spend_krw": 18_000,
         },
     }
 
@@ -526,7 +521,7 @@ def owned_card_recommendation(
         results = [engine.evaluate_card(card, transaction) for card in valid_cards]
     best = max(results, key=lambda item: item.expected_benefit_krw)
     reason = (
-        "현재 보유 카드의 업종별 혜택 정책을 기준으로 우선순위를 확인했어요."
+        "보유 카드의 혜택과 이용 조건을 확인해 우선순위를 정했어요."
         if best.expected_benefit_krw
         else "현재 보유 카드 중 이 가맹점에서 우선 사용할 카드를 안내해요."
     )
@@ -651,27 +646,55 @@ async def coach_plan(
 
 
 @router.get("/user/reports/monthly/{year_month}")
-async def monthly_report(year_month: str, user_id: UUID = Depends(current_user_id)) -> dict:
-    _ = user_id
+async def monthly_report(
+    year_month: str,
+    user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
     if len(year_month) != 7 or year_month[4] != "-":
         raise HTTPException(status_code=422, detail="기준월은 YYYY-MM 형식이어야 합니다.")
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    persona = demo_session.persona if demo_session else {}
+    capture_rate = int(persona.get("benefit_capture_rate", 68))
+    previous_month_capture_rate = max(0, capture_rate - 16)
+    potential_benefit_krw = 71_300
+    captured_benefit_krw = round(potential_benefit_krw * capture_rate / 100)
+    missed_benefit_krw = potential_benefit_krw - captured_benefit_krw
+    cohorts = build_benefit_cohorts(
+        str(persona.get("age_band", "20대")),
+        str(persona.get("gender", "여성")),
+        capture_rate,
+    )
+    primary_cohort = next(item for item in cohorts if item["available"])
     return {
         "year_month": year_month,
-        "captured_benefit_krw": 48700,
-        "missed_benefit_krw": 22600,
-        "potential_benefit_krw": 71300,
-        "capture_rate": 68,
-        "previous_month_capture_rate": 52,
+        "captured_benefit_krw": captured_benefit_krw,
+        "missed_benefit_krw": missed_benefit_krw,
+        "potential_benefit_krw": potential_benefit_krw,
+        "capture_rate": capture_rate,
+        "previous_month_capture_rate": previous_month_capture_rate,
         "cohort": {
-            "label": "20대 남성 직장인",
-            "sample_size": 1248,
-            "percentile": 17,
-            "message": "비슷한 생활패턴 고객 중 상위 17%예요.",
+            "label": primary_cohort["label"],
+            "percentile": primary_cohort["percentile"],
+            "message": primary_cohort["message"],
         },
+        "cohorts": cohorts,
+        "cohort_metric": "BENEFIT_CAPTURE_RATE",
+        "cohort_notice": (
+            "실회원 순위가 아니라 공개 소비 통계와 KB카드 혜택 기준을 조합한 추정 결과예요."
+        ),
+        "cohort_sources": list(PUBLIC_SOURCE_LEDGER),
         "character": {
             "name": "스타프렌즈 코치",
-            "mood": "PROUD",
-            "message": "지난달보다 혜택을 16%p 더 잘 챙겼어요!",
+            "mood": "PROUD" if capture_rate >= 60 else "ENCOURAGING",
+            "message": (
+                f"지난달보다 혜택을 "
+                f"{capture_rate - previous_month_capture_rate}%p 더 잘 챙겼어요!"
+            ),
             "unlocked_item": "옐로 러닝 재킷",
         },
         "category_rows": [
@@ -680,7 +703,7 @@ async def monthly_report(year_month: str, user_id: UUID = Depends(current_user_i
             {"category": "쇼핑", "captured_krw": 15200, "missed_krw": 8800},
             {"category": "구독", "captured_krw": 8800, "missed_krw": 5800},
         ],
-        "privacy": "표본 30명 이상인 비식별 집단 통계만 사용했습니다.",
+        "privacy": "실사용자 통계나 개인별 공개 데이터는 사용하지 않았어요.",
     }
 
 

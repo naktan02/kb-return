@@ -21,7 +21,7 @@ export default function ReplaysPage() {
           <section className="listSummary">
             <span>7월 누적</span>
             <h1>{won(data.summary.monthly_missed_benefit_krw)}</h1>
-            <p>거래시점 KB국민카드 정책 대사로 확인된 추가 혜택이에요.</p>
+            <p>결제 당시 카드 혜택과 비교해 확인한 금액이에요.</p>
           </section>
 
           <div className="listControls">

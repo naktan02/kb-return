@@ -62,6 +62,6 @@ docker compose logs --tail=200 api worker gateway
 
 로그에서 고객명·토큰·KOMSCO 키·HMAC·LLM 키를 출력하지 않는다.
 
-## 대사
+## 일별 정합성 확인
 
 일별로 수신 이벤트 수, 계산 완료 수, 혜택원장 합계, 알림 발행 수를 비교한다. 차이가 있으면 자동 보정하지 않고 `reconciliation_issues`에 격리한 후 원인 코드와 재처리 실행을 남긴다.

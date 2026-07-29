@@ -23,6 +23,7 @@ type CoachPlan = {
     planned_amount_krw: number;
     card_name: string;
     card_code: string;
+    performance_gap_krw: number;
     reason: string;
   }>;
   additional_spend_krw: number;
@@ -66,9 +67,9 @@ export default function CoachPage() {
       <div className="coachPage">
         <section className="coachIntro">
           <div>
-            <span>추가 소비 없는 카드 플랜</span>
+            <span>다음 실적까지 이어지는 카드 플랜</span>
             <h1>어디서 얼마 쓸지 말해보세요.</h1>
-            <p>실적과 남은 혜택한도를 계산해 결제 순서를 정리해 드려요.</p>
+            <p>다음 실적 구간까지 남은 금액과 결제 순서를 정리해 드려요.</p>
           </div>
           <StarFriend friend="bibi" pose={1} motion="care" />
         </section>
@@ -108,8 +109,8 @@ export default function CoachPage() {
           <section className="coachPrinciples">
             <ShieldCheck size={22} />
             <div>
-              <strong>금액은 정책 엔진이 계산해요</strong>
-              <span>AI는 질문 이해와 설명만 담당해 금액 환각을 차단합니다.</span>
+              <strong>확인된 카드 혜택으로 계산해요</strong>
+              <span>AI가 질문을 이해하고 결과를 알기 쉽게 설명해요.</span>
             </div>
           </section>
         )}
@@ -127,7 +128,7 @@ export default function CoachPage() {
                 motion="groove"
                 className="coachPlanFriend"
               />
-              <span>입력 예산 안에서 배분</span>
+              <span>실적 구간까지 함께 계산</span>
               <h2>{won(plan.interpreted_budget_krw)} 결제 플랜</h2>
               <p>{plan.guardrail}</p>
             </div>
@@ -149,7 +150,7 @@ export default function CoachPage() {
             </ol>
             <div className="coachGuardrail">
               <Check size={17} />
-              추가 지출 <strong>{won(plan.additional_spend_krw)}</strong>
+              다음 실적까지 <strong>{won(plan.additional_spend_krw)}</strong>
             </div>
             <button className="coachApplyButton" type="button">
               내비게이터에 반영

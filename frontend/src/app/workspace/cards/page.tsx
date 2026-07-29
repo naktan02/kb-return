@@ -31,13 +31,14 @@ export default function CardCatalogPage() {
       {data && (
         <div className="catalogPage">
           <section className="catalogIntro">
-            <span>POLICY MASTER · 2026.07.29</span>
+            <span>CARD BENEFITS · 2026.07.29</span>
             <h1>
-              추천 가능한
-              <strong>KB국민카드 혜택 기준</strong>
+              내게 맞는
+              <strong>KB국민카드</strong>
             </h1>
+            <p>이용금액, 남은 할인 혜택, 연회비를 함께 살펴봐요.</p>
             <p>
-              전월실적·할인한도·제외조건·연회비를 버전 정책으로 계산합니다.
+              전월실적·할인한도·제외조건·연회비를 함께 확인해요.
             </p>
             <div>
               <CheckCircle2 size={17} />

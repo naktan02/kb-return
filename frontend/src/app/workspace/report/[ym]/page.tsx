@@ -1,7 +1,9 @@
 "use client";
 
-import { Download, LockKeyhole, Sparkles, TrendingUp } from "lucide-react";
+import { Download, ExternalLink, LockKeyhole, Sparkles, TrendingUp } from "lucide-react";
+import { motion } from "motion/react";
 import { useParams } from "next/navigation";
+import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
@@ -18,10 +20,30 @@ type Report = {
   previous_month_capture_rate: number;
   cohort: {
     label: string;
-    sample_size: number;
     percentile: number;
     message: string;
   };
+  cohorts: Array<{
+    code: string;
+    label: string;
+    available: boolean;
+    simulation_count: number;
+    percentile: number | null;
+    message: string;
+    estimated: boolean;
+    source_ids: string[];
+    method: string;
+    algorithm_version: string;
+  }>;
+  cohort_metric: string;
+  cohort_notice: string;
+  cohort_sources: Array<{
+    id: string;
+    label: string;
+    url: string;
+    use: string;
+    checked_at: string;
+  }>;
   character: {
     name: string;
     mood: string;
@@ -77,10 +99,15 @@ function downloadCardNews(report: Report) {
 
 export default function ReportPage() {
   const params = useParams<{ ym: string }>();
+  const [selectedCohortCode, setSelectedCohortCode] = useState("SAME_AGE");
   const { data, loading, error, refresh } = useResource(
     () => api<Report>(`/api/v1/user/reports/monthly/${params.ym}`),
     [params.ym],
   );
+  const selectedCohort =
+    data?.cohorts.find(
+      (cohort) => cohort.code === selectedCohortCode && cohort.available,
+    ) ?? data?.cohorts.find((cohort) => cohort.available);
 
   return (
     <AppShell title="월간 Re:Turn" back action={<Sparkles size={20} />}>
@@ -117,22 +144,63 @@ export default function ReportPage() {
             </p>
           </section>
 
-          <section className="cohortFeature">
-            <span>{data.cohort.label}</span>
-            <h2>
-              비슷한 고객 중
-              <br />
-              <strong>상위 {data.cohort.percentile}%</strong>
-            </h2>
-            <div className="cohortTrack">
-              <i style={{ width: `${100 - data.cohort.percentile}%` }} />
-              <b style={{ left: `${100 - data.cohort.percentile}%` }}>나</b>
-            </div>
-            <p>
-              <LockKeyhole size={14} />
-              {data.privacy} · 표본 {data.cohort.sample_size.toLocaleString()}명
-            </p>
-          </section>
+          {selectedCohort && selectedCohort.percentile !== null && (
+            <section className="cohortFeature">
+              <div className="cohortTitleRow">
+                <span>공개 통계 기반 AI 혜택 진단</span>
+                <em>추정 위치</em>
+              </div>
+              <div className="cohortTabs" role="tablist" aria-label="비교 고객 선택">
+                {data.cohorts.map((cohort) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={cohort.code === selectedCohort.code}
+                    className={cohort.code === selectedCohort.code ? "active" : ""}
+                    disabled={!cohort.available}
+                    onClick={() => setSelectedCohortCode(cohort.code)}
+                    key={cohort.code}
+                  >
+                    {cohort.label.replace(" 고객", "")}
+                  </button>
+                ))}
+              </div>
+              <motion.div
+                className="cohortResult"
+                key={selectedCohort.code}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                <h2>
+                  {selectedCohort.label}에서
+                  <br />
+                  <strong>상위 {selectedCohort.percentile}%</strong>
+                </h2>
+                <p className="cohortAssessment">{selectedCohort.message}</p>
+                <div className="cohortTrack">
+                  <i style={{ width: `${100 - selectedCohort.percentile}%` }} />
+                  <b style={{ left: `${100 - selectedCohort.percentile}%` }}>나</b>
+                </div>
+                <p className="cohortPrivacy">
+                  <LockKeyhole size={14} />
+                  {data.privacy}
+                </p>
+              </motion.div>
+              <small className="cohortNotice">
+                공개데이터 기반 비교 표본{" "}
+                {selectedCohort.simulation_count.toLocaleString()}개 ·{" "}
+                {data.cohort_notice}
+              </small>
+              <div className="cohortSources">
+                {data.cohort_sources.map((source) => (
+                  <a href={source.url} target="_blank" rel="noreferrer" key={source.id}>
+                    {source.label}
+                    <ExternalLink size={11} />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
 
           <section className="categoryReport">
             <h2>카테고리별 성적</h2>

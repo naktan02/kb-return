@@ -29,7 +29,7 @@
   --kb-white: #ffffff;
   --kb-positive: #147a56;
   --kb-danger: #d94a3d;
-  --safe-bottom: max(16px, env(safe-area-inset-bottom));
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --font-kb: "KBFG Text", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
 }
 
@@ -2142,6 +2142,106 @@ a {
   font-size: 10px;
 }
 
+.aiFitPanel {
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid rgba(96, 81, 41, 0.13);
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 88% 4%, rgba(255, 215, 0, 0.2), transparent 30%),
+    linear-gradient(145deg, #fffdf3 0%, #fff 72%);
+  box-shadow: 0 18px 50px rgba(60, 49, 20, 0.08);
+}
+
+.aiFitHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.aiFitHeader > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #665c3d;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.aiFitHeader h2 {
+  margin: 7px 0 0;
+  color: var(--ink);
+  font-size: clamp(24px, 7vw, 31px);
+  line-height: 1.05;
+}
+
+.aiFitHeader > strong {
+  color: #171717;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+.aiFitHeader > strong small {
+  margin-left: 3px;
+  color: #8a846f;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.aiFitPanel > p {
+  margin: 14px 0 22px;
+  color: #66604e;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
+.aiSignalList {
+  display: grid;
+  gap: 17px;
+}
+
+.aiSignalList > div > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.aiSignalList strong,
+.aiSignalList em {
+  color: #323127;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.aiSignalList i {
+  display: block;
+  height: 8px;
+  margin: 8px 0 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ebe9df;
+}
+
+.aiSignalList i b {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffbc00, #ffd700);
+  transform-origin: left center;
+}
+
+.aiSignalList small {
+  color: #817b6a;
+  font-size: 11px;
+  font-weight: 650;
+}
+
 .calculationProof {
   padding: 38px 4px;
 }
@@ -3438,13 +3538,60 @@ a {
   border-bottom: 1px solid var(--kb-line);
 }
 
-.cohortFeature > span {
+.cohortTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cohortTitleRow > span {
   color: var(--kb-warm-gray);
   font-size: 10px;
+  font-weight: 800;
+}
+
+.cohortTitleRow > em {
+  padding: 5px 8px;
+  border-radius: 999px;
+  color: #765300;
+  background: #fff3c4;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.cohortTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 4px;
+  margin-top: 19px;
+  gap: 4px;
+  border-radius: 15px;
+  background: #efede6;
+}
+
+.cohortTabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 11px;
+  color: #77736a;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cohortTabs button.active {
+  color: #272727;
+  background: white;
+  box-shadow: 0 5px 14px rgb(58 48 26 / 9%);
+}
+
+.cohortTabs button:disabled {
+  opacity: 0.35;
 }
 
 .cohortFeature h2 {
-  margin: 11px 0 0;
+  margin: 24px 0 0;
   font-size: 29px;
   font-weight: 400;
   line-height: 1.2;
@@ -3453,6 +3600,13 @@ a {
 .cohortFeature h2 strong {
   color: #976600;
   font-size: 38px;
+}
+
+.cohortAssessment {
+  margin: 12px 0 0;
+  color: #5e594c;
+  font-size: 12px;
+  font-weight: 750;
 }
 
 .cohortTrack {
@@ -3489,13 +3643,43 @@ a {
   animation: markerCharge 1.02s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.cohortFeature > p {
+.cohortPrivacy {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
   color: var(--kb-warm-gray);
   font-size: 9px;
+}
+
+.cohortNotice {
+  display: block;
+  margin-top: 12px;
+  color: #989286;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.cohortSources {
+  display: flex;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cohortSources a {
+  display: inline-flex;
+  min-height: 30px;
+  padding: 0 9px;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e5e0d2;
+  border-radius: 999px;
+  color: #6c6657;
+  background: #faf8f2;
+  font-size: 9px;
+  font-weight: 750;
+  text-decoration: none;
 }
 
 .categoryReport {

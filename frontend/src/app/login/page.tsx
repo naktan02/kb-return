@@ -86,7 +86,7 @@ export default function LoginPage() {
           aria-hidden="true"
         >
           <Sparkles />
-          <strong>혜택 원장으로 이동</strong>
+          <strong>나에게 맞는 혜택으로 이동</strong>
         </motion.div>
       )}
       <header>
@@ -104,13 +104,13 @@ export default function LoginPage() {
             motion={loading ? "action" : "care"}
           />
         </div>
-        <span className="loginEyebrow">KB AI Challenge 2026</span>
+        <span className="loginEyebrow">KB AI Challenge 2026 · 서비스 체험</span>
         <h1>{loading ? "혜택을 연결할게요." : "바로 살펴볼까요?"}</h1>
         <p>
-          아이디나 비밀번호 없이, 개인정보 입력이 필요 없는 소비 프로필로
-          바로 시작합니다.
+          아이디나 비밀번호 없이, 서비스 체험을 위해 구성된 소비내역으로
+          바로 시작해요. 실제 개인정보는 사용하지 않아요.
         </p>
-        <div className="scenarioSelector" role="radiogroup" aria-label="소비 시나리오 선택">
+        <div className="scenarioSelector" role="radiogroup" aria-label="소비 프로필 선택">
           {scenarios.map((scenario) => (
             <button
               type="button"

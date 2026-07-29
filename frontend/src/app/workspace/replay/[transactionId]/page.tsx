@@ -9,6 +9,7 @@ import {
   Fingerprint,
   Info,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useParams, useRouter } from "next/navigation";
@@ -51,12 +52,12 @@ export default function ReplayPage() {
             <h1>{data.transaction.merchant_name}</h1>
             <strong>{won(data.transaction.amount_krw)}</strong>
             <small>
-              {data.transaction.origin_card.display_name} · 승인 완료
+              {data.transaction.origin_card.display_name} · 결제 완료
             </small>
           </section>
 
           <div className="replayConnector">
-            <span>거래시점 KB국민카드 정책 대사 결과</span>
+            <span>결제 당시 카드 혜택과 비교한 결과</span>
             <ArrowDown size={19} />
           </div>
 
@@ -87,9 +88,9 @@ export default function ReplayPage() {
               <span>이 거래의 1순위</span>
               <h2>{data.candidates[0].card_name}</h2>
               <p>
-                연회비를 제외해도 연간{" "}
+                연회비를 빼고도 1년 동안{" "}
                 <strong>{won(data.candidates[0].annual_net_benefit_krw)}</strong>{" "}
-                연간 순혜택으로 산정됐어요.
+                더 받을 수 있는 카드로 계산됐어요.
               </p>
               <div className="tagRow">
                 {data.candidates[0].tags.map((tag) => (
@@ -99,11 +100,50 @@ export default function ReplayPage() {
             </div>
           </section>
 
+          <section className="aiFitPanel">
+            <div className="aiFitHeader">
+              <div>
+                <span>
+                  <Sparkles size={16} />
+                  AI 추천 적합도
+                </span>
+                <h2>{data.candidates[0].intelligence.grade}</h2>
+              </div>
+              <strong>
+                {data.candidates[0].intelligence.score}
+                <small>/100</small>
+              </strong>
+            </div>
+            <p>{data.candidates[0].intelligence.summary}</p>
+            <div className="aiSignalList">
+              {data.candidates[0].intelligence.signals.slice(0, 3).map((signal) => (
+                <div key={signal.code}>
+                  <span>
+                    <strong>{signal.label}</strong>
+                    <em>{signal.score}점</em>
+                  </span>
+                  <i>
+                    <motion.b
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: signal.score / 100 }}
+                      transition={{
+                        duration: 0.72,
+                        delay: 0.18,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                    />
+                  </i>
+                  <small>{signal.evidence}</small>
+                </div>
+              ))}
+            </div>
+          </section>
+
           <section className="calculationProof">
             <div className="sectionTitleRow">
               <div>
                 <span>왜 이 금액인가요?</span>
-                <h2>정책 적용 순서</h2>
+                <h2>혜택 계산 순서</h2>
               </div>
               <ShieldCheck size={24} />
             </div>
@@ -136,7 +176,7 @@ export default function ReplayPage() {
           >
             <span>
               <Fingerprint size={18} />
-              정책·계산 원장 확인
+              혜택 계산 기준 보기
             </span>
             <ChevronDown className={showAudit ? "open" : ""} size={18} />
           </button>
@@ -144,24 +184,12 @@ export default function ReplayPage() {
             <div className="auditPanel">
               <dl>
                 <div>
-                  <dt>정책 기준일</dt>
+                  <dt>혜택 정보 확인일</dt>
                   <dd>2026.07.29</dd>
                 </div>
                 <div>
-                  <dt>정책 버전</dt>
+                  <dt>혜택 기준</dt>
                   <dd>{data.candidates[0].policy_version}</dd>
-                </div>
-                <div>
-                  <dt>정책 스냅샷</dt>
-                  <dd>{data.policy_snapshot}</dd>
-                </div>
-                <div>
-                  <dt>입력 해시</dt>
-                  <dd>{data.input_hash.slice(0, 18)}…</dd>
-                </div>
-                <div>
-                  <dt>결과 해시</dt>
-                  <dd>{data.output_hash.slice(0, 18)}…</dd>
                 </div>
                 <div>
                   <dt>원 결제수단</dt>
@@ -169,8 +197,8 @@ export default function ReplayPage() {
                 </div>
               </dl>
               <p className="auditScopeNote">
-                타사 혜택은 추정하지 않고 승인 원장의 실제 수혜액만 사용합니다.
-                상품명은 고객 본인의 결제 상세에서만 표시합니다.
+                타사 카드로 실제 받은 혜택만 비교했어요. 알 수 없는 혜택은
+                임의로 계산하지 않아요.
               </p>
               <div className="auditLinks">
                 <a
@@ -178,7 +206,7 @@ export default function ReplayPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  추천 카드 공식 상품 안내 <ExternalLink size={14} />
+                  추천 카드 공식 혜택 보기 <ExternalLink size={14} />
                 </a>
                 {data.transaction.origin_card.source_url &&
                   data.transaction.origin_card.issuer_code !== "KB_CARD" && (
@@ -187,7 +215,7 @@ export default function ReplayPage() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      원 결제수단 공식 상품 안내 <ExternalLink size={14} />
+                      이전에 사용한 카드 공식 혜택 보기 <ExternalLink size={14} />
                     </a>
                   )}
               </div>
@@ -209,16 +237,27 @@ export default function ReplayPage() {
             >
               혜택 자세히
             </button>
-            <a
-              className="primaryAction"
-              href={data.candidates[0].source_url}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => void trackCta(data.candidates[0].card_code)}
-            >
-              발급하러 가기
-              <ArrowUpRight size={18} />
-            </a>
+            {data.candidates[0].intelligence.ready_for_application ? (
+              <a
+                className="primaryAction"
+                href={data.candidates[0].source_url}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => void trackCta(data.candidates[0].card_code)}
+              >
+                발급하러 가기
+                <ArrowUpRight size={18} />
+              </a>
+            ) : (
+              <button
+                className="primaryAction"
+                type="button"
+                onClick={() => router.push("/workspace/navigator")}
+              >
+                내 카드 먼저 확인
+                <ArrowUpRight size={18} />
+              </button>
+            )}
           </div>
         </div>
       )}

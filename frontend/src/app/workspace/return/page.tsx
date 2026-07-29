@@ -77,12 +77,12 @@ export default function ReturnHome() {
             <section className="scenarioLiveStrip" aria-live="polite">
               <span className="scenarioLivePulse" aria-hidden="true" />
               <div>
-                <span>{user.scenario_name} · AI 시나리오 진행 중</span>
+                <span>{user.scenario_name} · 체험용 소비내역</span>
                 <strong>
                   {user.age_band} {user.gender} · {user.job}
                 </strong>
                 <small>
-                  AI가 소비 맥락을 선택하고 규칙 엔진이 거래·혜택을 확정해요
+                  AI가 소비 흐름을 만들고 카드 혜택은 확인된 기준으로 계산해요
                 </small>
               </div>
               <button type="button" onClick={() => router.push("/login")}>
@@ -167,10 +167,7 @@ export default function ReturnHome() {
 
           <div className="dataTrust">
             <Info size={15} />
-            <span>
-              거래시점 정책과 실제 수혜액을 비교했어요. 추정한 경쟁사 혜택은
-              사용하지 않습니다.
-            </span>
+            <span>실제로 받은 혜택과 결제 당시 KB카드 혜택을 비교했어요.</span>
           </div>
 
           <section className="returnFinalPrompt">

@@ -107,7 +107,7 @@ class BenefitEngine:
                 rule_id=rule.id,
                 label=rule.label,
                 outcome="APPLIED" if applied > 0 else "NO_BENEFIT",
-                reason="정책 조건 충족" if applied > 0 else "산출 혜택 없음",
+                reason="이용 조건 충족" if applied > 0 else "적용되는 혜택 없음",
                 raw_benefit_krw=raw_benefit,
                 applied_benefit_krw=max(applied, 0),
                 cap_before_krw=cap_before,
@@ -154,7 +154,23 @@ class BenefitEngine:
         actual = tx.actual_reward_krw
         missed = None if actual is None else max(0, expected - actual)
         frequency = CATEGORY_MONTHLY_FREQUENCY.get(tx.merchant_category, 4)
-        annual_net = max(0, expected * frequency * 12 - card.annual_fee_krw)
+        projected_monthly_benefit = 0
+        for group in grouped.values():
+            projected_group_values: list[int] = []
+            for index, evaluation in group:
+                if evaluation.trace.outcome == "EXCLUDED":
+                    projected_group_values.append(0)
+                    continue
+                projected = evaluation.trace.raw_benefit_krw * frequency
+                monthly_cap = card.rules[index].monthly_cap_krw
+                if monthly_cap:
+                    projected = min(projected, monthly_cap)
+                projected_group_values.append(max(0, projected))
+            projected_monthly_benefit += max(projected_group_values, default=0)
+        annual_net = max(
+            0,
+            projected_monthly_benefit * 12 - card.annual_fee_krw,
+        )
 
         reason_codes: list[str] = []
         if expected:
@@ -167,6 +183,8 @@ class BenefitEngine:
             reason_codes.append("PREVIOUS_PERFORMANCE_APPLIED")
         if card.annual_fee_krw == 0:
             reason_codes.append("NO_ANNUAL_FEE")
+        if annual_net > 0:
+            reason_codes.append("LONG_TERM_CUSTOMER_VALUE")
 
         return CandidateResult(
             card_code=card.code,
@@ -196,6 +214,7 @@ class BenefitEngine:
             candidates,
             key=lambda item: (
                 item.missed_benefit_krw if item.missed_benefit_krw is not None else -1,
+                -item.annual_fee_krw,
                 item.annual_net_benefit_krw,
                 item.confidence,
                 item.card_code,

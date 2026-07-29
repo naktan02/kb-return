@@ -14,18 +14,18 @@ export default function NavigatorPage() {
 
   return (
     <AppShell title="혜택 내비게이터" action={<Target size={20} />}>
-      {loading && <LoadingState label="실적과 한도를 대사하고 있어요" />}
+      {loading && <LoadingState label="카드별 실적을 확인하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="navigatorPage">
           <section className="navigatorLead">
             <span>7월 29일 기준</span>
             <h1>
-              더 쓰지 않아도
+              다음 실적까지
               <br />
-              혜택은 더 받을 수 있어요.
+              얼마나 남았을까요?
             </h1>
-            <p>예정된 결제의 카드만 바꾸는 방법을 먼저 안내합니다.</p>
+            <p>카드별 이용금액과 다음 혜택 구간을 한눈에 확인하세요.</p>
           </section>
 
           <section className="guidanceBanner">
@@ -35,7 +35,7 @@ export default function NavigatorPage() {
               <strong>{data.guidance.title}</strong>
               <p>{data.guidance.body}</p>
             </div>
-            <span>추가 지출 0원</span>
+            <span>{won(data.guidance.target_spend_krw)} 남음</span>
             <StarFriend
               friend="kiki"
               pose={1}
@@ -81,11 +81,6 @@ export default function NavigatorPage() {
                 </div>
 
                 <div className="benefitMeters">
-                  <div className="benefitMeterSummary">
-                    <span>혜택 사용</span>
-                    <strong>{won(card.benefit_used_krw)}</strong>
-                    <small>{won(card.benefit_remaining_krw)} 남음</small>
-                  </div>
                   <div className="benefitMeterRows">
                     {card.meters.map((meter) => (
                       <div key={meter.label}>
@@ -116,8 +111,8 @@ export default function NavigatorPage() {
           <div className="navigatorPolicy">
             <CircleCheck size={19} />
             <div>
-              <strong>과소비 방지 원칙 적용</strong>
-              <span>실적 달성을 위한 추가 지출은 추천하지 않습니다.</span>
+              <strong>카드별 실적 달성 안내</strong>
+              <span>다음 실적 구간까지 남은 금액을 카드별로 계산했어요.</span>
             </div>
             <Info size={17} />
           </div>

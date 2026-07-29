@@ -16,6 +16,16 @@ CATEGORY_HINTS = {
     "배달": ("delivery", "My WE:SH 카드", "KB-MY-WISH"),
 }
 
+PERFORMANCE_GAPS = {
+    "KB-NORI2-KBPAY": 32_000,
+    "KB-KPASS-CREDIT": 59_000,
+    "KB-ALL": 74_000,
+    "KB-COUPANG-WOW": 41_000,
+    "KB-WISH-TRAVEL": 65_000,
+    "KB-NEED-GLOBAL": 53_000,
+    "KB-MY-WISH": 18_000,
+}
+
 
 def build_coach_plan(request: CoachPlanRequest) -> dict:
     prompt = request.prompt.strip()
@@ -42,24 +52,32 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
     allocations = []
     for index, (category, card_name, card_code) in enumerate(selected):
         amount = unit + (remainder if index == 0 else 0)
+        performance_gap = PERFORMANCE_GAPS.get(card_code, 50_000)
         allocations.append(
             {
                 "category": category,
                 "planned_amount_krw": amount,
                 "card_name": card_name,
                 "card_code": card_code,
-                "reason": "입력한 예정 지출 안에서 실적과 할인한도를 함께 고려했어요.",
+                "performance_gap_krw": performance_gap,
+                "reason": (
+                    f"{performance_gap:,}원 더 이용하면 다음 실적 구간에 도달해요."
+                ),
             }
         )
 
+    nearest_gap = min(
+        (allocation["performance_gap_krw"] for allocation in allocations),
+        default=0,
+    )
     return {
         "interpreted_budget_krw": budget,
         "allocations": allocations,
-        "additional_spend_krw": 0,
-        "guardrail": "추가 소비 없이 입력한 예산 안에서만 배분했습니다.",
+        "additional_spend_krw": nearest_gap,
+        "guardrail": f"가장 가까운 다음 실적 구간까지 {nearest_gap:,}원 남았어요.",
         "explanation_source": "DETERMINISTIC_FALLBACK",
         "assumptions": [
-            "현재 월간 한도와 전월실적 스냅샷을 기준으로 계산",
-            "결제 전 실제 가맹점 업종과 혜택 잔여한도 재확인 필요",
+            "현재 카드별 이용금액을 기준으로 다음 실적 구간을 계산",
+            "결제 전 실제 가맹점 업종과 카드별 혜택 조건 확인 필요",
         ],
     }

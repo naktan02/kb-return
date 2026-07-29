@@ -76,6 +76,27 @@ def test_nori2_kbpay_addon_stacks_with_primary_benefit() -> None:
     }
 
 
+def test_annual_projection_is_capped_and_application_gate_requires_long_term_value() -> None:
+    result = BenefitEngine(get_catalog()).evaluate_card(
+        get_catalog().by_code["KB-NORI2-KBPAY"],
+        cafe_transaction(),
+    )
+    assert result.annual_net_benefit_krw == 36_000
+    assert result.intelligence.score >= 70
+    assert result.intelligence.ready_for_application is True
+    assert sum(signal.weight for signal in result.intelligence.signals) == 100
+
+
+def test_explainable_score_never_changes_the_calculated_amount() -> None:
+    result = BenefitEngine(get_catalog()).evaluate_card(
+        get_catalog().by_code["KB-NORI2-KBPAY"],
+        cafe_transaction(),
+    )
+    before = result.expected_benefit_krw
+    _ = result.intelligence.model_dump(mode="json")
+    assert result.expected_benefit_krw == before == 2_000
+
+
 def test_calculation_hash_is_reproducible() -> None:
     engine = BenefitEngine(get_catalog())
     tx = cafe_transaction()

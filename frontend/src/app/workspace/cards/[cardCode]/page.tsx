@@ -18,7 +18,7 @@ export default function CardDetailPage() {
 
   return (
     <AppShell title="추천 카드" back>
-      {loading && <LoadingState label="카드 정책을 확인하고 있어요" />}
+      {loading && <LoadingState label="카드 혜택을 확인하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="cardDetailPage">
@@ -42,8 +42,8 @@ export default function CardDetailPage() {
           <section className="cardPolicyList">
             <div className="sectionTitleRow">
               <div>
-                <span>정책 기준 {data.policy_version}</span>
-                <h2>적용 가능한 핵심 혜택</h2>
+                <span>혜택 정보 {data.policy_version}</span>
+                <h2>받을 수 있는 핵심 혜택</h2>
               </div>
               <ShieldCheck size={23} />
             </div>
@@ -85,8 +85,8 @@ export default function CardDetailPage() {
           <div className="cardSource">
             <Info size={16} />
             <div>
-              <strong>공식 정책 원문을 기준으로 계산했어요</strong>
-              <span>출처 해시 {data.source_sha256.slice(0, 16)}…</span>
+              <strong>KB국민카드의 공식 혜택 정보를 확인했어요</strong>
+              <span>자세한 내용은 공식 안내에서 확인할 수 있어요.</span>
             </div>
             <a href={data.source_url} target="_blank" rel="noreferrer">
               <ExternalLink size={17} />
