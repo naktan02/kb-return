@@ -181,7 +181,7 @@ export default function MapPage() {
         </button>
       }
     >
-      {loading && <LoadingState label="내 주변 가맹점 혜택을 찾고 있어요" />}
+      {loading && <LoadingState label="아거가 내 주변 혜택을 찾고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="mapPage">
@@ -195,7 +195,7 @@ export default function MapPage() {
             />
             <div className="mapTopNotice">
               <ShieldCheck size={16} />
-              <span>내 보유 KB카드 {data.owned_card_count}장 중 추천</span>
+              <span>내 카드 중 잘 맞는 카드를 골라 볼게요</span>
             </div>
             {desktopGpsNotice && (
               <div
@@ -238,7 +238,7 @@ export default function MapPage() {
                     {KB_HEADQUARTERS_LOCATION.address}
                   </small>
                 )}
-                <h1>가까운 곳부터 혜택 찾기</h1>
+                <h1>가까운 곳에서 혜택을 받아 볼까요?</h1>
               </div>
               <StarFriend
                 friend="ager"
@@ -260,7 +260,7 @@ export default function MapPage() {
                   />
                 </div>
                 <div>
-                  <span>{selected.name}에서 이용해 보세요</span>
+                  <span>{selected.name}에서는 이 카드를 써 볼까요?</span>
                   <h2>{selected.recommended_card}</h2>
                   <p>{selected.reason}</p>
                   <strong>받을 수 있는 혜택 {selected.estimated_benefit_krw.toLocaleString("ko-KR")}원</strong>
@@ -270,7 +270,7 @@ export default function MapPage() {
                       router.push(`/workspace/cards/${selected.card_code}`)
                     }
                   >
-                    카드 혜택 보기 <ArrowUpRight size={16} />
+                    이 카드 구경하기 <ArrowUpRight size={16} />
                   </button>
                 </div>
               </section>
@@ -297,8 +297,8 @@ export default function MapPage() {
             <div className="mapPublicSource">
               <ShieldCheck size={15} />
               <div>
-                <strong>내 주변 혜택 매장을 확인할 수 있어요</strong>
-                <span>가까운 순서로 보고 업종별로 골라보세요.</span>
+                <strong>우리 주변에는 어떤 혜택이 숨어 있을까요?</strong>
+                <span>가까운 곳부터 하나씩 눌러 같이 찾아봐요.</span>
               </div>
             </div>
 
@@ -322,7 +322,7 @@ export default function MapPage() {
                     <div className="merchantCopy">
                       <strong>{place.name}</strong>
                       <span>{place.recommended_card}</span>
-                      <em>이 매장 추천</em>
+                      <em>여기서 써 볼까요?</em>
                     </div>
                     <ChevronRight size={18} />
                   </button>
@@ -331,8 +331,8 @@ export default function MapPage() {
             ) : (
               <div className="mapEmpty">
                 <MapPinned size={24} />
-                <strong>이 조건의 인근 가맹점이 아직 없어요</strong>
-                <span>검색 반경을 넓히거나 다른 업종을 선택해 보세요.</span>
+                <strong>앗, 이 근처에서는 아직 찾지 못했어요</strong>
+                <span>조금 더 멀리 보거나 다른 종류를 골라 볼까요?</span>
               </div>
             )}
           </section>

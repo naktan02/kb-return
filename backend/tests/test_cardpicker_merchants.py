@@ -79,3 +79,60 @@ async def test_versioned_place_tiles_preserve_merchant_provenance(
     assert result[0]["merchant_category"] == "cafe"
     assert result[0]["source"] == "CARDPICKER_MERCHANT_LEDGER"
     assert result[0]["provenance"][0]["version"] == "2026-07-ledger"
+
+
+@pytest.mark.asyncio
+async def test_area_buckets_keep_the_integration_useful_below_place_zoom(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """운영 최대 축척이 낮아도 대표 점포를 보조 후보로 읽을 수 있어야 한다."""
+
+    async def manifest(_settings: Settings) -> dict:
+        return {
+            "source_system": "SBDC_COMMERCIAL_DISTRICT",
+            "version": "2025-12-ledger",
+            "min_zoom": 6,
+            "max_zoom": 15,
+        }
+
+    async def tile(
+        _settings: Settings,
+        path: str,
+        *,
+        cache_seconds: int,
+    ) -> dict:
+        assert "/15/" in path
+        assert cache_seconds == 300
+        if not path.endswith("/27937/12694.json"):
+            return {"mode": "bucket", "buckets": []}
+        return {
+            "mode": "bucket",
+            "min_zoom_for_places": 16,
+            "buckets": [
+                {
+                    "id": "3:4",
+                    "center_latitude": 37.52078,
+                    "center_longitude": 126.92691,
+                    "representative_name": "여의도 커피점",
+                    "place_count": 427,
+                    "mapped_place_count": 134,
+                }
+            ],
+        }
+
+    monkeypatch.setattr(cardpicker_merchants, "_manifest", manifest)
+    monkeypatch.setattr(cardpicker_merchants, "_get_json", tile)
+    settings = Settings(cardpicker_merchant_sync_enabled=True)
+
+    result = await cardpicker_merchants.nearby_cardpicker_places(
+        settings,
+        lat=37.5208718,
+        lng=126.9279072,
+        radius_m=3_000,
+    )
+
+    assert len(result) == 1
+    assert result[0]["name"] == "여의도 커피점"
+    assert result[0]["merchant_category"] == "cafe"
+    assert result[0]["location_precision"] == "AREA_CENTER"
+    assert result[0]["provenance"][0]["place_count"] == 427

@@ -69,8 +69,8 @@ export default function ReplayPage() {
   }
 
   return (
-    <AppShell title="놓친 혜택 리플레이" back>
-      {loading && <LoadingState label="지난 결제에서 놓친 혜택을 찾고 있어요" />}
+    <AppShell title="결제 속 혜택 찾기" back>
+      {loading && <LoadingState label="비비가 결제 속 숨은 혜택을 찾고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && data.candidates[0] && (
         <div className="replayDetailPage">
@@ -84,7 +84,7 @@ export default function ReplayPage() {
           </section>
 
           <div className="replayConnector">
-            <span>결제 당시 카드 혜택과 비교한 결과</span>
+            <span>이 결제에는 어떤 혜택이 숨어 있었을까요?</span>
             <ArrowDown size={19} />
           </div>
 
@@ -94,7 +94,7 @@ export default function ReplayPage() {
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.16 }}
           >
-            <span className="benefitRevealLabel">더 받을 수 있었던 혜택</span>
+            <span className="benefitRevealLabel">비비가 찾아낸 혜택</span>
             <strong>+{won(data.candidates[0].missed_benefit_krw)}</strong>
             <p>
               실제 혜택 {won(data.transaction.actual_reward_krw)} → KB카드 이용 시 혜택{" "}
@@ -112,7 +112,7 @@ export default function ReplayPage() {
               />
             </div>
             <div className="recommendedCardCopy">
-              <span>이 거래의 1순위</span>
+              <span>이 결제와 잘 맞는 카드</span>
               <h2>{data.candidates[0].card_name}</h2>
               <p>
                 연회비를 빼고도 1년 동안{" "}
@@ -132,7 +132,7 @@ export default function ReplayPage() {
               <div>
                 <span>
                   <Sparkles size={16} />
-                  내 소비와 잘 맞는 정도
+                  나와 얼마나 잘 맞을까요?
                 </span>
                 <h2>{data.candidates[0].intelligence.grade}</h2>
               </div>
@@ -175,8 +175,8 @@ export default function ReplayPage() {
               <ShieldCheck size={20} />
             </span>
             <div>
-              <strong>왜 이 카드가 잘 맞을까요?</strong>
-              <small>이용조건과 받을 수 있는 혜택을 쉽게 확인해 보세요</small>
+              <strong>왜 이 카드일까요?</strong>
+              <small>비비가 찾은 이유를 같이 살펴봐요</small>
             </div>
             <ChevronDown size={19} />
           </button>
@@ -197,7 +197,7 @@ export default function ReplayPage() {
                 <div className="reasonSheetHandle" aria-hidden="true" />
                 <header>
                   <div>
-                    <span>추천 이유</span>
+                    <span>비비가 찾은 이유</span>
                     <h2 id="reason-sheet-title">
                       {data.candidates[0].card_name}가 잘 맞아요
                     </h2>
@@ -211,7 +211,7 @@ export default function ReplayPage() {
                   </button>
                 </header>
                 <p className="reasonSheetSummary">
-                  이번 결제금액과 카드 이용조건을 함께 확인한 결과예요.
+                  결제금액과 카드 이용조건을 하나씩 함께 살펴봤어요.
                 </p>
                 <ol>
                   {reasonTraces.map((trace) => (

@@ -122,13 +122,13 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
         nearest = incomplete[0]
         guidance = {
             "kind": "COMPLETE_PERFORMANCE",
-            "eyebrow": "다음 달 혜택 이어가기",
+            "eyebrow": "다음 달 혜택도 챙겨 볼까요?",
             "title": (
                 f"{nearest['card_name']}에 "
-                f"{nearest['remaining_to_tier_krw']:,}원 더 이용해 보세요"
+                f"{nearest['remaining_to_tier_krw']:,}원만큼 더 이용해 볼까요?"
             ),
-            "body": "이번 달 실적을 채우면 다음 달에도 혜택을 받을 수 있어요.",
-            "cta_label": "실적 확인",
+            "body": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
+            "cta_label": "얼마나 남았는지 보기",
             "href": "/workspace/navigator",
             "card_code": nearest["card_code"],
             "amount_krw": nearest["remaining_to_tier_krw"],
@@ -136,10 +136,10 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
     else:
         guidance = {
             "kind": "USE_OWNED_CARD",
-            "eyebrow": "오늘 쓸 카드",
-            "title": "가까운 매장에서 혜택이 큰 보유 카드를 확인해 보세요",
-            "body": "지금 있는 카드로 받을 수 있는 혜택을 먼저 안내해 드려요.",
-            "cta_label": "주변 혜택 보기",
+            "eyebrow": "오늘은 어떤 카드를 써 볼까요?",
+            "title": "가까운 곳에서 잘 맞는 내 카드를 찾아볼까요?",
+            "body": "지금 가진 카드로 받을 수 있는 혜택부터 함께 찾아볼게요.",
+            "cta_label": "가까운 혜택 만나기",
             "href": "/workspace/map",
             "card_code": cards[0]["card_code"] if cards else None,
             "amount_krw": None,
@@ -165,13 +165,13 @@ def build_briefing(
         actions.append(
             {
                 "kind": "REVIEW_REPLAY",
-                "eyebrow": "최근 결제",
+                "eyebrow": "여기에도 혜택이 숨어 있었어요",
                 "title": (
                     f"{latest['merchant_name']}에서 "
                     f"{int(latest.get('missed_benefit_krw') or 0):,}원 더 받을 수 있었어요"
                 ),
-                "body": "다음 결제에 쓸 카드와 혜택 조건을 확인해 보세요.",
-                "cta_label": "결제 혜택 보기",
+                "body": "다음에는 어떤 카드를 쓰면 좋을지 같이 살펴볼까요?",
+                "cta_label": "숨은 혜택 보기",
                 "href": f"/workspace/replay/{latest['id']}",
                 "card_code": latest.get("top_card_code"),
                 "amount_krw": latest.get("missed_benefit_krw"),
@@ -180,10 +180,10 @@ def build_briefing(
     actions.append(
         {
             "kind": "FIND_NEARBY",
-            "eyebrow": "내 주변 혜택",
-            "title": "가까운 매장에서 쓸 보유 카드를 골라드려요",
-            "body": "카페·편의점·마트처럼 자주 가는 곳부터 살펴보세요.",
-            "cta_label": "지도 열기",
+            "eyebrow": "가까운 곳에는 뭐가 있을까요?",
+            "title": "내 카드와 잘 맞는 매장을 찾아볼까요?",
+            "body": "카페·편의점·마트처럼 자주 가는 곳부터 함께 찾아봐요.",
+            "cta_label": "혜택 지도 펼치기",
             "href": "/workspace/map",
             "card_code": None,
             "amount_krw": None,

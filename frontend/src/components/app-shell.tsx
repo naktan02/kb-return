@@ -175,8 +175,8 @@ export function AppShell({
                   router.push("/workspace/coach");
                 }}
               >
-                <span>다음 결제, 코치에게 물어보세요</span>
-                <strong>추천 받아보기</strong>
+                <span>어떤 카드가 좋을까요?</span>
+                <strong>비비와 같이 골라 보기</strong>
               </button>
               <button
                 type="button"

@@ -17,7 +17,7 @@ export default function ReplaysPage() {
   const { data, loading, error, refresh } = useResource(endpoints.replays, []);
 
   return (
-    <AppShell title="혜택 리플레이" action={<Search size={20} />}>
+    <AppShell title="결제 속 혜택 찾기" action={<Search size={20} />}>
       {loading && <LoadingState />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
@@ -25,11 +25,11 @@ export default function ReplaysPage() {
           <section className="listSummary">
             <span>7월 누적</span>
             <h1>{won(data.summary.monthly_missed_benefit_krw)}</h1>
-            <p>결제 당시 카드 혜택과 비교해 확인한 금액이에요.</p>
+            <p>지난 결제 속에서 새로 찾아낸 혜택이에요.</p>
           </section>
 
           <div className="listControls">
-            <strong>결제 {data.items.length}건</strong>
+            <strong>살펴볼 결제 {data.items.length}건</strong>
             <button type="button">
               <Filter size={16} /> 전체
             </button>
@@ -53,7 +53,7 @@ export default function ReplaysPage() {
                   </span>
                 </div>
                 <aside>
-                  <small>놓친 혜택</small>
+                  <small>아쉬웠던 혜택</small>
                   <strong>+{won(item.missed_benefit_krw)}</strong>
                   <ChevronRight size={17} />
                 </aside>

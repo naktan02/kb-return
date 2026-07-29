@@ -67,13 +67,13 @@ export default function CoachPage() {
   }
 
   return (
-    <AppShell title="Re:Turn 코치" action={<Bot size={20} />}>
+    <AppShell title="비비의 혜택 코치" action={<Bot size={20} />}>
       <div className="coachPage">
         <section className="coachIntro">
           <div>
-            <span>내 예산에 맞는 카드 이용 순서</span>
-            <h1>어디서 얼마 쓸지 말해보세요.</h1>
-            <p>어떤 카드를 먼저 쓰면 좋은지 바로 알려드려요.</p>
+            <span>비비와 함께 카드 골라 보기</span>
+            <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
+            <p>어떤 카드가 좋을지 같이 골라 볼게요.</p>
           </div>
           <StarFriend friend="bibi" pose={1} motion="care" />
         </section>
@@ -103,7 +103,7 @@ export default function CoachPage() {
             <span>{prompt.length}/600</span>
             <button type="submit" disabled={loading}>
               {loading ? <Sparkles size={19} /> : <Send size={19} />}
-              {loading ? "계획 만드는 중" : "계획 만들기"}
+              {loading ? "비비가 생각하는 중" : "같이 골라 보기"}
             </button>
           </div>
         </form>
@@ -113,8 +113,8 @@ export default function CoachPage() {
           <section className="coachPrinciples">
             <ShieldCheck size={22} />
             <div>
-              <strong>내 예산 안에서 카드 순서를 정해드려요</strong>
-              <span>어디서 어떤 카드를 쓰면 좋은지 바로 알 수 있어요.</span>
+              <strong>내 예산 안에서 알맞은 카드를 같이 찾아볼게요</strong>
+              <span>어디서 어떤 카드를 쓰면 좋을지 차근차근 알려드려요.</span>
             </div>
           </section>
         )}
@@ -132,8 +132,8 @@ export default function CoachPage() {
                 motion="groove"
                 className="coachPlanFriend"
               />
-              <span>다음 달 혜택도 이어갈 수 있어요</span>
-              <h2>{won(plan.interpreted_budget_krw)} 결제 플랜</h2>
+              <span>이렇게 이용해 볼까요?</span>
+              <h2>{won(plan.interpreted_budget_krw)} 혜택 계획</h2>
               <p>{plan.guardrail}</p>
             </div>
             <ol>
@@ -154,10 +154,10 @@ export default function CoachPage() {
             </ol>
             <div className="coachGuardrail">
               <Check size={17} />
-              조금만 더 이용하면 돼요 <strong>{won(plan.additional_spend_krw)}</strong>
+              다음 달 혜택까지 조금만 더 <strong>{won(plan.additional_spend_krw)}</strong>
             </div>
             <button className="coachApplyButton" type="button">
-              카드별 이용금액 보기
+              카드별로 같이 살펴보기
               <ArrowRight size={18} />
             </button>
           </motion.section>

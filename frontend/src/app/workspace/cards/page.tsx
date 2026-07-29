@@ -37,15 +37,15 @@ export default function CardCatalogPage() {
       {data && (
         <div className="catalogPage">
           <section className="catalogIntro">
-            <span>내 소비에 맞는 카드 찾기</span>
+            <span>나와 잘 맞는 카드 찾기</span>
             <h1>
               내게 맞는
               <strong>KB국민카드</strong>
             </h1>
-            <p>자주 쓰는 곳에서 혜택이 큰 카드를 골라볼 수 있어요.</p>
+            <p>자주 가는 곳에서 반가운 혜택을 주는 카드를 찾아볼까요?</p>
             <div>
               <CheckCircle2 size={17} />
-              <span>신용·체크카드의 주요 혜택을 한곳에서 살펴보세요</span>
+              <span>마음에 드는 카드를 눌러 하나씩 만나 보세요</span>
             </div>
           </section>
 
@@ -124,7 +124,7 @@ export default function CardCatalogPage() {
                 setVisibleCount((current) => current + CARD_BATCH_SIZE)
               }
             >
-              카드 더 보기
+              다른 카드도 만나 보기
             </button>
           )}
         </div>

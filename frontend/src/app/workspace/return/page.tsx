@@ -42,7 +42,7 @@ export default function ReturnHome() {
 
   return (
     <AppShell action={<Bell size={20} />}>
-      {loading && <LoadingState label="이번 달에 받은 혜택을 불러오고 있어요" />}
+      {loading && <LoadingState label="비비가 이번 달 혜택을 모으고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="returnPage">
@@ -60,13 +60,13 @@ export default function ReturnHome() {
             <div className="returnHeroBottom">
               <span>
                 <CircleCheck size={16} />
-                지난달보다 16%p 더 잘 챙겼어요
+                우와, 지난달보다 16%p 더 잘 챙겼어요
               </span>
               <button
                 type="button"
                 onClick={() => router.push("/workspace/report/2026-07")}
               >
-                월간 성적표 <ChevronRight size={16} />
+                이번 달 이야기 <ChevronRight size={16} />
               </button>
             </div>
             <StarFriend
@@ -83,7 +83,7 @@ export default function ReturnHome() {
             <section className="scenarioLiveStrip" aria-live="polite">
               <span className="scenarioLivePulse" aria-hidden="true" />
               <div>
-                <span>{user.name}님의 소비 흐름</span>
+                <span>{user.name}님의 소비 이야기</span>
                 <strong>
                   {user.age_band} {user.gender} · {user.job}
                 </strong>
@@ -102,8 +102,8 @@ export default function ReturnHome() {
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="todayBriefingHead">
-              <span>오늘의 혜택 브리핑</span>
-              <small>지금 가장 먼저 확인할 내용이에요</small>
+              <span>오늘은 어떤 혜택을 챙겨 볼까요?</span>
+              <small>비비가 먼저 골라 왔어요</small>
             </div>
             <button
               className="todayBriefingPrimary"
@@ -151,7 +151,7 @@ export default function ReturnHome() {
                 <RotateCcw size={22} />
               </div>
               <div className="latestReplayCopy">
-                <span>최근 결제에서 확인한 혜택</span>
+                <span>여기에도 혜택이 숨어 있었어요</span>
                 <strong>
                   {data.items[0].top_card_name} 이용 시{" "}
                   <em>+{won(data.items[0].missed_benefit_krw)}</em>
@@ -169,8 +169,8 @@ export default function ReturnHome() {
           <section className="returnSection">
             <div className="sectionTitleRow">
               <div>
-                <span>이번 달 지난 결제</span>
-                <h2>다음 결제에 참고할 혜택을 모았어요</h2>
+                <span>이번 달 혜택 찾기</span>
+                <h2>지나간 결제도 하나씩 열어 볼까요?</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
                 전체 <ChevronRight size={17} />
@@ -201,14 +201,14 @@ export default function ReturnHome() {
 
           <div className="dataTrust">
             <Info size={15} />
-            <span>받은 혜택과 카드 이용조건을 함께 확인해 다음 결제에 참고할 수 있어요.</span>
+            <span>하나씩 살펴보면 다음 결제에서 더 알맞은 카드를 고를 수 있어요.</span>
           </div>
 
           <section className="returnFinalPrompt">
             <Sparkles size={22} />
-            <h2>다음 달에는 혜택을 얼마나 받을 수 있을까요?</h2>
+            <h2>다음 달 혜택도 같이 준비해 볼까요?</h2>
             <button type="button" onClick={() => router.push("/workspace/coach")}>
-              다음 결제 계획 세우기
+              비비와 계획 세우기
             </button>
           </section>
         </div>

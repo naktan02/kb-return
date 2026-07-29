@@ -21,14 +21,14 @@ export default function CardDetailPage() {
   );
 
   return (
-    <AppShell title="추천 카드" back>
+    <AppShell title="이 카드 어때요?" back>
       {loading && <LoadingState label="카드 혜택을 확인하고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="cardDetailPage">
           <section className="cardDetailHero">
             <span>
-              {data.calculation_ready ? "내 소비에 맞춰 확인한 카드" : "KB국민카드"}
+              {data.calculation_ready ? "내 소비와 잘 맞는 카드" : "KB국민카드"}
             </span>
             <h1>{data.name}</h1>
             <p>{data.description}</p>
@@ -41,7 +41,7 @@ export default function CardDetailPage() {
             />
             {data.annual_projection && (
               <div className="cardProjection">
-                <span>1년 동안 받을 수 있는 혜택</span>
+                <span>1년 동안 어떤 혜택을 받을까요?</span>
                 <strong>{won(data.annual_projection.net_benefit_krw)}</strong>
                 <small>{data.annual_projection.basis}</small>
               </div>
@@ -52,7 +52,7 @@ export default function CardDetailPage() {
             <div className="sectionTitleRow">
               <div>
                 <span>주요 혜택</span>
-                <h2>받을 수 있는 핵심 혜택</h2>
+                <h2>이 카드에는 이런 혜택이 있어요</h2>
               </div>
               <ShieldCheck size={23} />
             </div>

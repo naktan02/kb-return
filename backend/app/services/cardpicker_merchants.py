@@ -130,7 +130,7 @@ async def nearby_cardpicker_places(
         )
 
         places: dict[str, dict[str, Any]] = {}
-        for response in responses:
+        for path, response in zip(paths, responses, strict=True):
             if isinstance(response, BaseException):
                 continue
             features = response.get("items") or response.get("features") or []
@@ -175,6 +175,52 @@ async def nearby_cardpicker_places(
                             "source_place_id": source_place_id,
                             "version": version,
                             "updated_at": feature.get("updated_at"),
+                        }
+                    ],
+                }
+
+            # 운영 원장이 개별 점포 축척보다 낮은 최대 축척을 제공하는 동안에도
+            # 연계를 빈 결과로 만들지 않는다. 이때는 셀의 대표 점포와 중심 좌표만
+            # 보조 후보로 사용하고, 정밀 점포 타일이 열리면 위 분기가 우선한다.
+            if features:
+                continue
+            tile_identity = "/".join(path.removesuffix(".json").split("/")[-3:])
+            for bucket in response.get("buckets") or []:
+                if not isinstance(bucket, dict):
+                    continue
+                display_name = str(bucket.get("representative_name") or "").strip()
+                latitude = bucket.get("center_latitude")
+                longitude = bucket.get("center_longitude")
+                bucket_id = str(bucket.get("id") or "").strip()
+                if (
+                    not display_name
+                    or not bucket_id
+                    or not isinstance(latitude, int | float)
+                    or not isinstance(longitude, int | float)
+                ):
+                    continue
+                source_place_id = f"area:{tile_identity}:{bucket_id}"
+                category_code, category_label = normalize_merchant_category(
+                    None,
+                    display_name,
+                )
+                feature_id = f"{source}:{source_place_id}"
+                places[feature_id] = {
+                    "id": f"cardpicker-area-{tile_identity.replace('/', '-')}-{bucket_id}",
+                    "name": display_name,
+                    "category": category_label,
+                    "merchant_category": category_code,
+                    "lat": float(latitude),
+                    "lng": float(longitude),
+                    "source": "CARDPICKER_MERCHANT_LEDGER",
+                    "location_precision": "AREA_CENTER",
+                    "provenance": [
+                        {
+                            "source_system": source,
+                            "source_place_id": source_place_id,
+                            "version": version,
+                            "place_count": bucket.get("place_count"),
+                            "mapped_place_count": bucket.get("mapped_place_count"),
                         }
                     ],
                 }

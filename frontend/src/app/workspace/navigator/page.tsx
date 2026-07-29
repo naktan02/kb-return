@@ -40,19 +40,19 @@ export default function NavigatorPage() {
     : [];
 
   return (
-    <AppShell title="혜택 내비게이터" action={<Target size={20} />}>
-      {loading && <LoadingState label="카드별 실적을 확인하고 있어요" />}
+    <AppShell title="다음 달 혜택 챙기기" action={<Target size={20} />}>
+      {loading && <LoadingState label="키키가 카드별 혜택을 살펴보고 있어요" />}
       {error && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="navigatorPage">
           <section className="navigatorLead">
             <span>7월 29일 기준</span>
             <h1>
-              다음 달 혜택,
+              다음 달 혜택도
               <br />
-              지금 얼마나 준비됐을까요?
+              같이 준비해 볼까요?
             </h1>
-            <p>보유 카드마다 얼마나 이용했고 무엇을 더 받을 수 있는지 확인해 보세요.</p>
+            <p>내 카드가 어디까지 왔는지 하나씩 같이 살펴봐요.</p>
           </section>
 
           {featuredCard && (
@@ -61,13 +61,13 @@ export default function NavigatorPage() {
                 <span>{data.guidance.eyebrow}</span>
                 {featuredCard.performance_met ? (
                   <>
-                    <strong className="navigatorReady">준비 완료</strong>
+                    <strong className="navigatorReady">참 잘했어요!</strong>
                     <h2>{featuredCard.card_name}</h2>
                   </>
                 ) : (
                   <>
                     <strong>{won(featuredCard.remaining_to_tier_krw)}</strong>
-                    <h2>{featuredCard.card_name}로 조금만 더 이용해 보세요</h2>
+                    <h2>{featuredCard.card_name}로 조금만 더 이용해 볼까요?</h2>
                   </>
                 )}
                 <p>{data.guidance.body}</p>
@@ -100,10 +100,10 @@ export default function NavigatorPage() {
 
           <div className="navigatorSectionHeading">
             <div>
-              <span>보유 카드</span>
-              <h2>카드별 이용 현황</h2>
+              <span>내 카드 둘러보기</span>
+              <h2>카드는 어디까지 왔을까요?</h2>
             </div>
-            <p>조금만 더 이용하면 되는 카드부터 확인해 보세요.</p>
+            <p>조금만 더 이용하면 되는 카드부터 함께 볼까요?</p>
           </div>
 
           <div className="navigatorCardList">
@@ -134,7 +134,7 @@ export default function NavigatorPage() {
                         <>
                           <span>다음 달 혜택</span>
                           <strong className="performanceComplete">
-                            <CircleCheck size={15} /> 준비 완료
+                            <CircleCheck size={15} /> 다 챙겼어요
                           </strong>
                         </>
                       ) : (
@@ -166,7 +166,7 @@ export default function NavigatorPage() {
                   </div>
 
                   <div className="benefitMeters">
-                    <h3>혜택 이용 현황</h3>
+                    <h3>혜택은 얼마나 챙겼을까요?</h3>
                     <div className="benefitMeterRows">
                       {card.meters.map((meter) => (
                         <div key={meter.label}>
@@ -198,8 +198,8 @@ export default function NavigatorPage() {
           <div className="navigatorPolicy">
             <CircleCheck size={19} />
             <div>
-              <strong>카드별 이용 안내</strong>
-              <span>카드마다 얼마나 더 이용하면 되는지 확인할 수 있어요.</span>
+              <strong>궁금한 카드를 눌러 보세요</strong>
+              <span>얼마나 더 이용하면 되는지 쉽게 알려드릴게요.</span>
             </div>
           </div>
         </div>
