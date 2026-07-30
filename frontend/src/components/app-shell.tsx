@@ -6,8 +6,11 @@
  * 안전영역 패딩을 한 곳에서 관리해 페이지마다 하단바가 뜨는 현상을 막는다.
  */
 import {
+  ArrowLeft,
   Bell,
   Bot,
+  ChevronRight,
+  Clock3,
   Compass,
   Home,
   MapPinned,
@@ -19,8 +22,16 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ensureDemoSession } from "@/lib/api";
+import { endpoints, ensureDemoSession } from "@/lib/api";
+import {
+  findCardCandidates,
+  normalizeSearchTerm,
+  relatedSearchTerms,
+  SEARCH_KEYWORDS,
+} from "@/lib/search-catalog";
+import type { CardSummary } from "@/lib/types";
 import { KBBrand, StarFriend } from "./brand";
+import { CardVisual } from "./card-visual";
 import { ErrorState, LoadingState } from "./loading";
 
 // 브라우저 저장소를 사용하지 않고 현재 문서가 살아 있는 동안만 닫힘을 기억한다.
@@ -39,6 +50,35 @@ const nav = [
 // 짧은 시간을 의도적으로 보여준다. 체감 지연이 되지 않는 범위에서 모션을 읽을
 // 수 있는 길이로 고정해 빠른 API 응답에서도 전환 경험을 동일하게 만든다.
 const TAB_TRANSITION_DELAY_MS = 720;
+
+const SEARCH_DESTINATIONS = [
+  {
+    label: "보유 카드 혜택 확인",
+    description: "다음 달 혜택까지 얼마나 남았는지 확인해요.",
+    keywords: "실적 보유 카드 다음 달 혜택 내비게이터",
+    href: "/workspace/navigator",
+  },
+  {
+    label: "주변 혜택 찾기",
+    description: "지금 있는 곳 주변의 혜택처를 살펴봐요.",
+    keywords: "지도 가맹점 카페 편의점 주변",
+    href: "/workspace/map",
+  },
+  {
+    label: "지난 결제 살펴보기",
+    description: "결제마다 더 챙길 수 있었던 혜택을 확인해요.",
+    keywords: "리플레이 결제 지난 혜택",
+    href: "/workspace/replays",
+  },
+  {
+    label: "Re:Turn과 카드 알아보기",
+    description: "예정된 소비에 잘 맞는 카드를 물어보세요.",
+    keywords: "AI 코치 소비 계획 추천",
+    href: "/workspace/coach",
+  },
+] as const;
+
+const DEFAULT_RECENT_SEARCHES = ["커피", "대중교통", "KB Pay"];
 
 export function AppShell({
   children,
@@ -61,6 +101,12 @@ export function AppShell({
   const [showNotification, setShowNotification] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchCards, setSearchCards] = useState<CardSummary[]>([]);
+  const [searchCardsLoading, setSearchCardsLoading] = useState(false);
+  const [searchCardsLoaded, setSearchCardsLoaded] = useState(false);
+  const [recentSearches, setRecentSearches] = useState(
+    DEFAULT_RECENT_SEARCHES,
+  );
   const tabTransitionTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -130,6 +176,75 @@ export function AppShell({
       window.removeEventListener("keydown", closeHeaderLayer);
     };
   }, [menuOpen, searchOpen]);
+
+  useEffect(() => {
+    if (!searchOpen || searchCardsLoaded) return;
+
+    let active = true;
+    setSearchCardsLoading(true);
+    endpoints
+      .cards()
+      .then((response) => {
+        if (active) setSearchCards(response.items);
+      })
+      .catch(() => {
+        // 검색 화면 자체는 메뉴 바로가기와 추천 검색어로 계속 사용할 수 있다.
+        // 상품 목록만 조용히 비워 네트워크 오류가 전체 탐색을 막지 않게 한다.
+        if (active) setSearchCards([]);
+      })
+      .finally(() => {
+        if (active) {
+          setSearchCardsLoaded(true);
+          setSearchCardsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [searchCardsLoaded, searchOpen]);
+
+  const normalizedSearchQuery = normalizeSearchTerm(searchQuery);
+  const cardCandidates = findCardCandidates(
+    searchCards,
+    normalizedSearchQuery,
+  );
+  const relatedTerms = relatedSearchTerms(
+    searchCards,
+    normalizedSearchQuery,
+  );
+  const destinationCandidates = SEARCH_DESTINATIONS.filter((destination) => {
+    if (!normalizedSearchQuery) return true;
+    return normalizeSearchTerm(
+      `${destination.label} ${destination.description} ${destination.keywords}`,
+    ).includes(normalizedSearchQuery);
+  });
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  const moveFromSearch = (href: string) => {
+    closeSearch();
+    router.push(href);
+  };
+
+  const submitSearch = (value = searchQuery) => {
+    const query = value.trim();
+    if (query) {
+      setRecentSearches((current) => [
+        query,
+        ...current.filter((item) => item !== query),
+      ].slice(0, 4));
+    }
+    closeSearch();
+    router.push(
+      `/workspace/cards?tab=catalog${
+        query ? `&q=${encodeURIComponent(query)}` : ""
+      }`,
+    );
+  };
 
   const dismissCoachNudge = () => {
     coachNudgeDismissedForPageLoad = true;
@@ -216,34 +331,220 @@ export function AppShell({
             className="headerSearchLayer"
             role="dialog"
             aria-modal="true"
-            aria-label="KB 카드 검색"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            aria-label="KB Re:Turn 통합 검색"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <button className="headerSearchBackdrop" type="button" onClick={() => setSearchOpen(false)} aria-label="검색 닫기" />
-            <motion.form
-              className="headerSearchPanel"
-              initial={{ opacity: 0, y: -12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.98 }}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const query = searchQuery.trim();
-                setSearchOpen(false);
-                router.push(`/workspace/cards?tab=catalog${query ? `&q=${encodeURIComponent(query)}` : ""}`);
-              }}
-            >
-              <Search size={19} aria-hidden="true" />
-              <input
-                autoFocus
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="카드명 또는 혜택 분야 검색"
-                aria-label="카드명 또는 혜택 분야"
-              />
-              <button type="button" onClick={() => setSearchOpen(false)} aria-label="검색 닫기"><X size={18} /></button>
-            </motion.form>
+            <header className="searchScreenHeader">
+              <button
+                className="searchScreenBack"
+                type="button"
+                onClick={closeSearch}
+                aria-label="검색 닫기"
+              >
+                <ArrowLeft size={21} />
+              </button>
+              <form
+                className="headerSearchPanel"
+                role="search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  submitSearch();
+                }}
+              >
+                <Search size={19} aria-hidden="true" />
+                <input
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="카드나 혜택을 찾아보세요"
+                  aria-label="카드 또는 혜택 검색"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="검색어 지우기"
+                  >
+                    <X size={17} />
+                  </button>
+                )}
+              </form>
+            </header>
+
+            <div className="searchScreenBody">
+              <section className="searchScreenIntro">
+                <span>KB Re:Turn 검색</span>
+                <h1>
+                  {normalizedSearchQuery
+                    ? "찾고 있는 혜택과 가까운 결과예요"
+                    : "어떤 혜택을 찾고 있나요?"}
+                </h1>
+              </section>
+
+              <section className="searchRelated">
+                <div className="searchSectionTitle">
+                  <h2>
+                    {normalizedSearchQuery ? "연관 검색어" : "추천 검색어"}
+                  </h2>
+                </div>
+                <div className="searchKeywordRail">
+                  {(normalizedSearchQuery
+                    ? relatedTerms
+                    : SEARCH_KEYWORDS
+                  ).map((term) => (
+                    <button
+                      type="button"
+                      key={term}
+                      onClick={() => setSearchQuery(term)}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  className="searchResultCanvas"
+                  key={normalizedSearchQuery || "recommended"}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {!normalizedSearchQuery && (
+                    <section className="searchRecent">
+                      <div className="searchSectionTitle">
+                        <h2>최근 검색</h2>
+                      </div>
+                      <div className="searchRecentList">
+                        {recentSearches.map((term) => (
+                          <button
+                            type="button"
+                            key={term}
+                            onClick={() => setSearchQuery(term)}
+                          >
+                            <Clock3 size={16} />
+                            <span>{term}</span>
+                            <ChevronRight size={16} />
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {destinationCandidates.length > 0 && (
+                    <section className="searchDestinations">
+                      <div className="searchSectionTitle">
+                        <h2>바로가기</h2>
+                      </div>
+                      <div className="searchDestinationList">
+                        {destinationCandidates.map((destination, index) => (
+                          <motion.button
+                            type="button"
+                            key={destination.href}
+                            onClick={() => moveFromSearch(destination.href)}
+                            initial={{ opacity: 0, x: -8 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: index * 0.035 }}
+                          >
+                            <div>
+                              <strong>{destination.label}</strong>
+                              <span>{destination.description}</span>
+                            </div>
+                            <ChevronRight size={18} />
+                          </motion.button>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {normalizedSearchQuery && (
+                    <section className="searchCardResults">
+                      <div className="searchSectionTitle">
+                        <h2>카드 후보</h2>
+                        {!searchCardsLoading && (
+                          <span>{cardCandidates.length}개</span>
+                        )}
+                      </div>
+                      {searchCardsLoading ? (
+                        <div
+                          className="searchResultLoading"
+                          role="status"
+                          aria-label="카드 후보를 찾고 있어요"
+                        >
+                          <i />
+                          <i />
+                          <i />
+                        </div>
+                      ) : (
+                        <div className="searchCardList">
+                          {cardCandidates.map((card, index) => (
+                            <motion.button
+                              type="button"
+                              key={card.code}
+                              onClick={() =>
+                                moveFromSearch(
+                                  `/workspace/cards/${card.code}`,
+                                )
+                              }
+                              initial={{ opacity: 0, y: 9 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.04 + index * 0.045 }}
+                            >
+                              <CardVisual
+                                name={card.name}
+                                code={card.code}
+                                accent={card.accent}
+                                imageUrl={card.image_url}
+                                size="small"
+                              />
+                              <div>
+                                <strong>{card.name}</strong>
+                                <span>{card.description}</span>
+                                <small>
+                                  {card.tags.slice(0, 2).join(" · ") ||
+                                    (card.card_type === "CREDIT"
+                                      ? "신용카드"
+                                      : "체크카드")}
+                                </small>
+                              </div>
+                              <ChevronRight size={18} />
+                            </motion.button>
+                          ))}
+                        </div>
+                      )}
+                    </section>
+                  )}
+
+                  {normalizedSearchQuery &&
+                    !searchCardsLoading &&
+                    cardCandidates.length === 0 &&
+                    destinationCandidates.length === 0 && (
+                      <section className="searchEmpty">
+                        <StarFriend
+                          friend="ager"
+                          pose={1}
+                          motion="curious"
+                        />
+                        <strong>다른 말로 다시 찾아볼까요?</strong>
+                        <span>
+                          카드 이름이나 커피·교통 같은 혜택을 입력해 보세요.
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => submitSearch()}
+                        >
+                          전체 카드에서 검색
+                        </button>
+                      </section>
+                    )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

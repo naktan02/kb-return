@@ -14,14 +14,24 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+  useEffect,
+  useRef,
+} from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
-import { ProgressRing } from "@/components/progress-ring";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints, getStoredUser } from "@/lib/api";
+import {
+  cohortEncouragement,
+  normalizeCohortPercentile,
+} from "@/lib/cohort-ranking";
 import { categoryIcon, dateLabel, won } from "@/lib/format";
 
 export default function ReturnHome() {
@@ -31,6 +41,13 @@ export default function ReturnHome() {
     [],
   );
   const user = getStoredUser();
+  const cohortPercentile = normalizeCohortPercentile(
+    user?.cohort_percentile,
+  );
+  const cohortLabel = [user?.age_band, user?.gender]
+    .filter(Boolean)
+    .join(" ");
+  const cohortMessage = cohortEncouragement(cohortPercentile);
   const quickRailRef = useRef<HTMLElement | null>(null);
   const quickRailPausedUntil = useRef(0);
   const quickRailDrag = useRef({
@@ -158,14 +175,52 @@ export default function ReturnHome() {
               <div>
                 <p>{user?.name || "고객"}님의 이번 달 혜택</p>
                 <h1>
-                  이번 달 놓친 혜택
-                  <strong>{won(data.summary.monthly_missed_benefit_krw)}</strong>
+                  이번 달 받은 혜택
+                  <motion.strong
+                    key={data.summary.monthly_captured_benefit_krw}
+                    initial={{ opacity: 0, y: 13, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 330,
+                      damping: 24,
+                    }}
+                  >
+                    {won(data.summary.monthly_captured_benefit_krw)}
+                  </motion.strong>
                 </h1>
               </div>
-              <ProgressRing value={data.summary.benefit_capture_rate} label="챙긴 비율" />
+              <motion.div
+                className="cohortRankRing"
+                style={
+                  {
+                    "--rank-progress": `${(100 - cohortPercentile) * 3.6}deg`,
+                  } as CSSProperties
+                }
+                initial={{ opacity: 0, scale: 0.76, rotate: -12 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{
+                  delay: 0.12,
+                  type: "spring",
+                  stiffness: 250,
+                  damping: 21,
+                }}
+                aria-label={`${cohortLabel} 그룹 혜택 순위 상위 ${cohortPercentile}%`}
+              >
+                <div>
+                  <span>상위</span>
+                  <strong>{cohortPercentile}%</strong>
+                  <small>혜택 순위</small>
+                </div>
+              </motion.div>
             </div>
             <div className="returnHeroBottom">
-              <span>이번 달 결제에서 확인된 혜택이에요.</span>
+              <div>
+                <strong>
+                  {cohortLabel} 그룹 중 상위 {cohortPercentile}%예요.
+                </strong>
+                <span>{cohortMessage}</span>
+              </div>
               <button
                 type="button"
                 onClick={() => router.push("/workspace/report/2026-07")}

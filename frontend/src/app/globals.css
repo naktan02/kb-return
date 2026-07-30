@@ -1804,45 +1804,70 @@ a {
 .headerSearchLayer {
   position: fixed;
   z-index: 88;
-  inset-block: 0;
+  inset: 0;
   right: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
   width: min(100%, var(--app-shell-width));
   margin-inline: auto;
   overflow: hidden;
+  color: var(--kb-charcoal);
+  background: #f8f7f2;
+  box-shadow: 0 0 52px rgb(38 38 38 / 18%);
 }
 
-.headerSearchBackdrop {
-  position: absolute;
-  inset: 0;
+.searchScreenHeader {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  min-height: calc(72px + var(--safe-top));
+  padding: calc(14px + var(--safe-top)) var(--app-gutter) 13px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgb(222 219 210 / 78%);
+  background: #fff;
+}
+
+.searchScreenBack {
+  display: grid;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  place-items: center;
   border: 0;
-  background: rgb(38 38 38 / 20%);
+  border-radius: 50%;
+  color: var(--kb-charcoal);
+  background: transparent;
+}
+
+.searchScreenBack:hover {
+  background: #f3f1eb;
 }
 
 .headerSearchPanel {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  width: calc(100% - 40px);
-  min-height: 54px;
-  margin: calc(68px + var(--safe-top)) 20px 0;
-  padding: 0 8px 0 16px;
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 7px 0 14px;
   gap: 10px;
-  border: 1px solid rgb(38 38 38 / 14%);
-  border-radius: 17px;
+  border: 1px solid transparent;
+  border-radius: 15px;
   color: var(--kb-charcoal);
-  background: var(--kb-white);
-  box-shadow: 0 18px 40px rgb(38 38 38 / 18%);
+  background: #f1efe9;
+  transition:
+    border-color 180ms ease,
+    background 180ms ease,
+    box-shadow 180ms ease;
 }
 
-@media (max-width: 480px) {
-  .headerSearchPanel {
-    width: calc(100% - 32px);
-    margin-right: 16px;
-    margin-left: 16px;
-  }
+.headerSearchPanel:focus-within {
+  border-color: rgb(255 188 0 / 72%);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgb(255 188 0 / 12%);
 }
 
 .headerSearchPanel input {
@@ -1855,11 +1880,12 @@ a {
   color: var(--kb-charcoal);
   background: transparent;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 750;
 }
 
 .headerSearchPanel input::placeholder {
-  color: #9b968e;
+  color: #8f8a82;
 }
 
 .headerSearchPanel button {
@@ -1871,7 +1897,255 @@ a {
   border: 0;
   border-radius: 50%;
   color: var(--kb-warm-gray);
-  background: #f4f2ed;
+  background: #e7e4dc;
+}
+
+.searchScreenBody {
+  min-height: 0;
+  padding: 28px var(--app-gutter) calc(40px + var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.searchScreenIntro {
+  margin-bottom: 27px;
+}
+
+.searchScreenIntro > span {
+  color: #8a6500;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.searchScreenIntro h1 {
+  max-width: 420px;
+  margin: 8px 0 0;
+  font-size: clamp(25px, 6vw, 31px);
+  line-height: 1.24;
+  letter-spacing: -0.045em;
+}
+
+.searchSectionTitle {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.searchSectionTitle h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+
+.searchSectionTitle > span {
+  color: var(--kb-warm-gray);
+  font-size: 14px;
+}
+
+.searchKeywordRail {
+  display: flex;
+  margin: 9px calc(-1 * var(--app-gutter)) 0;
+  padding: 2px var(--app-gutter) 6px;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.searchKeywordRail::-webkit-scrollbar {
+  display: none;
+}
+
+.searchKeywordRail button {
+  min-height: 42px;
+  padding: 0 16px;
+  flex: 0 0 auto;
+  border: 1px solid #dcd8ce;
+  border-radius: 999px;
+  color: var(--kb-charcoal);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.searchKeywordRail button:first-child {
+  border-color: var(--kb-charcoal);
+  color: #fff;
+  background: var(--kb-charcoal);
+}
+
+.searchResultCanvas {
+  display: grid;
+  margin-top: 26px;
+  gap: 30px;
+}
+
+.searchRecentList,
+.searchDestinationList,
+.searchCardList {
+  display: grid;
+  margin-top: 8px;
+}
+
+.searchRecentList button,
+.searchDestinationList button {
+  display: grid;
+  width: 100%;
+  min-height: 64px;
+  padding: 11px 2px;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-bottom: 1px solid rgb(222 219 210 / 78%);
+  color: var(--kb-charcoal);
+  background: transparent;
+  text-align: left;
+}
+
+.searchRecentList button {
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  color: var(--kb-gray);
+}
+
+.searchRecentList button span {
+  color: var(--kb-charcoal);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.searchDestinationList button {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.searchDestinationList button > div {
+  display: grid;
+  gap: 4px;
+}
+
+.searchDestinationList strong {
+  font-size: 16px;
+}
+
+.searchDestinationList span {
+  color: var(--kb-gray);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.searchDestinationList svg:last-child,
+.searchCardList button > svg:last-child {
+  color: #aaa49a;
+}
+
+.searchCardList button {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 104px;
+  padding: 13px 2px;
+  align-items: center;
+  gap: 13px;
+  border: 0;
+  border-bottom: 1px solid rgb(222 219 210 / 78%);
+  color: var(--kb-charcoal);
+  background: transparent;
+  text-align: left;
+}
+
+.searchCardList .cardVisual-small {
+  width: 82px;
+  filter: drop-shadow(0 8px 9px rgb(38 38 38 / 13%));
+}
+
+.searchCardList button > div:not(.cardVisual) {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.searchCardList strong,
+.searchCardList span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.searchCardList strong {
+  font-size: 15px;
+}
+
+.searchCardList span {
+  color: var(--kb-gray);
+  font-size: 14px;
+}
+
+.searchCardList small {
+  color: #8a6500;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.searchResultLoading {
+  display: grid;
+  margin-top: 10px;
+}
+
+.searchResultLoading i {
+  height: 82px;
+  border-bottom: 1px solid var(--kb-line);
+  background: linear-gradient(
+    100deg,
+    transparent 15%,
+    rgb(255 255 255 / 90%) 42%,
+    transparent 68%
+  );
+  background-size: 220% 100%;
+  animation: searchSkeleton 1.25s ease-in-out infinite;
+}
+
+@keyframes searchSkeleton {
+  to {
+    background-position: -180% 0;
+  }
+}
+
+.searchEmpty {
+  display: grid;
+  min-height: 280px;
+  padding: 24px;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.searchEmpty .starFriend {
+  width: 96px;
+  margin-bottom: 10px;
+}
+
+.searchEmpty strong {
+  font-size: 18px;
+}
+
+.searchEmpty span {
+  max-width: 280px;
+  margin-top: 7px;
+  color: var(--kb-gray);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.searchEmpty button {
+  min-height: 44px;
+  margin-top: 19px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--kb-charcoal);
+  background: var(--kb-yellow);
+  font-size: 14px;
+  font-weight: 900;
 }
 
 .appMenuLayer {
@@ -2240,14 +2514,16 @@ a {
  */
 .returnHero {
   position: relative;
-  min-height: 250px;
+  min-height: 274px;
   padding: 25px 23px;
   overflow: hidden;
-  border: 1px solid #dce7f6;
+  border: 1px solid #ecdfb7;
   border-radius: 22px;
   color: var(--kb-charcoal);
-  background: linear-gradient(135deg, #fff 0%, #eef6ff 100%);
-  box-shadow: 0 10px 24px rgb(45 87 132 / 8%);
+  background:
+    radial-gradient(circle at 92% 10%, rgb(255 188 0 / 18%), transparent 36%),
+    linear-gradient(135deg, #fff 0%, #fffaf0 100%);
+  box-shadow: 0 10px 26px rgb(100 76 15 / 8%);
 }
 
 .returnHero::after {
@@ -2256,7 +2532,7 @@ a {
   right: -130px;
   width: 330px;
   aspect-ratio: 1;
-  border: 1px solid rgb(85 151 230 / 18%);
+  border: 1px solid rgb(255 188 0 / 25%);
   border-radius: 50%;
   content: "";
 }
@@ -2285,9 +2561,61 @@ a {
 .returnHeroTop h1 strong {
   display: block;
   margin-top: 6px;
-  color: #1c2c3b;
+  color: var(--kb-charcoal);
   font-size: 38px;
   letter-spacing: -0.065em;
+}
+
+.cohortRankRing {
+  --rank-progress: 0deg;
+  position: relative;
+  display: grid;
+  width: 100px;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--kb-yellow) var(--rank-progress),
+    #e9e5da 0
+  );
+  box-shadow: 0 9px 22px rgb(94 70 11 / 10%);
+}
+
+.cohortRankRing::before {
+  position: absolute;
+  width: 80px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  background: #fffcf6;
+}
+
+.cohortRankRing > div {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.cohortRankRing span {
+  color: #8a6500;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cohortRankRing strong {
+  margin-top: 3px;
+  font-size: 24px;
+  letter-spacing: -0.05em;
+}
+
+.cohortRankRing small {
+  margin-top: 5px;
+  color: var(--kb-gray);
+  font-size: 12px;
+  font-weight: 750;
 }
 
 .progressRing {
@@ -2339,26 +2667,39 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 14px;
   padding-top: 18px;
-  border-top: 1px solid #dce7f2;
+  border-top: 1px solid #eadfbe;
 }
 
-.returnHeroBottom span,
-.returnHeroBottom button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
+.returnHeroBottom > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.returnHeroBottom strong {
+  font-size: 13px;
 }
 
 .returnHeroBottom span {
-  color: #707882;
+  overflow: hidden;
+  color: #716b61;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .returnHeroBottom button {
+  display: inline-flex;
+  min-height: 38px;
   padding: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  flex: 0 0 auto;
   border: 0;
-  color: #285b91;
+  color: #765700;
   background: transparent;
   font-weight: 700;
 }
@@ -2366,10 +2707,10 @@ a {
 .returnCoach {
   position: absolute;
   right: 108px;
-  bottom: 54px;
+  bottom: 72px;
   z-index: 2;
   width: 84px;
-  filter: drop-shadow(0 9px 9px rgb(42 90 137 / 19%));
+  filter: drop-shadow(0 9px 9px rgb(94 70 11 / 16%));
 }
 
 .benefitShard {
@@ -2378,18 +2719,18 @@ a {
   width: 18px;
   height: 46px;
   border-radius: 10px;
-  background: #78b6ed;
+  background: var(--kb-yellow);
   transform: rotate(24deg);
 }
 
 .shardOne {
   right: 196px;
-  bottom: 92px;
+  bottom: 106px;
 }
 
 .shardTwo {
   right: 87px;
-  bottom: 138px;
+  bottom: 152px;
   width: 9px;
   height: 26px;
   opacity: 0.44;
