@@ -5488,8 +5488,11 @@ a {
 /* 10. 미래 소비 코치 */
 .coachAiDeck {
   position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
   margin: 0 calc(-1 * var(--app-gutter));
-  padding: 0 var(--app-gutter) 22px;
+  padding: 0 var(--app-gutter) 12px;
   overflow: hidden;
   color: white;
   background:
@@ -5497,6 +5500,25 @@ a {
     radial-gradient(circle at 15% 82%, rgb(88 238 218 / 9%), transparent 32%),
     linear-gradient(145deg, #262626 0%, #111 78%);
   isolation: isolate;
+}
+
+.appMain:has(.coachPage) {
+  height: calc(100svh - 136px - var(--safe-bottom));
+  min-height: 0;
+  overflow: hidden;
+}
+
+.coachPage {
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.coachStage {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
 }
 
 .coachAiDeck::after {
@@ -5535,8 +5557,8 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 94px;
   align-items: center;
-  min-height: 210px;
-  padding: 28px 4px 18px;
+  min-height: 176px;
+  padding: 18px 4px 10px;
   gap: 12px;
 }
 
@@ -5617,8 +5639,8 @@ a {
 
 .promptChips {
   display: flex;
-  margin: 2px calc(-1 * var(--app-gutter)) 0;
-  padding: 0 var(--app-gutter) 6px;
+  margin: 0 calc(-1 * var(--app-gutter));
+  padding: 0 var(--app-gutter) 8px;
   gap: 8px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -5646,8 +5668,8 @@ a {
 
 .coachComposer {
   position: relative;
-  margin-top: 16px;
-  padding: 15px 15px 14px;
+  margin-top: 8px;
+  padding: 12px 14px 11px;
   overflow: hidden;
   border: 1px solid rgb(255 188 0 / 35%);
   border-radius: 22px;
@@ -5673,33 +5695,17 @@ a {
     0 0 26px rgb(255 188 0 / 10%);
 }
 
-.coachComposerMeta,
 .coachComposerActions {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.coachComposerMeta span,
-.coachComposerMeta i {
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-}
-
-.coachComposerMeta span {
-  color: var(--kb-yellow);
-}
-
-.coachComposerMeta i {
-  color: rgb(112 246 224 / 72%);
-}
-
 .coachComposer textarea {
   width: 100%;
-  min-height: 112px;
-  padding: 15px 2px 8px;
+  min-height: 64px;
+  max-height: 92px;
+  padding: 4px 2px 8px;
   resize: none;
   border: 0;
   outline: 0;
@@ -5751,11 +5757,34 @@ a {
   grid-template-columns: 82px minmax(0, 1fr);
   align-items: center;
   min-height: 126px;
-  margin-top: 16px;
+  margin-top: 10px;
   padding: 18px 16px;
   gap: 14px;
   border-top: 1px solid rgb(255 255 255 / 9%);
   background: linear-gradient(90deg, rgb(112 246 224 / 4%), transparent 70%);
+}
+
+.coachResponseViewport {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 188 0 / 32%) transparent;
+}
+
+.coachResponseViewport::-webkit-scrollbar {
+  width: 4px;
+}
+
+.coachResponseViewport::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgb(255 188 0 / 32%);
+}
+
+.coachResponseViewport .inlineError {
+  margin: 12px 0;
+  color: #ffb8ad;
+  background: rgb(164 45 34 / 20%);
 }
 
 .coachNeonOrb {
@@ -5888,33 +5917,9 @@ a {
   }
 }
 
-.coachPrinciples {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-  padding: 18px;
-  border-radius: 17px;
-  color: #17553d;
-  background: #dceee5;
-}
-
-.coachPrinciples > div {
-  display: flex;
-  flex-direction: column;
-}
-
-.coachPrinciples strong {
-  font-size: 12px;
-}
-
-.coachPrinciples span {
-  margin-top: 3px;
-  font-size: 12px;
-}
-
 .coachPlan {
-  margin-top: 28px;
+  margin: 12px 0 4px;
+  color: var(--kb-charcoal);
 }
 
 .coachPlanHead {

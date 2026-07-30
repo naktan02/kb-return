@@ -10,7 +10,6 @@ import {
   Check,
   ChevronRight,
   Send,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -110,30 +109,132 @@ export default function CoachPage() {
       <div className="coachPage">
         <section className={`coachAiDeck ${loading ? "isThinking" : ""}`}>
           <div className="coachDeckGrid" aria-hidden="true" />
-          <div className="coachIntro">
-            <div className="coachIntroCopy">
-              <span>KB Re:Turn AI COACH</span>
-              <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
-              <p>내 카드와 혜택 조건을 함께 살펴볼게요.</p>
+          <div className="coachStage">
+            <div className="coachIntro">
+              <div className="coachIntroCopy">
+                <span>KB Re:Turn AI COACH</span>
+                <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
+                <p>내 카드와 혜택 조건을 함께 살펴볼게요.</p>
+              </div>
+              <div className="coachHologramAvatar">
+                <i aria-hidden="true" />
+                <StarFriend friend="bibi" pose={1} motion="care" />
+                <span aria-hidden="true" />
+              </div>
             </div>
-            <div className="coachHologramAvatar">
-              <i aria-hidden="true" />
-              <StarFriend friend="bibi" pose={1} motion="care" />
-              <span aria-hidden="true" />
-            </div>
-          </div>
 
-          <div className="promptChips">
-            {prompts.map((item) => (
-              <button
-                type="button"
-                key={item}
-                onClick={() => setPrompt(item)}
-                disabled={loading}
-              >
-                {item}
-              </button>
-            ))}
+            <div className="promptChips">
+              {prompts.map((item) => (
+                <button
+                  type="button"
+                  key={item}
+                  onClick={() => {
+                    setPrompt(item);
+                    setPlan(null);
+                    setError(null);
+                  }}
+                  disabled={loading}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <div className="coachResponseViewport" aria-live="polite">
+              <AnimatePresence>
+                {loading && (
+                  <motion.div
+                    className="coachThinking"
+                    role="status"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                  >
+                    <div className="coachNeonOrb" aria-hidden="true">
+                      <span />
+                      <i />
+                    </div>
+                    <div className="coachThinkingCopy">
+                      <small>KB Re:Turn AI · ANALYZING</small>
+                      <AnimatePresence mode="wait">
+                        <motion.strong
+                          key={thinkingStages[thinkingStep]}
+                          initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                          transition={{ duration: 0.28 }}
+                        >
+                          {thinkingStages[thinkingStep]}
+                        </motion.strong>
+                      </AnimatePresence>
+                      <div className="coachThinkingProgress" aria-hidden="true">
+                        {thinkingStages.map((stage, index) => (
+                          <span
+                            className={index <= thinkingStep ? "active" : ""}
+                            key={stage}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {error && <p className="inlineError">{error}</p>}
+
+              {plan && (
+                <motion.section
+                  className="coachPlan"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="coachPlanHead">
+                    <StarFriend
+                      friend="lamu"
+                      pose={3}
+                      motion="groove"
+                      className="coachPlanFriend"
+                    />
+                    <span>이렇게 이용해 볼까요?</span>
+                    <h2>{won(plan.interpreted_budget_krw)} 혜택 계획</h2>
+                    <p>{plan.guardrail}</p>
+                  </div>
+                  <ol>
+                    {plan.allocations.map((allocation, index) => (
+                      <li key={`${allocation.card_code}-${allocation.category}`}>
+                        <span>{String(index + 1).padStart(2, "0")}</span>
+                        <div>
+                          <small>{allocation.category}</small>
+                          <strong>{allocation.card_name}</strong>
+                          <p>{allocation.reason}</p>
+                        </div>
+                        <aside>
+                          <strong>{won(allocation.planned_amount_krw)}</strong>
+                          <ChevronRight size={17} />
+                        </aside>
+                      </li>
+                    ))}
+                  </ol>
+                  <div className="coachGuardrail">
+                    <Check size={17} />
+                    {plan.additional_spend_krw > 0 ? (
+                      <>
+                        다음 혜택 구간까지 조금만 더{" "}
+                        <strong>{won(plan.additional_spend_krw)}</strong>
+                      </>
+                    ) : (
+                      <strong>
+                        예정한 소비로 다음 혜택 구간을 준비할 수 있어요
+                      </strong>
+                    )}
+                  </div>
+                  <button className="coachApplyButton" type="button">
+                    카드별로 같이 살펴보기
+                    <ArrowRight size={18} />
+                  </button>
+                </motion.section>
+              )}
+            </div>
           </div>
 
           <form
@@ -143,10 +244,6 @@ export default function CoachPage() {
               void submit();
             }}
           >
-            <div className="coachComposerMeta">
-              <span>AI PROMPT</span>
-              <i>{loading ? "ANALYZING" : "READY"}</i>
-            </div>
             <textarea
               aria-label="소비계획 질문"
               value={prompt}
@@ -159,113 +256,11 @@ export default function CoachPage() {
               <span>{prompt.length}/600</span>
               <button type="submit" disabled={loading}>
                 {loading ? <Sparkles size={19} /> : <Send size={19} />}
-                {loading ? "분석 중" : "같이 골라 보기"}
+                {loading ? "분석 중" : "알아보기"}
               </button>
             </div>
           </form>
-
-          <AnimatePresence>
-            {loading && (
-              <motion.div
-                className="coachThinking"
-                role="status"
-                aria-live="polite"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-              >
-                <div className="coachNeonOrb" aria-hidden="true">
-                  <span />
-                  <i />
-                </div>
-                <div className="coachThinkingCopy">
-                  <small>KB Re:Turn AI · ANALYZING</small>
-                  <AnimatePresence mode="wait">
-                    <motion.strong
-                      key={thinkingStages[thinkingStep]}
-                      initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
-                      transition={{ duration: 0.28 }}
-                    >
-                      {thinkingStages[thinkingStep]}
-                    </motion.strong>
-                  </AnimatePresence>
-                  <div className="coachThinkingProgress" aria-hidden="true">
-                    {thinkingStages.map((stage, index) => (
-                      <span
-                        className={index <= thinkingStep ? "active" : ""}
-                        key={stage}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </section>
-        {error && <p className="inlineError">{error}</p>}
-
-        {!plan && !loading && (
-          <section className="coachPrinciples">
-            <ShieldCheck size={22} />
-            <div>
-              <strong>내 예산 안에서 알맞은 카드를 같이 찾아볼게요</strong>
-              <span>어디서 어떤 카드를 쓰면 좋을지 차근차근 알려드려요.</span>
-            </div>
-          </section>
-        )}
-
-        {plan && (
-          <motion.section
-            className="coachPlan"
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            <div className="coachPlanHead">
-              <StarFriend
-                friend="lamu"
-                pose={3}
-                motion="groove"
-                className="coachPlanFriend"
-              />
-              <span>이렇게 이용해 볼까요?</span>
-              <h2>{won(plan.interpreted_budget_krw)} 혜택 계획</h2>
-              <p>{plan.guardrail}</p>
-            </div>
-            <ol>
-              {plan.allocations.map((allocation, index) => (
-                <li key={`${allocation.card_code}-${allocation.category}`}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <small>{allocation.category}</small>
-                    <strong>{allocation.card_name}</strong>
-                    <p>{allocation.reason}</p>
-                  </div>
-                  <aside>
-                    <strong>{won(allocation.planned_amount_krw)}</strong>
-                    <ChevronRight size={17} />
-                  </aside>
-                </li>
-              ))}
-            </ol>
-            <div className="coachGuardrail">
-              <Check size={17} />
-              {plan.additional_spend_krw > 0 ? (
-                <>
-                  다음 혜택 구간까지 조금만 더{" "}
-                  <strong>{won(plan.additional_spend_krw)}</strong>
-                </>
-              ) : (
-                <strong>예정한 소비로 다음 혜택 구간을 준비할 수 있어요</strong>
-              )}
-            </div>
-            <button className="coachApplyButton" type="button">
-              카드별로 같이 살펴보기
-              <ArrowRight size={18} />
-            </button>
-          </motion.section>
-        )}
       </div>
     </AppShell>
   );
