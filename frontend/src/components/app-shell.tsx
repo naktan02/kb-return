@@ -180,9 +180,9 @@ export function AppShell({
             className="headerBrandButton"
             type="button"
             onClick={() => router.push("/workspace/return")}
-            aria-label="KB Re:Turn 홈으로 이동"
+            aria-label="KB Re:Turn 프로토타입 시연 홈으로 이동"
           >
-            <KBBrand />
+            <KBBrand label="KB Re:Turn 프로토타입 시연" />
           </button>
           <div className="appHeaderAction">
             <span className="headerIconDecor" aria-hidden="true">
@@ -291,7 +291,7 @@ export function AppShell({
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
             >
               <div className="appMenuHead">
-                <KBBrand />
+                <KBBrand label="KB Re:Turn 프로토타입 시연" />
                 <button className="headerIconButton" type="button" onClick={() => setMenuOpen(false)} aria-label="전체 메뉴 닫기">
                   <X size={21} />
                 </button>

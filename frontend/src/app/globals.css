@@ -1716,6 +1716,24 @@ a {
   .appHeader .kbBrandText {
     display: none;
   }
+
+  .appHeader .kbBrandLong {
+    gap: 5px;
+  }
+
+  .appHeader .kbBrandLong .kbSymbol {
+    width: 28px;
+    flex: 0 0 28px;
+  }
+
+  .appHeader .kbBrandLong .kbBrandText {
+    display: block;
+    font-size: 12px;
+  }
+
+  .appHeader .headerIconDecor {
+    display: none;
+  }
 }
 
 .appHeaderTitle {
@@ -2538,25 +2556,6 @@ a {
 
 .todayBriefing {
   margin: 34px 7px 0;
-}
-
-.todayBriefingHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin: 0 2px 13px;
-  gap: 14px;
-}
-
-.todayBriefingHead span {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.035em;
-}
-
-.todayBriefingHead small {
-  color: var(--kb-warm-gray);
-  font-size: 13px;
 }
 
 .todayBriefingPrimary {

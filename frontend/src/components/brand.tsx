@@ -73,11 +73,24 @@ const starFriends: Record<
   },
 };
 
-export function KBBrand({ inverse = false }: { inverse?: boolean }) {
+export function KBBrand({
+  inverse = false,
+  label = "KB Re:Turn",
+}: {
+  inverse?: boolean;
+  label?: string;
+}) {
+  const longLabel = label !== "KB Re:Turn";
+
   return (
-    <div className={`kbBrand ${inverse ? "kbBrandInverse" : ""}`} aria-label="KB금융그룹 KB Re:Turn">
+    <div
+      className={`kbBrand ${inverse ? "kbBrandInverse" : ""} ${
+        longLabel ? "kbBrandLong" : ""
+      }`}
+      aria-label={`KB금융그룹 ${label}`}
+    >
       <span className="kbSymbol" aria-hidden="true" />
-      <span className="kbBrandText">KB Re:Turn</span>
+      <span className="kbBrandText">{label}</span>
     </div>
   );
 }

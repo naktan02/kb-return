@@ -179,10 +179,6 @@ export default function ReturnHome() {
           </section>
 
           <section className="todayBriefing">
-            <div className="todayBriefingHead">
-              <span>오늘은 어떤 혜택을 챙길까요?</span>
-              <small>지금 할 일</small>
-            </div>
             <button
               className="todayBriefingPrimary"
               type="button"

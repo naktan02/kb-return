@@ -1,7 +1,7 @@
 {
   "name": "KB Re:Turn",
   "short_name": "Re:Turn",
-  "description": "놓친 혜택을 확인하고 다음 결제를 안내하는 KB 금융습관 코치",
+  "description": "고객의 잃어버린 혜택도, 흩어진 결제액도 KB로 Re:Turn",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f7f5ef",

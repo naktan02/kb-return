@@ -167,13 +167,14 @@ export default function LandingPage() {
           <p className="eyebrow">KB AI Challenge 2026</p>
           <h1>
             <RisingLine text="KB Re:Turn" line={0} accent reduced={reduced} />
-            <RisingLine text="지난 결제의" line={1} reduced={reduced} />
-            <RisingLine text="아쉬움을," line={2} reduced={reduced} />
-            <RisingLine text="다음 혜택으로." line={3} reduced={reduced} />
+            <RisingLine text="고객의 잃어버린" line={1} reduced={reduced} />
+            <RisingLine text="혜택도, 흩어진" line={2} reduced={reduced} />
+            <RisingLine text="결제액도 KB로" line={3} reduced={reduced} />
+            <RisingLine text="Re:Turn." line={4} reduced={reduced} />
           </h1>
           <p className="heroDescription">
-            지난 결제에서 더 받을 수 있었던 혜택을 확인하고, 다음에는 내
-            소비에 맞는 KB카드를 선택할 수 있어요.
+            고객에게는 잃어버린 혜택을 되찾는 초개인화 경험을 제공합니다.
+            흩어진 타사 결제액은 KB의 주거래 관계로 Re:Turn합니다.
           </p>
           <div className="heroActions">
             <button
@@ -252,9 +253,9 @@ export default function LandingPage() {
         </div>
 
         <div className="heroProof">
-          <span>지난 결제 혜택 확인</span>
-          <span>내 소비에 맞는 KB카드 안내</span>
-          <span>다음 혜택까지 연결</span>
+          <span>고객 혜택 최적화</span>
+          <span>타사 결제액 KB 전환</span>
+          <span>주거래 Lock-in 강화</span>
         </div>
       </section>
 
@@ -394,13 +395,13 @@ export default function LandingPage() {
         transition={{ duration: 0.7 }}
       >
         <div className="sectionLead">
-          <p className="eyebrow">AI 혜택 코치</p>
+          <p className="eyebrow">CUSTOMER VALUE · KB ECOSYSTEM</p>
           <RevealHeading reduced={reduced}>
-            혜택을 이해하면, 다음 선택이 달라져요.
+            고객에게는 혜택을, KB 생태계에는 결제 관계를 되돌려요.
           </RevealHeading>
           <p>
-            지난 결제의 혜택을 확인하고 다음에 쓸 KB카드까지 한 번에
-            알아볼 수 있어요.
+            초개인화된 카드 선택으로 고객의 일상 소비를 최적화하고, 타사에
+            흩어진 결제액을 KB 주거래로 연결해 Lock-in을 강화합니다.
           </p>
         </div>
         <div className="systemFlow">
@@ -434,8 +435,8 @@ export default function LandingPage() {
           >
             <span>03</span>
             <Sparkles />
-            <h3>오래 쓰기 좋은 카드 안내</h3>
-            <p>한 번의 할인보다 평소 소비에 꾸준히 도움이 되는 카드를 먼저 알려드려요.</p>
+            <h3>KB 주거래로 연결</h3>
+            <p>고객이 선택한 혜택을 다음 결제로 이어 KB카드 이용과 장기 관계를 만듭니다.</p>
           </motion.article>
         </div>
       </motion.section>
@@ -669,9 +670,9 @@ export default function LandingPage() {
       >
         <MapPinned size={26} />
         <RevealHeading reduced={reduced}>
-          다음 혜택, 지금 확인해볼까요?
+          이제, KB로 Re:Turn할까요?
         </RevealHeading>
-        <p>혜택의 다음 순간까지, KB Re:Turn.</p>
+        <p>고객의 잃어버린 혜택도, 흩어진 결제액도 KB로 Re:Turn.</p>
         <button
           className="primaryButton"
           type="button"

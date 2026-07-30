@@ -8,11 +8,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "KB Re:Turn | 지난 결제의 아쉬움을, 다음 혜택으로",
+    default: "KB Re:Turn 프로토타입 시연",
     template: "%s | KB Re:Turn",
   },
   description:
-    "지난 결제의 혜택을 확인하고 다음에 쓸 KB국민카드를 안내하는 AI 혜택 코치",
+    "고객의 잃어버린 혜택을 되찾고 흩어진 결제액을 KB 생태계로 연결하는 초개인화 혜택 서비스",
   applicationName: "KB Re:Turn",
   manifest: "/manifest.webmanifest",
   robots: { index: false, follow: false },
