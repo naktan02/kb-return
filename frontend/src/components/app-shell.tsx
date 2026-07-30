@@ -665,12 +665,6 @@ export function AppShell({
             exit={{ opacity: 0, y: 10, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 360, damping: 27 }}
           >
-            <StarFriend
-              friend="bibi"
-              pose={1}
-              motion="care"
-              className="coachNudgeFriend"
-            />
             <div className="coachNudgeBubble">
               <button
                 type="button"
@@ -682,7 +676,17 @@ export function AppShell({
                 }}
               >
                 <span>어떤 카드가 좋을까요?</span>
-                <strong>Re:Turn과 알아보기</strong>
+                <span className="coachNudgeCtaRow">
+                  <strong>Re:Turn과 알아보기</strong>
+                  <span className="coachNudgeVisual" aria-hidden="true">
+                    <StarFriend
+                      friend="bibi"
+                      pose={1}
+                      motion="care"
+                      className="coachNudgeFriend"
+                    />
+                  </span>
+                </span>
               </button>
               <button
                 type="button"
