@@ -8,11 +8,12 @@ def test_coach_exposes_the_next_performance_gap() -> None:
     plan = build_coach_plan(
         CoachPlanRequest(prompt="커피 10만원, 교통 8만원 어떻게 나눠 써?", budget_krw=180_000)
     )
-    assert plan["additional_spend_krw"] > 0
+    assert plan["additional_spend_krw"] == 0
     assert all(item["performance_gap_krw"] > 0 for item in plan["allocations"])
-    assert "다음 혜택 구간" in plan["guardrail"]
+    assert "예정한 소비" in plan["guardrail"]
     assert plan["allocations"][0]["next_tier_spend_krw"] == 300_000
     assert plan["allocations"][0]["projected_tier_spend_krw"] == 300_000
+    assert plan["allocations"][0]["remaining_after_plan_krw"] == 0
     assert "구간까지 올라갈 수 있어요" in plan["allocations"][0]["reason"]
 
 

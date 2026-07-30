@@ -94,6 +94,9 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
                 "card_name": card_name,
                 "card_code": card_code,
                 "performance_gap_krw": performance_gap,
+                "remaining_after_plan_krw": (
+                    projected_state.remaining_to_next_tier_krw
+                ),
                 "current_month_spend_krw": current_spend,
                 "current_tier_spend_krw": current_state.current_tier_spend_krw,
                 "next_tier_spend_krw": current_state.next_tier_spend_krw,
@@ -107,16 +110,16 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
 
     nearest_gap = min(
         (
-            allocation["performance_gap_krw"]
+            allocation["remaining_after_plan_krw"]
             for allocation in allocations
-            if allocation["performance_gap_krw"] > 0
+            if allocation["remaining_after_plan_krw"] > 0
         ),
         default=0,
     )
     guardrail = (
         f"가장 가까운 다음 혜택 구간까지 {nearest_gap:,}원 남았어요."
         if nearest_gap
-        else "선택한 카드의 혜택 구간을 이미 준비했어요."
+        else "예정한 소비로 다음 혜택 구간을 준비할 수 있어요."
     )
     return {
         "interpreted_budget_krw": budget,
