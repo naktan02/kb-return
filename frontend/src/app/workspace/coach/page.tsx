@@ -13,8 +13,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { motion } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { api } from "@/lib/api";
@@ -42,23 +42,56 @@ const prompts = [
   "여행 예산 80만원 카드 추천해줘",
 ];
 
+const thinkingStages = [
+  "질문 속 소비 계획을 정리하고 있어요.",
+  "보유 카드와 이용 실적을 확인하고 있어요.",
+  "혜택 조건과 이용 구간을 체크하고 있어요.",
+  "알맞은 카드 이용 순서를 준비하고 있어요.",
+];
+
+// 응답이 빨라도 분석 과정을 읽을 수 있는 최소 시간을 확보한다. 금액과 카드
+// 선택은 서버 응답을 그대로 사용하며, 지연은 화면 전환 경험에만 적용한다.
+const MINIMUM_THINKING_MS = 3800;
+
 export default function CoachPage() {
   const [prompt, setPrompt] = useState(prompts[0]);
   const [plan, setPlan] = useState<CoachPlan | null>(null);
   const [loading, setLoading] = useState(false);
+  const [thinkingStep, setThinkingStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loading) {
+      setThinkingStep(0);
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setThinkingStep((current) =>
+        Math.min(current + 1, thinkingStages.length - 1),
+      );
+    }, 900);
+    return () => window.clearInterval(timer);
+  }, [loading]);
 
   async function submit() {
     if (!prompt.trim() || loading) return;
+    const startedAt = performance.now();
     setLoading(true);
+    setPlan(null);
     setError(null);
     try {
-      setPlan(
-        await api<CoachPlan>("/api/v1/user/coach/plans", {
-          method: "POST",
-          body: JSON.stringify({ prompt, budget_krw: 800000 }),
-        }),
+      const nextPlan = await api<CoachPlan>("/api/v1/user/coach/plans", {
+        method: "POST",
+        body: JSON.stringify({ prompt, budget_krw: 800000 }),
+      });
+      const remaining = Math.max(
+        0,
+        MINIMUM_THINKING_MS - (performance.now() - startedAt),
       );
+      if (remaining > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, remaining));
+      }
+      setPlan(nextPlan);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "계획을 만들지 못했습니다.");
     } finally {
@@ -69,47 +102,105 @@ export default function CoachPage() {
   return (
     <AppShell title="KB Re:Turn 혜택 코치" action={<Bot size={20} />}>
       <div className="coachPage">
-        <section className="coachIntro">
-          <div>
-            <span>KB Re:Turn과 함께 카드 골라 보기</span>
-            <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
-            <p>어떤 카드가 좋을지 같이 골라 볼게요.</p>
+        <section className={`coachAiDeck ${loading ? "isThinking" : ""}`}>
+          <div className="coachDeckGrid" aria-hidden="true" />
+          <div className="coachIntro">
+            <div className="coachIntroCopy">
+              <span>KB Re:Turn AI COACH</span>
+              <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
+              <p>내 카드와 혜택 조건을 함께 살펴볼게요.</p>
+            </div>
+            <div className="coachHologramAvatar">
+              <i aria-hidden="true" />
+              <StarFriend friend="bibi" pose={1} motion="care" />
+              <span aria-hidden="true" />
+            </div>
           </div>
-          <StarFriend friend="bibi" pose={1} motion="care" />
+
+          <div className="promptChips">
+            {prompts.map((item) => (
+              <button
+                type="button"
+                key={item}
+                onClick={() => setPrompt(item)}
+                disabled={loading}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <form
+            className="coachComposer"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void submit();
+            }}
+          >
+            <div className="coachComposerMeta">
+              <span>AI PROMPT</span>
+              <i>{loading ? "ANALYZING" : "READY"}</i>
+            </div>
+            <textarea
+              aria-label="소비계획 질문"
+              value={prompt}
+              onChange={(event) => setPrompt(event.target.value)}
+              maxLength={600}
+              disabled={loading}
+              placeholder="예정된 소비 장소와 금액을 알려주세요."
+            />
+            <div className="coachComposerActions">
+              <span>{prompt.length}/600</span>
+              <button type="submit" disabled={loading}>
+                {loading ? <Sparkles size={19} /> : <Send size={19} />}
+                {loading ? "분석 중" : "같이 골라 보기"}
+              </button>
+            </div>
+          </form>
+
+          <AnimatePresence>
+            {loading && (
+              <motion.div
+                className="coachThinking"
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+              >
+                <div className="coachNeonOrb" aria-hidden="true">
+                  <span />
+                  <i />
+                </div>
+                <div className="coachThinkingCopy">
+                  <small>KB Re:Turn AI · ANALYZING</small>
+                  <AnimatePresence mode="wait">
+                    <motion.strong
+                      key={thinkingStages[thinkingStep]}
+                      initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+                      transition={{ duration: 0.28 }}
+                    >
+                      {thinkingStages[thinkingStep]}
+                    </motion.strong>
+                  </AnimatePresence>
+                  <div className="coachThinkingProgress" aria-hidden="true">
+                    {thinkingStages.map((stage, index) => (
+                      <span
+                        className={index <= thinkingStep ? "active" : ""}
+                        key={stage}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
-
-        <div className="promptChips">
-          {prompts.map((item) => (
-            <button type="button" key={item} onClick={() => setPrompt(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
-
-        <form
-          className="coachComposer"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit();
-          }}
-        >
-          <textarea
-            aria-label="소비계획 질문"
-            value={prompt}
-            onChange={(event) => setPrompt(event.target.value)}
-            maxLength={600}
-          />
-          <div>
-            <span>{prompt.length}/600</span>
-            <button type="submit" disabled={loading}>
-              {loading ? <Sparkles size={19} /> : <Send size={19} />}
-              {loading ? "KB Re:Turn이 생각하는 중" : "같이 골라 보기"}
-            </button>
-          </div>
-        </form>
         {error && <p className="inlineError">{error}</p>}
 
-        {!plan && (
+        {!plan && !loading && (
           <section className="coachPrinciples">
             <ShieldCheck size={22} />
             <div>

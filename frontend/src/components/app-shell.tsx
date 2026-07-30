@@ -367,7 +367,7 @@ export function AppShell({
                 }}
               >
                 <span>어떤 카드가 좋을까요?</span>
-                <strong>KB Re:Turn과 같이 골라 보기</strong>
+                <strong>Re:Turn과 알아보기</strong>
               </button>
               <button
                 type="button"
