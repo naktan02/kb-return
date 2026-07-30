@@ -240,7 +240,7 @@ export default function MapPage() {
               </div>
               <StarFriend
                 friend="ager"
-                pose={2}
+                pose={1}
                 motion="curious"
                 className="mapFriend"
               />

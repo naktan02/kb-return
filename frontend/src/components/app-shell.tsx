@@ -308,7 +308,6 @@ export function AppShell({
               <section className="appMenuSection">
                 <h2>내 정보</h2>
                 <button type="button" onClick={() => moveFromMenu("/login")}>로그인 정보 변경</button>
-                <button type="button" onClick={() => moveFromMenu("/login")}>소비 프로필 변경</button>
                 <button
                   type="button"
                   onClick={() => {
