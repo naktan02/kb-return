@@ -5,8 +5,10 @@
 import type {
   CardSummary,
   DemoSession,
+  KbCardOptionsData,
   MerchantPlace,
   NavigatorData,
+  OwnedPortfolioData,
   ReplayDetail,
   ReplayList,
   ScenarioCode,
@@ -95,9 +97,13 @@ export async function api<T>(
 }
 
 export const endpoints = {
-  replays: () => api<ReplayList>("/api/v1/user/replays"),
+  replays: (ym?: string) =>
+    api<ReplayList>(`/api/v1/user/replays${ym ? `?ym=${ym}` : ""}`),
   replay: (id: string) => api<ReplayDetail>(`/api/v1/user/replays/${id}`),
   navigator: () => api<NavigatorData>("/api/v1/user/navigator"),
+  ownedPortfolio: () => api<OwnedPortfolioData>("/api/v1/user/portfolio/optimization"),
+  kbCardOptions: (months = 3) =>
+    api<KbCardOptionsData>(`/api/v1/user/portfolio/kb-options?months=${months}`),
   places: (params?: {
     lat?: number;
     lng?: number;

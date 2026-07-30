@@ -6,12 +6,14 @@
  * 안전영역 패딩을 한 곳에서 관리해 페이지마다 하단바가 뜨는 현상을 막는다.
  */
 import {
+  Bell,
   Bot,
-  ChevronLeft,
   Compass,
   Home,
   MapPinned,
+  Menu,
   RotateCcw,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -41,9 +43,9 @@ const TAB_TRANSITION_DELAY_MS = 720;
 
 export function AppShell({
   children,
-  title,
-  back,
-  action,
+  title: _title,
+  back: _back,
+  action: _action,
 }: {
   children: React.ReactNode;
   title?: string;
@@ -56,6 +58,10 @@ export function AppShell({
   const [authError, setAuthError] = useState<string | null>(null);
   const [showCoachNudge, setShowCoachNudge] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showNotification, setShowNotification] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const tabTransitionTimer = useRef<number | null>(null);
 
   useEffect(() => {
@@ -121,6 +127,11 @@ export function AppShell({
     }, TAB_TRANSITION_DELAY_MS);
   };
 
+  const moveFromMenu = (href: string) => {
+    setMenuOpen(false);
+    router.push(href);
+  };
+
   if (!ready) {
     // 인증 확인 전에 헤더·하단바를 먼저 그리면 레이아웃이 순간 이동하므로
     // 공통 로딩 상태 뒤 셸 전체를 한 번에 표시한다.
@@ -144,24 +155,162 @@ export function AppShell({
     <div className="appCanvas">
       <header className="appHeader">
         <div className="appHeaderInner">
-          {back ? (
-            <button
-              className="iconButton"
-              type="button"
-              onClick={() => router.back()}
-              aria-label="이전 화면"
-            >
-              <ChevronLeft />
-            </button>
-          ) : (
+          <button
+            className="headerBrandButton"
+            type="button"
+            onClick={() => router.push("/workspace/return")}
+            aria-label="KB Re:Turn 홈으로 이동"
+          >
             <KBBrand />
-          )}
-          {title && <strong className="appHeaderTitle">{title}</strong>}
+          </button>
           <div className="appHeaderAction">
-            {action || <Sparkles size={20} aria-hidden="true" />}
+            <span className="headerIconDecor" aria-hidden="true">
+              <Sparkles size={19} aria-hidden="true" />
+            </span>
+            <button
+              className="headerIconButton"
+              type="button"
+              onClick={() => setShowNotification(true)}
+              aria-label="알림"
+            >
+              <Bell size={19} aria-hidden="true" />
+            </button>
+            <button
+              className="headerIconButton"
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="카드 검색"
+            >
+              <Search size={19} aria-hidden="true" />
+            </button>
+            <button
+              className="headerIconButton"
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="전체 메뉴"
+            >
+              <Menu size={20} aria-hidden="true" />
+            </button>
           </div>
         </div>
       </header>
+
+      <AnimatePresence>
+        {searchOpen && (
+          <motion.div
+            className="headerSearchLayer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="KB 카드 검색"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button className="headerSearchBackdrop" type="button" onClick={() => setSearchOpen(false)} aria-label="검색 닫기" />
+            <motion.form
+              className="headerSearchPanel"
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -12, scale: 0.98 }}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const query = searchQuery.trim();
+                setSearchOpen(false);
+                router.push(`/workspace/cards?tab=catalog${query ? `&q=${encodeURIComponent(query)}` : ""}`);
+              }}
+            >
+              <Search size={19} aria-hidden="true" />
+              <input
+                autoFocus
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="카드명 또는 혜택 분야 검색"
+                aria-label="카드명 또는 혜택 분야"
+              />
+              <button type="button" onClick={() => setSearchOpen(false)} aria-label="검색 닫기"><X size={18} /></button>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showNotification && (
+          <motion.div
+            className="headerNotice"
+            role="status"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+          >
+            <span>새로운 혜택 알림이 없어요.</span>
+            <button type="button" onClick={() => setShowNotification(false)} aria-label="알림 닫기">
+              <X size={15} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="appMenuLayer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="전체 메뉴"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button className="appMenuBackdrop" type="button" onClick={() => setMenuOpen(false)} aria-label="전체 메뉴 닫기" />
+            <motion.aside
+              className="appMenuSheet"
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 360, damping: 34 }}
+            >
+              <div className="appMenuHead">
+                <KBBrand />
+                <button className="headerIconButton" type="button" onClick={() => setMenuOpen(false)} aria-label="전체 메뉴 닫기">
+                  <X size={21} />
+                </button>
+              </div>
+
+              <section className="appMenuSection">
+                <h2>내 Re:Turn</h2>
+                <button type="button" onClick={() => moveFromMenu("/workspace/report/2026-07")}>이번 달 혜택 리포트</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/replays")}>결제 리플레이</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/report/2026-07#cohort-comparison")}>또래·비슷한 지출 규모 비교</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/navigator")}>보유 카드·결제수단 관리</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/cards")}>카드 교체·추가 발급 추천</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/cards?tab=catalog")}>전체 KB카드 둘러보기</button>
+              </section>
+
+              <section className="appMenuSection">
+                <h2>내 정보</h2>
+                <button type="button" onClick={() => moveFromMenu("/login")}>로그인 정보 변경</button>
+                <button type="button" onClick={() => moveFromMenu("/login")}>소비 프로필 변경</button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowNotification(true);
+                  }}
+                >
+                  알림 설정
+                </button>
+              </section>
+
+              <section className="appMenuSection">
+                <h2>서비스 안내</h2>
+                <button type="button" onClick={() => moveFromMenu("/workspace/benefit-guide")}>혜택 계산 기준</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/report/2026-07")}>비교 기준 및 데이터 출처</button>
+                <button type="button" onClick={() => moveFromMenu("/login")}>개인정보·데이터 관리</button>
+              </section>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence mode="wait">
         <motion.main

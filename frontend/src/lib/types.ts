@@ -72,6 +72,11 @@ export type ReplayListItem = {
 };
 
 export type ReplayList = {
+  selected_month: string;
+  available_months: Array<{
+    value: string;
+    label: string;
+  }>;
   items: ReplayListItem[];
   summary: {
     monthly_missed_benefit_krw: number;
@@ -229,4 +234,79 @@ export type CardSummary = {
   image_url: string | null;
   calculation_ready: boolean;
   recommendation_eligible: boolean;
+};
+
+export type PortfolioPlan = {
+  card_codes: string[];
+  total_benefit_krw: number;
+  allocation: Array<{
+    card_code: string;
+    transaction_count: number;
+    benefit_krw: number;
+    categories: Record<string, { transaction_count: number; benefit_krw: number }>;
+  }>;
+};
+
+export type OwnedPortfolioData = {
+  period: "CURRENT_MONTH";
+  transaction_count: number;
+  assumptions: string[];
+  current_usage: { total_benefit_krw: number };
+  single_card: PortfolioPlan[];
+  main_sub: PortfolioPlan[];
+  best_plan: PortfolioPlan | null;
+  recommendation: {
+    kind: "KEEP_CURRENT" | "OPTIMIZE_OWNED_CARDS";
+    additional_benefit_krw: number;
+    reason: string;
+  };
+};
+
+export type KbCardOption = {
+  card_code: string;
+  total_benefit_krw: number;
+  additional_benefit_krw: number;
+  moved_transaction_count?: number;
+  moved_categories?: Array<{
+    category: string;
+    transaction_count: number;
+    amount_krw: number;
+    additional_benefit_krw: number;
+  }>;
+  replaces_card?: {
+    issuer_code: string;
+    card_product_code: string | null;
+    display_name: string;
+    transaction_count: number;
+    amount_krw: number;
+  } | null;
+  periods: Array<{
+    period: string;
+    transaction_count: number;
+    replacement_benefit_krw: number;
+    add_on_benefit_krw: number;
+  }>;
+};
+
+export type KbCardOptionsData = {
+  requested_months: number;
+  available_periods: string[];
+  transaction_count: number;
+  current_usage: { total_benefit_krw: number };
+  primary_used_card: {
+    issuer_code: string;
+    card_product_code: string | null;
+    display_name: string;
+    transaction_count: number;
+    amount_krw: number;
+    categories: Array<{
+      category: string;
+      transaction_count: number;
+      amount_krw: number;
+    }>;
+  } | null;
+  assumptions: string[];
+  limitations: string[];
+  replacement_top5: KbCardOption[];
+  add_on_top5: KbCardOption[];
 };

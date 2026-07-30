@@ -7,16 +7,15 @@
  */
 import {
   ArrowUpRight,
-  Bell,
+  BarChart3,
+  CreditCard,
   ChevronRight,
-  CircleCheck,
-  Info,
-  RotateCcw,
+  Scale,
+  Search,
   Sparkles,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { type MouseEvent, type PointerEvent, useEffect, useRef } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
 import { ErrorState, LoadingState } from "@/components/loading";
@@ -32,6 +31,14 @@ export default function ReturnHome() {
     [],
   );
   const user = getStoredUser();
+  const quickRailDrag = useRef({
+    active: false,
+    moved: false,
+    startX: 0,
+    lastX: 0,
+    scrollLeft: 0,
+    timer: null as number | null,
+  });
 
   useEffect(() => {
     // 합성 결제가 백그라운드에서 추가될 수 있어 목록만 조용히 갱신한다.
@@ -40,8 +47,62 @@ export default function ReturnHome() {
     return () => window.clearInterval(timer);
   }, [refreshSilently]);
 
+  const startQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
+    // 터치는 브라우저의 기본 스와이프·탭을 사용한다. 마우스만 직접 드래그를
+    // 처리해 탭이 클릭으로 인식되지 않는 문제를 막는다.
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    const rail = event.currentTarget;
+    quickRailDrag.current = {
+      active: false,
+      moved: false,
+      startX: event.clientX,
+      lastX: event.clientX,
+      scrollLeft: rail.scrollLeft,
+      timer: window.setTimeout(() => {
+        const drag = quickRailDrag.current;
+        // 길게 누르는 동안 마우스가 조금 움직여도 시작 순간에 카드가 튀지
+        // 않도록, 드래그가 실제 시작된 좌표를 새 기준점으로 잡는다.
+        drag.active = true;
+        drag.startX = drag.lastX;
+        drag.scrollLeft = rail.scrollLeft;
+        rail.classList.add("isDragging");
+        rail.setPointerCapture(event.pointerId);
+      }, 180),
+    };
+  };
+
+  const moveQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
+    const drag = quickRailDrag.current;
+    drag.lastX = event.clientX;
+    if (!drag.active) return;
+    const distance = event.clientX - drag.startX;
+    if (Math.abs(distance) > 4) drag.moved = true;
+    event.currentTarget.scrollLeft = drag.scrollLeft - distance;
+  };
+
+  const endQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
+    const drag = quickRailDrag.current;
+    if (drag.timer !== null) {
+      window.clearTimeout(drag.timer);
+      drag.timer = null;
+    }
+    if (!drag.active) return;
+    drag.active = false;
+    event.currentTarget.classList.remove("isDragging");
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const preventClickAfterRailDrag = (event: MouseEvent<HTMLElement>) => {
+    if (!quickRailDrag.current.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    quickRailDrag.current.moved = false;
+  };
+
   return (
-    <AppShell action={<Bell size={20} />}>
+    <AppShell>
       {loading && (
         <LoadingState label="KB Re:Turn이 이번 달 혜택을 모으고 있어요" />
       )}
@@ -51,24 +112,21 @@ export default function ReturnHome() {
           <section className="returnHero">
             <div className="returnHeroTop">
               <div>
-                <p>{user?.name || "고객"}님의 7월 Re:Turn</p>
+                <p>{user?.name || "고객"}님의 이번 달 혜택</p>
                 <h1>
-                  놓친 혜택
+                  이번 달 놓친 혜택
                   <strong>{won(data.summary.monthly_missed_benefit_krw)}</strong>
                 </h1>
               </div>
               <ProgressRing value={data.summary.benefit_capture_rate} label="챙긴 비율" />
             </div>
             <div className="returnHeroBottom">
-              <span>
-                <CircleCheck size={16} />
-                우와, 지난달보다 16%p 더 잘 챙겼어요
-              </span>
+              <span>이번 달 결제에서 확인된 혜택이에요.</span>
               <button
                 type="button"
                 onClick={() => router.push("/workspace/report/2026-07")}
               >
-                이번 달 이야기 <ChevronRight size={16} />
+                월간 리포트 <ChevronRight size={16} />
               </button>
             </div>
             <StarFriend
@@ -81,31 +139,49 @@ export default function ReturnHome() {
             <i className="benefitShard shardTwo" />
           </section>
 
-          {user?.synthetic_activity_enabled && (
-            <section className="scenarioLiveStrip" aria-live="polite">
-              <span className="scenarioLivePulse" aria-hidden="true" />
-              <div>
-                <span>{user.name}님의 소비 이야기</span>
-                <strong>
-                  {user.age_band} {user.gender} · {user.job}
-                </strong>
-                <small>{user.lifestyle_summary}</small>
-              </div>
-              <button type="button" onClick={() => router.push("/login")}>
-                변경
-              </button>
-            </section>
-          )}
-
-          <motion.section
-            className="todayBriefing"
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          <section
+            className="returnQuickRail"
+            aria-label="혜택 바로가기"
+            onPointerDown={startQuickRailDrag}
+            onPointerMove={moveQuickRailDrag}
+            onPointerUp={endQuickRailDrag}
+            onPointerCancel={endQuickRailDrag}
+            onClickCapture={preventClickAfterRailDrag}
           >
+            <button type="button" onClick={() => router.push("/workspace/report/2026-07")}>
+              <span><BarChart3 size={19} /></span>
+              <div>
+                <strong>월간 리포트</strong>
+                <small>혜택 성적 확인</small>
+              </div>
+            </button>
+            <button type="button" onClick={() => router.push("/workspace/cards")}>
+              <span><CreditCard size={19} /></span>
+              <div>
+                <strong>카드 추천</strong>
+                <small>내 소비에 맞는 카드</small>
+              </div>
+            </button>
+            <button type="button" onClick={() => router.push("/workspace/report/2026-07#cohort-comparison")}>
+              <span><Scale size={19} /></span>
+              <div>
+                <strong>지출 규모 비교</strong>
+                <small>비슷한 지출과 비교</small>
+              </div>
+            </button>
+            <button type="button" onClick={() => router.push("/workspace/benefit-guide")}>
+              <span><Search size={19} /></span>
+              <div>
+                <strong>혜택 계산 기준</strong>
+                <small>산정 방식 확인</small>
+              </div>
+            </button>
+          </section>
+
+          <section className="todayBriefing">
             <div className="todayBriefingHead">
-              <span>오늘은 어떤 혜택을 챙겨 볼까요?</span>
-              <small>KB Re:Turn이 먼저 골라 왔어요</small>
+              <span>오늘은 어떤 혜택을 챙길까요?</span>
+              <small>지금 할 일</small>
             </div>
             <button
               className="todayBriefingPrimary"
@@ -125,61 +201,20 @@ export default function ReturnHome() {
                 <ArrowUpRight size={17} />
               </span>
             </button>
-            <div className="briefingActionRail">
-              {data.briefing.actions.slice(1).map((action) => (
-                <button
-                  type="button"
-                  key={`${action.kind}-${action.href}`}
-                  onClick={() => router.push(action.href)}
-                >
-                  <span>{action.eyebrow}</span>
-                  <strong>{action.title}</strong>
-                  <ChevronRight size={18} />
-                </button>
-              ))}
-            </div>
-          </motion.section>
+          </section>
 
-          {data.items[0] && (
-            <motion.button
-              className="latestReplay"
-              type="button"
-              onClick={() => router.push(`/workspace/replay/${data.items[0].id}`)}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.12 }}
-            >
-              <div className="latestReplayIcon">
-                <RotateCcw size={22} />
-              </div>
-              <div className="latestReplayCopy">
-                <span>여기에도 혜택이 숨어 있었어요</span>
-                <strong>
-                  {data.items[0].top_card_name} 이용 시{" "}
-                  <em>+{won(data.items[0].missed_benefit_krw)}</em>
-                </strong>
-                <small>
-                  {data.items[0].merchant_name} ·{" "}
-                  {data.items[0].origin_card.display_name} ·{" "}
-                  {dateLabel(data.items[0].occurred_at)}
-                </small>
-              </div>
-              <ArrowUpRight size={21} />
-            </motion.button>
-          )}
-
-          <section className="returnSection">
+          <section className="returnSection recentBenefits">
             <div className="sectionTitleRow">
               <div>
-                <span>이번 달 혜택 찾기</span>
-                <h2>지나간 결제도 하나씩 열어 볼까요?</h2>
+                <span>최근 놓친 혜택</span>
+                <h2>지나간 결제를 확인해 보세요</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
                 전체 <ChevronRight size={17} />
               </button>
             </div>
             <div className="replayTimeline">
-              {data.items.map((item, index) => (
+              {data.items.slice(0, 4).map((item, index) => (
                 <button
                   type="button"
                   key={item.id}
@@ -191,27 +226,14 @@ export default function ReturnHome() {
                   <div>
                     <strong>{item.merchant_name}</strong>
                     <small>
-                      {won(item.amount_krw)} · {item.top_card_name}
+                      {dateLabel(item.occurred_at)} · {won(item.amount_krw)} · {item.top_card_name}
                     </small>
                   </div>
                   <em>+{won(item.missed_benefit_krw)}</em>
-                  {index < data.items.length - 1 && <i />}
+                  {index < Math.min(data.items.length, 4) - 1 && <i />}
                 </button>
               ))}
             </div>
-          </section>
-
-          <div className="dataTrust">
-            <Info size={15} />
-            <span>하나씩 살펴보면 다음 결제에서 더 알맞은 카드를 고를 수 있어요.</span>
-          </div>
-
-          <section className="returnFinalPrompt">
-            <Sparkles size={22} />
-            <h2>다음 달 혜택도 같이 준비해 볼까요?</h2>
-            <button type="button" onClick={() => router.push("/workspace/coach")}>
-              KB Re:Turn과 계획 세우기
-            </button>
           </section>
         </div>
       )}

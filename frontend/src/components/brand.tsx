@@ -20,7 +20,7 @@ const starFriends: Record<
   kiki: {
     name: "루나키키",
     trait: "다음 행동을 이끄는 열정 행동대장",
-    image: "/brand/starfriends-bibi.png",
+    image: "/brand/starfriends-kiki.png",
     motion: "action",
   },
   ager: {
@@ -91,7 +91,9 @@ export function StarFriend({
       }
       role="img"
       aria-label={`${meta.name}, ${meta.trait}`}
-    />
+    >
+      <span className="starFriendSprite" aria-hidden="true" />
+    </span>
   );
 }
 

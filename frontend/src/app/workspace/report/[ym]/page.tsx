@@ -108,7 +108,7 @@ function downloadCardNews(report: Report) {
 
 export default function ReportPage() {
   const params = useParams<{ ym: string }>();
-  const [selectedCohortCode, setSelectedCohortCode] = useState("SAME_AGE");
+  const [selectedCohortCode, setSelectedCohortCode] = useState("SAME_SPEND");
   const { data, loading, error, refresh } = useResource(
     () => api<Report>(`/api/v1/user/reports/monthly/${params.ym}`),
     [params.ym],
@@ -156,9 +156,9 @@ export default function ReportPage() {
           </section>
 
           {selectedCohort && selectedCohort.percentile !== null && (
-            <section className="cohortFeature">
+            <section className="cohortFeature" id="cohort-comparison">
               <div className="cohortTitleRow">
-                <span>비슷한 소비 그룹과 비교</span>
+                <span>비슷한 지출 규모와 비교</span>
                 <em>예상 순위</em>
               </div>
               <div className="cohortTabs" role="tablist" aria-label="비교 고객 선택">
@@ -172,7 +172,9 @@ export default function ReportPage() {
                     onClick={() => setSelectedCohortCode(cohort.code)}
                     key={cohort.code}
                   >
-                    {cohort.label.replace(" 고객", "")}
+                    {cohort.code === "SAME_SPEND"
+                      ? "지출 규모"
+                      : cohort.label.replace(" 그룹", "")}
                   </button>
                 ))}
               </div>
