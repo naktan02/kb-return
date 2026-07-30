@@ -12,7 +12,7 @@ export function LoadingState({
   return (
     <div className="loadingState" role="status">
       <div className="loadingOrbit">
-        <StarFriend friend="ager" pose={2} motion="curious" />
+        <StarFriend friend="bibi" pose={0} motion="care" />
       </div>
       <strong>{label}</strong>
       <span>잠시만 기다리면 내게 맞는 혜택을 확인할 수 있어요.</span>
@@ -29,7 +29,9 @@ export function ErrorState({
 }) {
   return (
     <div className="errorState" role="alert">
-      <span>!</span>
+      <div className="errorCharacterHalo">
+        <StarFriend friend="ager" pose={2} motion="curious" />
+      </div>
       <strong>{message}</strong>
       {retry && (
         <button type="button" onClick={retry}>

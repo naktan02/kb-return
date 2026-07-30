@@ -2197,15 +2197,18 @@ a {
   text-align: center;
 }
 
-.errorState > span {
+.errorCharacterHalo {
   display: grid;
-  width: 48px;
+  width: 112px;
   aspect-ratio: 1;
   place-items: center;
   border-radius: 50%;
-  color: white;
-  background: var(--kb-danger);
-  font-weight: 800;
+  background: #fff2ed;
+  box-shadow: inset 0 0 0 1px rgb(217 74 61 / 10%);
+}
+
+.errorCharacterHalo .starCoach {
+  width: 78px;
 }
 
 .errorState button {

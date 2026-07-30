@@ -22,7 +22,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ensureDemoSession } from "@/lib/api";
 import { KBBrand, StarFriend } from "./brand";
-import { LoadingState } from "./loading";
+import { ErrorState, LoadingState } from "./loading";
 
 // 브라우저 저장소를 사용하지 않고 현재 문서가 살아 있는 동안만 닫힘을 기억한다.
 // 전체 새로고침으로 모듈이 다시 로드되면 안내도 다시 나타난다.
@@ -159,12 +159,10 @@ export function AppShell({
     return (
       <main className="standaloneLoading">
         {authError ? (
-          <div className="errorState">
-            <strong>{authError}</strong>
-            <button type="button" onClick={() => window.location.reload()}>
-              다시 시도
-            </button>
-          </div>
+          <ErrorState
+            message={authError}
+            retry={() => window.location.reload()}
+          />
         ) : (
           <LoadingState label="KB Re:Turn에 안전하게 연결하고 있어요" />
         )}
