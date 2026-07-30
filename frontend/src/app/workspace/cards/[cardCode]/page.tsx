@@ -6,6 +6,7 @@
  */
 import { ArrowUpRight, Check, ExternalLink, Info, ShieldCheck } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useMemo } from "react";
 import { AppShell } from "@/components/app-shell";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
@@ -19,6 +20,28 @@ export default function CardDetailPage() {
     () => endpoints.card(params.cardCode),
     [params.cardCode],
   );
+  const performanceTiers = useMemo(() => {
+    if (!data) return [];
+    const thresholds = Array.from(
+      new Set(
+        data.rules
+          .map((rule) => rule.minimum_previous_spend_krw)
+          .filter((amount) => amount > 0),
+      ),
+    ).sort((a, b) => a - b);
+    return thresholds.map((threshold) => {
+      const unlocked = data.rules.filter(
+        (rule) => rule.minimum_previous_spend_krw === threshold,
+      );
+      return {
+        threshold,
+        unlockedLabels: unlocked.map((rule) => rule.label),
+        activeBenefitCount: data.rules.filter(
+          (rule) => rule.minimum_previous_spend_krw <= threshold,
+        ).length,
+      };
+    });
+  }, [data]);
 
   return (
     <AppShell title="이 카드 어때요?" back>
@@ -49,6 +72,39 @@ export default function CardDetailPage() {
               </div>
             )}
           </section>
+
+          {performanceTiers.length > 0 && (
+            <section className="cardPerformanceTiers">
+              <div className="sectionTitleRow">
+                <div>
+                  <span>전월 이용 구간</span>
+                  <h2>이용금액에 따라 혜택이 더해져요</h2>
+                </div>
+                <ShieldCheck size={23} />
+              </div>
+              <ol>
+                {performanceTiers.map((tier, index) => (
+                  <li key={tier.threshold}>
+                    <div>
+                      <i aria-hidden="true">{index + 1}</i>
+                      {index < performanceTiers.length - 1 && (
+                        <b aria-hidden="true" />
+                      )}
+                    </div>
+                    <div>
+                      <strong>{won(tier.threshold)} 구간</strong>
+                      <span>
+                        {tier.unlockedLabels.length === 1
+                          ? tier.unlockedLabels[0]
+                          : `${tier.unlockedLabels[0]} 외 ${tier.unlockedLabels.length - 1}개`}
+                      </span>
+                      <small>이 구간에서 {tier.activeBenefitCount}개 혜택 적용</small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {data.rules.length > 0 && <section className="cardPolicyList">
             <div className="sectionTitleRow">

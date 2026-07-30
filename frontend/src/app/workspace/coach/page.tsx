@@ -28,6 +28,11 @@ type CoachPlan = {
     card_name: string;
     card_code: string;
     performance_gap_krw: number;
+    current_month_spend_krw: number;
+    current_tier_spend_krw: number;
+    next_tier_spend_krw: number | null;
+    projected_tier_spend_krw: number;
+    next_tier_benefit_labels: string[];
     reason: string;
   }>;
   additional_spend_krw: number;
@@ -245,7 +250,14 @@ export default function CoachPage() {
             </ol>
             <div className="coachGuardrail">
               <Check size={17} />
-              다음 달 혜택까지 조금만 더 <strong>{won(plan.additional_spend_krw)}</strong>
+              {plan.additional_spend_krw > 0 ? (
+                <>
+                  다음 혜택 구간까지 조금만 더{" "}
+                  <strong>{won(plan.additional_spend_krw)}</strong>
+                </>
+              ) : (
+                <strong>선택한 카드의 혜택 구간을 바로 이용할 수 있어요</strong>
+              )}
             </div>
             <button className="coachApplyButton" type="button">
               카드별로 같이 살펴보기

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from app.domain.catalog import get_catalog
+from app.domain.performance import resolve_performance_state
 from app.domain.types import CoachPlanRequest
 
 CATEGORY_HINTS = {
@@ -22,14 +24,14 @@ CATEGORY_HINTS = {
     "배달": ("delivery", "My WE:SH 카드", "KB-MY-WISH"),
 }
 
-PERFORMANCE_GAPS = {
-    "KB-NORI2-KBPAY": 32_000,
-    "KB-KPASS-CREDIT": 59_000,
-    "KB-ALL": 74_000,
-    "KB-COUPANG-WOW": 41_000,
-    "KB-WISH-TRAVEL": 65_000,
-    "KB-NEED-GLOBAL": 53_000,
-    "KB-MY-WISH": 18_000,
+COACH_CURRENT_SPEND_KRW = {
+    "KB-NORI2-KBPAY": 268_000,
+    "KB-KPASS-CREDIT": 241_000,
+    "KB-ALL": 326_000,
+    "KB-COUPANG-WOW": 0,
+    "KB-WISH-TRAVEL": 335_000,
+    "KB-NEED-GLOBAL": 347_000,
+    "KB-MY-WISH": 382_000,
 }
 
 
@@ -62,9 +64,29 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
     remainder = budget - unit * len(selected)
 
     allocations = []
+    catalog = get_catalog()
     for index, (category, card_name, card_code) in enumerate(selected):
         amount = unit + (remainder if index == 0 else 0)
-        performance_gap = PERFORMANCE_GAPS.get(card_code, 50_000)
+        policy = catalog.by_code[card_code]
+        current_spend = COACH_CURRENT_SPEND_KRW.get(card_code, 0)
+        current_state = resolve_performance_state(policy, current_spend)
+        projected_state = resolve_performance_state(policy, current_spend + amount)
+        performance_gap = current_state.remaining_to_next_tier_krw
+        if current_state.next_tier_spend_krw is None:
+            reason = "전월실적 조건 없이 카드 혜택을 받을 수 있어요."
+        elif (
+            projected_state.current_tier_spend_krw
+            > current_state.current_tier_spend_krw
+        ):
+            reason = (
+                f"예정된 이용으로 {projected_state.current_tier_spend_krw:,}원 "
+                "구간까지 올라갈 수 있어요."
+            )
+        else:
+            reason = (
+                f"{current_state.next_tier_spend_krw:,}원 구간까지 "
+                f"{performance_gap:,}원 남았어요."
+            )
         allocations.append(
             {
                 "category": category,
@@ -72,22 +94,35 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
                 "card_name": card_name,
                 "card_code": card_code,
                 "performance_gap_krw": performance_gap,
-                "reason": (
-                    f"{performance_gap:,}원 더 이용하면 이번 달 실적을 채워 "
-                    "다음 달에도 혜택을 받을 수 있어요."
+                "current_month_spend_krw": current_spend,
+                "current_tier_spend_krw": current_state.current_tier_spend_krw,
+                "next_tier_spend_krw": current_state.next_tier_spend_krw,
+                "projected_tier_spend_krw": projected_state.current_tier_spend_krw,
+                "next_tier_benefit_labels": list(
+                    current_state.next_tier_benefit_labels
                 ),
+                "reason": reason,
             }
         )
 
     nearest_gap = min(
-        (allocation["performance_gap_krw"] for allocation in allocations),
+        (
+            allocation["performance_gap_krw"]
+            for allocation in allocations
+            if allocation["performance_gap_krw"] > 0
+        ),
         default=0,
+    )
+    guardrail = (
+        f"가장 가까운 다음 혜택 구간까지 {nearest_gap:,}원 남았어요."
+        if nearest_gap
+        else "선택한 카드의 혜택 구간을 이미 준비했어요."
     )
     return {
         "interpreted_budget_krw": budget,
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
-        "guardrail": f"이번 달 카드 실적까지 {nearest_gap:,}원 남았어요.",
+        "guardrail": guardrail,
         "explanation_source": "DETERMINISTIC_FALLBACK",
         "assumptions": [
             "지금까지 이용한 금액을 바탕으로 다음 달 혜택을 이어갈 방법을 안내해요.",

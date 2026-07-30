@@ -15,44 +15,119 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.catalog import PolicyCatalog
+from app.domain.performance import (
+    PerformanceState,
+    build_performance_tiers,
+    resolve_performance_state,
+)
 from app.domain.product_catalog import get_product_catalog
+from app.domain.types import CardPolicy, EventType
 from app.infrastructure.models import (
     BenefitCalculationEntry,
     BenefitCalculationRun,
     PaymentTransactionEvent,
 )
-from app.services.calculations import month_window, previous_month_spend_by_card_from_ledger
+from app.services.calculations import (
+    current_month_spend_by_card_from_ledger,
+    month_window,
+    previous_month_spend_by_card_from_ledger,
+)
 
 # 합성 세션의 월중 진행 상태다. 실 연계에서는 카드 승인 월간 투영으로 교체되며
 # 아래 서비스 계약과 화면 응답은 그대로 유지된다.
 SCENARIO_SPEND_STATE: dict[str, dict[str, int]] = {
     "young_professional": {
         "KB-MY-WISH": 382_000,
-        "KB-NORI2-KBPAY": 214_000,
+        "KB-NORI2-KBPAY": 248_000,
+        "KB-KPASS-CHECK": 228_000,
+        "KB-NORI2-PLAY": 185_000,
     },
     "family_manager": {
         "KB-WISH-TOGETHER": 755_000,
-        "KB-GOODDAY": 278_000,
+        "KB-GOODDAY": 455_000,
+        "KB-EASY-ON": 468_000,
     },
     "global_nomad": {
-        "KB-WISH-TRAVEL": 740_000,
+        "KB-WISH-TRAVEL": 440_000,
         "KB-TRAVELERS-SPECIAL": 186_000,
+        "KB-NEED-GLOBAL": 386_000,
+        "KB-SKYPASS-PLATINUM": 520_000,
     },
     "active_local": {
         "KB-OUR-NEIGHBORHOOD": 164_000,
-        "KB-GOODDAY": 278_000,
+        "KB-GOODDAY": 610_000,
+        "KB-BIZ-PRIME": 665_000,
     },
 }
 
 
-def _performance_target(card_code: str, catalog: PolicyCatalog) -> int:
-    policy = catalog.by_code[card_code]
-    positive_targets = [
-        rule.minimum_previous_spend_krw
-        for rule in policy.rules
-        if rule.minimum_previous_spend_krw > 0
-    ]
-    return min(positive_targets, default=300_000)
+def _performance_payload(
+    policy: CardPolicy,
+    *,
+    previous_month_spend_krw: int,
+    current_month_spend_krw: int,
+) -> dict:
+    """전월 적용 구간과 이번 달의 다음 구간 준비 상태를 한 계약으로 만든다."""
+
+    current_benefit = resolve_performance_state(
+        policy,
+        previous_month_spend_krw,
+    )
+    next_month = resolve_performance_state(
+        policy,
+        current_month_spend_krw,
+    )
+    tiers = build_performance_tiers(policy)
+    return {
+        # 기존 소비자와의 호환 필드다. 다음 구간 안내는 이번 달 이용금액을 기준으로
+        # 하며, 실적 조건이 없는 카드는 next_tier_spend_krw를 None으로 보낸다.
+        "next_tier_spend_krw": next_month.next_tier_spend_krw,
+        "remaining_to_tier_krw": next_month.remaining_to_next_tier_krw,
+        "performance_met": next_month.base_tier_met,
+        "capture_rate": (
+            min(
+                100,
+                current_month_spend_krw
+                * 100
+                // max(1, next_month.highest_tier_spend_krw),
+            )
+            if next_month.highest_tier_spend_krw
+            else 100
+        ),
+        "has_performance_tiers": bool(tiers),
+        "all_tiers_met": next_month.all_tiers_met,
+        "highest_tier_spend_krw": next_month.highest_tier_spend_krw,
+        "tier_progress_percent": next_month.progress_to_next_tier_percent,
+        "current_benefit_tier_spend_krw": current_benefit.current_tier_spend_krw,
+        "current_benefit_labels": list(current_benefit.current_benefit_labels),
+        "projected_tier_spend_krw": next_month.current_tier_spend_krw,
+        "projected_benefit_labels": list(next_month.current_benefit_labels),
+        "next_tier_benefit_labels": list(next_month.next_tier_benefit_labels),
+        "performance_tiers": [
+            {
+                "threshold_krw": tier.threshold_krw,
+                "benefit_rule_ids": list(tier.benefit_rule_ids),
+                "benefit_labels": list(tier.benefit_labels),
+                "unlocked_benefit_labels": list(tier.unlocked_benefit_labels),
+                "current_benefit_achieved": (
+                    previous_month_spend_krw >= tier.threshold_krw
+                ),
+                "next_month_status": _tier_status(
+                    tier.threshold_krw,
+                    next_month,
+                ),
+            }
+            for tier in tiers
+        ],
+    }
+
+
+def _tier_status(threshold_krw: int, state: PerformanceState) -> str:
+    if state.qualifying_spend_krw >= threshold_krw:
+        return "ACHIEVED"
+    if state.next_tier_spend_krw == threshold_krw:
+        return "NEXT"
+    return "LOCKED"
 
 
 def _stable_usage(card_code: str, rule_id: str, cap_krw: int) -> int:
@@ -77,13 +152,13 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
 
     for index, card_code in enumerate(owned_codes):
         policy = catalog.by_code[card_code]
-        target = _performance_target(card_code, catalog)
         current = int(
             spend_state.get(
                 card_code,
                 max(0, fallback_spend * (58 - index * 8) // 100),
             )
         )
+        previous = current
         meters: list[dict] = []
         seen_labels: set[str] = set()
         for rule in policy.rules:
@@ -100,23 +175,32 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
                         rule.monthly_cap_krw,
                     ),
                     "cap_krw": rule.monthly_cap_krw,
+                    "minimum_previous_spend_krw": rule.minimum_previous_spend_krw,
+                    "available_this_month": (
+                        previous >= rule.minimum_previous_spend_krw
+                        and (
+                            rule.maximum_previous_spend_krw is None
+                            or previous <= rule.maximum_previous_spend_krw
+                        )
+                    ),
                 }
             )
             if len(meters) == 3:
                 break
-        remaining = max(0, target - current)
+        # 원장 없이 홈 브리핑을 만들 때도 카드별 고정 시나리오 금액을 사용한다.
+        # 모든 카드에 고객 총액을 복제하면 실적 구간이 과대 표시되므로 전월·당월
+        # 모두 해당 카드의 시연 금액으로 제한한다.
+        performance = _performance_payload(
+            policy,
+            previous_month_spend_krw=previous,
+            current_month_spend_krw=current,
+        )
         cards.append(
             {
                 "card_code": card_code,
                 "card_name": policy.name,
-                "previous_month_spend_krw": int(
-                    persona.get("previous_month_spend_krw") or current
-                ),
+                "previous_month_spend_krw": previous,
                 "current_month_spend_krw": current,
-                "next_tier_spend_krw": target,
-                "remaining_to_tier_krw": remaining,
-                "performance_met": remaining == 0,
-                "capture_rate": min(100, current * 100 // max(1, target)),
                 "accent": policy.accent,
                 "image_url": (
                     product_profiles[card_code].image_url
@@ -124,10 +208,16 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
                     else None
                 ),
                 "meters": meters,
+                **performance,
             }
         )
 
-    incomplete = [card for card in cards if not card["performance_met"]]
+    incomplete = [
+        card
+        for card in cards
+        if card["next_tier_spend_krw"] is not None
+        and card["remaining_to_tier_krw"] > 0
+    ]
     incomplete.sort(key=lambda card: card["remaining_to_tier_krw"])
     if incomplete:
         nearest = incomplete[0]
@@ -147,7 +237,7 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
     else:
         guidance = {
             "kind": "USE_OWNED_CARD",
-            "eyebrow": "오늘은 어떤 카드를 써 볼까요?",
+            "eyebrow": "다음 달 혜택 구간을 모두 준비했어요.",
             "title": "가까운 곳에서 잘 맞는 내 카드를 찾아볼까요?",
             "body": "지금 가진 카드로 받을 수 있는 혜택부터 함께 찾아볼게요.",
             "cta_label": "가까운 혜택 만나기",
@@ -179,7 +269,6 @@ async def build_navigator_state_from_ledger(
     rows = await session.execute(
         select(
             PaymentTransactionEvent.card_product_code,
-            PaymentTransactionEvent.amount_krw,
             BenefitCalculationEntry.traces,
         )
         .join(
@@ -191,16 +280,15 @@ async def build_navigator_state_from_ledger(
             PaymentTransactionEvent.user_id == user_id,
             PaymentTransactionEvent.card_product_code == BenefitCalculationEntry.card_code,
             PaymentTransactionEvent.card_product_code.in_(owned_codes),
+            PaymentTransactionEvent.event_type == EventType.APPROVAL.value,
             PaymentTransactionEvent.occurred_at >= month_start,
             PaymentTransactionEvent.occurred_at < next_month,
         )
     )
 
-    current_spend = {card_code: 0 for card_code in owned_codes}
     used_by_rule = {card_code: {} for card_code in owned_codes}
-    for card_code, amount_krw, traces in rows.all():
+    for card_code, traces in rows.all():
         code = str(card_code)
-        current_spend[code] += int(amount_krw)
         for trace in traces:
             if trace.get("outcome") != "APPLIED":
                 continue
@@ -216,32 +304,51 @@ async def build_navigator_state_from_ledger(
         occurred_at=current_time,
         catalog=catalog,
     )
+    ledger_current_spend = await current_month_spend_by_card_from_ledger(
+        session,
+        user_id=user_id,
+        occurred_at=current_time,
+        catalog=catalog,
+    )
+    current_spend = {
+        card_code: ledger_current_spend.get(card_code, 0)
+        for card_code in owned_codes
+    }
     product_profiles = get_product_catalog().by_code
     cards: list[dict] = []
     for card_code in owned_codes:
         policy = catalog.by_code[card_code]
-        target = _performance_target(card_code, catalog)
         previous = previous_spend.get(card_code, 0)
+        current = current_spend[card_code]
         meters = [
             {
                 "rule_id": rule.id,
                 "label": rule.label,
                 "used_krw": used_by_rule[card_code].get(rule.id, 0),
                 "cap_krw": rule.monthly_cap_krw,
+                "minimum_previous_spend_krw": rule.minimum_previous_spend_krw,
+                "available_this_month": (
+                    previous >= rule.minimum_previous_spend_krw
+                    and (
+                        rule.maximum_previous_spend_krw is None
+                        or previous <= rule.maximum_previous_spend_krw
+                    )
+                ),
             }
             for rule in policy.rules
             if rule.monthly_cap_krw > 0
         ]
+        performance = _performance_payload(
+            policy,
+            previous_month_spend_krw=previous,
+            current_month_spend_krw=current,
+        )
         cards.append(
             {
                 "card_code": card_code,
                 "card_name": policy.name,
                 "previous_month_spend_krw": previous,
-                "current_month_spend_krw": current_spend[card_code],
-                "next_tier_spend_krw": target,
-                "remaining_to_tier_krw": max(0, target - previous),
-                "performance_met": previous >= target,
-                "capture_rate": min(100, previous * 100 // max(1, target)),
+                "current_month_spend_krw": current,
                 "accent": policy.accent,
                 "image_url": (
                     product_profiles[card_code].image_url
@@ -249,11 +356,17 @@ async def build_navigator_state_from_ledger(
                     else None
                 ),
                 "meters": meters,
+                **performance,
             }
         )
 
     incomplete = sorted(
-        (card for card in cards if not card["performance_met"]),
+        (
+            card
+            for card in cards
+            if card["next_tier_spend_krw"] is not None
+            and card["remaining_to_tier_krw"] > 0
+        ),
         key=lambda card: card["remaining_to_tier_krw"],
     )
     if incomplete:
@@ -271,9 +384,9 @@ async def build_navigator_state_from_ledger(
     else:
         guidance = {
             "kind": "USE_OWNED_CARD",
-            "eyebrow": "이번 달 혜택 한도를 확인해 볼까요?",
-            "title": "카드별 남은 혜택을 보고 결제해 보세요.",
-            "body": "실제 사용한 결제를 기준으로 혜택별 잔여 한도를 계산했어요.",
+            "eyebrow": "다음 달 혜택 구간을 모두 준비했어요.",
+            "title": "가까운 곳에서 잘 맞는 내 카드를 찾아볼까요?",
+            "body": "지금 가진 카드로 받을 수 있는 혜택부터 함께 찾아볼게요.",
             "cta_label": "가까운 혜택 찾기",
             "href": "/workspace/map",
             "card_code": cards[0]["card_code"] if cards else None,

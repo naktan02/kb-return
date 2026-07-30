@@ -101,6 +101,35 @@ def test_nori2_kbpay_addon_stacks_with_primary_benefit() -> None:
     }
 
 
+def test_goodday_changes_benefits_at_the_600k_performance_boundary() -> None:
+    engine = BenefitEngine(get_catalog())
+    card = get_catalog().by_code["KB-GOODDAY"]
+    below = engine.evaluate_card(
+        card,
+        cafe_transaction(
+            merchant_name="이마트",
+            merchant_category="grocery",
+            previous_month_spend_krw=599_999,
+        ),
+    )
+    reached = engine.evaluate_card(
+        card,
+        cafe_transaction(
+            merchant_name="이마트",
+            merchant_category="grocery",
+            previous_month_spend_krw=600_000,
+        ),
+    )
+
+    assert below.expected_benefit_krw == 0
+    assert reached.expected_benefit_krw == 2_000
+    assert any(trace.reason == "전월 이용실적 미달" for trace in below.traces)
+    assert any(
+        trace.rule_id == "goodday-life" and trace.outcome == "APPLIED"
+        for trace in reached.traces
+    )
+
+
 def test_annual_projection_is_capped_and_application_gate_requires_long_term_value() -> None:
     result = BenefitEngine(get_catalog()).evaluate_card(
         get_catalog().by_code["KB-NORI2-KBPAY"],

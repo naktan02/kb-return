@@ -96,6 +96,13 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     navigator_cards = navigator.json()["cards"]
     assert 3 <= len(navigator_cards) <= 4
     assert all(card["previous_month_spend_krw"] >= 0 for card in navigator_cards)
+    assert all("performance_tiers" in card for card in navigator_cards)
+    assert any(len(card["performance_tiers"]) >= 2 for card in navigator_cards)
+    assert all(
+        card["next_tier_spend_krw"] is None
+        or card["remaining_to_tier_krw"] >= 0
+        for card in navigator_cards
+    )
     assert all(
         meter["used_krw"] <= meter["cap_krw"]
         for card in navigator_cards

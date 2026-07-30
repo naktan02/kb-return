@@ -191,10 +191,27 @@ export type NavigatorData = {
     card_name: string;
     previous_month_spend_krw: number;
     current_month_spend_krw: number;
-    next_tier_spend_krw: number;
+    next_tier_spend_krw: number | null;
     remaining_to_tier_krw: number;
     performance_met: boolean;
     capture_rate: number;
+    has_performance_tiers: boolean;
+    all_tiers_met: boolean;
+    highest_tier_spend_krw: number;
+    tier_progress_percent: number;
+    current_benefit_tier_spend_krw: number;
+    current_benefit_labels: string[];
+    projected_tier_spend_krw: number;
+    projected_benefit_labels: string[];
+    next_tier_benefit_labels: string[];
+    performance_tiers: Array<{
+      threshold_krw: number;
+      benefit_rule_ids: string[];
+      benefit_labels: string[];
+      unlocked_benefit_labels: string[];
+      current_benefit_achieved: boolean;
+      next_month_status: "ACHIEVED" | "NEXT" | "LOCKED";
+    }>;
     accent: string;
     image_url: string | null;
     meters: Array<{
@@ -202,6 +219,8 @@ export type NavigatorData = {
       label: string;
       used_krw: number;
       cap_krw: number;
+      minimum_previous_spend_krw: number;
+      available_this_month: boolean;
     }>;
   }>;
   guidance: NextBestAction;

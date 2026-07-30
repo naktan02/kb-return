@@ -10,8 +10,10 @@ def test_coach_exposes_the_next_performance_gap() -> None:
     )
     assert plan["additional_spend_krw"] > 0
     assert all(item["performance_gap_krw"] > 0 for item in plan["allocations"])
-    assert "이번 달 카드 실적" in plan["guardrail"]
-    assert "다음 달에도 혜택" in plan["allocations"][0]["reason"]
+    assert "다음 혜택 구간" in plan["guardrail"]
+    assert plan["allocations"][0]["next_tier_spend_krw"] == 300_000
+    assert plan["allocations"][0]["projected_tier_spend_krw"] == 300_000
+    assert "구간까지 올라갈 수 있어요" in plan["allocations"][0]["reason"]
 
 
 def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:

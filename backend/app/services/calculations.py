@@ -94,6 +94,43 @@ async def previous_month_spend_by_card_from_ledger(
     return spend
 
 
+async def current_month_spend_by_card_from_ledger(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    occurred_at: datetime,
+    catalog: PolicyCatalog,
+) -> dict[str, int]:
+    """이번 달 승인 중 카드별 실적 산입 금액만 합산한다.
+
+    다음 달 혜택 구간은 전월 금액이 아니라 이번 달 현재까지의 이용금액으로
+    준비해야 한다. 정책의 실적 제외 업종을 같은 기준으로 제거하고 원 단위
+    정수만 반환한다.
+    """
+
+    current_start, next_start = month_window(occurred_at)
+    rows = await session.execute(
+        select(
+            PaymentTransactionEvent.card_product_code,
+            PaymentTransactionEvent.merchant_category,
+            PaymentTransactionEvent.amount_krw,
+        ).where(
+            PaymentTransactionEvent.user_id == user_id,
+            PaymentTransactionEvent.event_type == EventType.APPROVAL.value,
+            PaymentTransactionEvent.card_product_code.in_(list(catalog.by_code)),
+            PaymentTransactionEvent.occurred_at >= current_start,
+            PaymentTransactionEvent.occurred_at < next_start,
+        )
+    )
+    spend: dict[str, int] = {}
+    for card_code, category, amount_krw in rows.all():
+        code = str(card_code)
+        if str(category) in catalog.by_code[code].performance_exclusions:
+            continue
+        spend[code] = spend.get(code, 0) + abs(int(amount_krw))
+    return spend
+
+
 async def monthly_cap_usage_by_card(
     session: AsyncSession,
     *,

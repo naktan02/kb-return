@@ -4393,6 +4393,42 @@ a {
   color: var(--kb-positive);
 }
 
+.navigatorTierSnapshot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  margin-top: 22px;
+  padding: 17px 0;
+  gap: 18px;
+  border-top: 1px solid var(--kb-line);
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.navigatorTierSnapshot > div {
+  display: grid;
+  gap: 5px;
+}
+
+.navigatorTierSnapshot span {
+  color: var(--kb-warm-gray);
+  font-size: 13px;
+}
+
+.navigatorTierSnapshot strong {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navigatorTierSnapshot > i {
+  width: 1px;
+  height: 32px;
+  background: var(--kb-line);
+}
+
 .performanceMeter {
   margin-top: 24px;
 }
@@ -4437,6 +4473,116 @@ a {
   box-shadow: 0 2px 7px rgb(0 0 0 / 22%);
   transform: translate(-50%, -50%);
   animation: markerCharge 0.92s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.navigatorTierSteps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.navigatorTierStep {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.navigatorTierStep > div {
+  position: relative;
+  height: 16px;
+}
+
+.navigatorTierStep > div > i {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--kb-surface);
+  border-radius: 50%;
+  background: #c9c5bb;
+  box-shadow: 0 0 0 1px #c9c5bb;
+}
+
+.navigatorTierStep > div > b {
+  position: absolute;
+  top: 7px;
+  right: 0;
+  left: 14px;
+  height: 2px;
+  background: #d8d4ca;
+}
+
+.navigatorTierStep.achieved > div > i {
+  background: var(--kb-charcoal);
+  box-shadow: 0 0 0 1px var(--kb-charcoal);
+}
+
+.navigatorTierStep.achieved > div > b {
+  background: var(--kb-charcoal);
+}
+
+.navigatorTierStep.next > div > i {
+  background: var(--kb-yellow);
+  box-shadow:
+    0 0 0 1px #be8700,
+    0 0 0 5px rgb(255 188 0 / 18%);
+}
+
+.navigatorTierStep > strong {
+  overflow: hidden;
+  padding-right: 8px;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navigatorTierStep > span {
+  color: var(--kb-warm-gray);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.navigatorTierStep.next > span {
+  color: #976600;
+}
+
+.navigatorNextBenefit {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  margin-top: 20px;
+  padding: 15px 16px;
+  gap: 11px;
+  border-radius: 15px;
+  background: #fff4cd;
+}
+
+.navigatorNextBenefit > svg {
+  color: #976600;
+}
+
+.navigatorNextBenefit > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.navigatorNextBenefit span {
+  color: #775400;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.navigatorNextBenefit strong {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .benefitMeters {
@@ -4493,6 +4639,14 @@ a {
 
 .benefitMeterRows > div:nth-child(3) > i b {
   animation-delay: 180ms;
+}
+
+.benefitMeterRows > .benefitMeterLocked {
+  opacity: 0.64;
+}
+
+.benefitMeterRows > .benefitMeterLocked > i b {
+  width: 0 !important;
 }
 
 .navigatorPolicy {
@@ -4565,6 +4719,10 @@ a {
 
   .navigatorRemaining strong {
     margin-top: 0;
+  }
+
+  .navigatorTierSnapshot {
+    gap: 12px;
   }
 
   .navigatorCardHead > svg {
@@ -6344,6 +6502,84 @@ a {
   margin: 6px 0;
   color: var(--kb-positive);
   font-size: 30px;
+}
+
+.cardPerformanceTiers {
+  padding: 34px 4px;
+  border-top: 1px solid var(--kb-line);
+}
+
+.cardPerformanceTiers .sectionTitleRow > svg {
+  color: #976600;
+}
+
+.cardPerformanceTiers ol {
+  display: grid;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cardPerformanceTiers li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  min-height: 88px;
+  gap: 14px;
+}
+
+.cardPerformanceTiers li > div:first-child {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.cardPerformanceTiers li i {
+  z-index: 2;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 2px solid var(--kb-yellow);
+  border-radius: 50%;
+  background: var(--kb-surface);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cardPerformanceTiers li b {
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: linear-gradient(var(--kb-yellow), #e2ded3);
+}
+
+.cardPerformanceTiers li > div:last-child {
+  display: flex;
+  min-width: 0;
+  padding: 2px 0 22px;
+  flex-direction: column;
+}
+
+.cardPerformanceTiers li strong {
+  font-size: 16px;
+}
+
+.cardPerformanceTiers li span {
+  margin-top: 5px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardPerformanceTiers li small {
+  margin-top: 5px;
+  color: var(--kb-warm-gray);
+  font-size: 13px;
 }
 
 .cardPolicyList {
