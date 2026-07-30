@@ -13,6 +13,7 @@ import {
   Clock3,
   Compass,
   Home,
+  LogOut,
   MapPinned,
   Menu,
   RotateCcw,
@@ -22,7 +23,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { endpoints, ensureDemoSession } from "@/lib/api";
+import { clearSession, endpoints, ensureDemoSession } from "@/lib/api";
 import {
   findCardCandidates,
   normalizeSearchTerm,
@@ -265,6 +266,14 @@ export function AppShell({
   const moveFromMenu = (href: string) => {
     setMenuOpen(false);
     router.push(href);
+  };
+
+  const logoutToHome = () => {
+    // 소개 화면으로 돌아간 뒤 이전 사용자의 체험 데이터가 다시 노출되지 않도록
+    // 브라우저에 보관한 인증 정보와 프로필을 함께 정리한다.
+    clearSession();
+    setMenuOpen(false);
+    router.push("/");
   };
 
   if (!ready) {
@@ -622,6 +631,13 @@ export function AppShell({
                 <button type="button" onClick={() => moveFromMenu("/workspace/report/2026-07")}>비교 기준 및 데이터 출처</button>
                 <button type="button" onClick={() => moveFromMenu("/login")}>개인정보·데이터 관리</button>
               </section>
+
+              <div className="appMenuLogout">
+                <button type="button" onClick={logoutToHome}>
+                  <LogOut size={18} aria-hidden="true" />
+                  <span>로그아웃 · 홈으로 이동</span>
+                </button>
+              </div>
             </motion.aside>
           </motion.div>
         )}

@@ -2189,9 +2189,11 @@ a {
 
 .appMenuSheet {
   position: relative;
+  display: flex;
   width: min(88%, 380px);
   min-height: 100%;
   padding: calc(18px + var(--safe-top)) 24px calc(34px + var(--safe-bottom));
+  flex-direction: column;
   overflow-y: auto;
   background: #fff;
   box-shadow: -18px 0 45px rgb(0 0 0 / 16%);
@@ -2241,6 +2243,43 @@ a {
   background: transparent;
   font-size: 16px;
   text-align: left;
+}
+
+.appMenuLogout {
+  margin: auto 14px 0;
+  padding-top: 42px;
+}
+
+.appMenuLogout button {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  padding: 12px 0 2px;
+  gap: 9px;
+  border: 0;
+  border-top: 1px solid #f0d5d1;
+  color: #b42318;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 850;
+  text-align: left;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.appMenuLogout button:hover {
+  color: #8f1d14;
+}
+
+.appMenuLogout button:active {
+  transform: translateX(3px);
+}
+
+.appMenuLogout button:focus-visible {
+  outline: 2px solid #b42318;
+  outline-offset: 5px;
 }
 
 .iconButton {
