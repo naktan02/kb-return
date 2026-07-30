@@ -2706,10 +2706,10 @@ a {
 
 .returnCoach {
   position: absolute;
-  right: 108px;
-  bottom: 72px;
+  right: 78px;
+  bottom: 74px;
   z-index: 2;
-  width: 84px;
+  width: 74px;
   filter: drop-shadow(0 9px 9px rgb(94 70 11 / 16%));
 }
 
