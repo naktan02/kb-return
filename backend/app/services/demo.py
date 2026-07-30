@@ -1,4 +1,4 @@
-"""선택한 합성 고객과 최근 네 달의 월간 결제 일정을 세션으로 만든다.
+"""선택한 합성 고객과 이번 달의 결제 일정을 세션으로 만든다.
 
 실제 개인정보나 카드 원장을 복사하지 않는다. 각 세션은 독립된 사용자 UUID와
 날짜별 고정 업무키를 받아 여러 방문자나 반복 요청의 결과가 섞이지 않는다.
@@ -23,18 +23,6 @@ from app.services.synthetic_activity import (
 )
 
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
-
-
-def _shifted_year_month(now: datetime, months_ago: int) -> tuple[int, int]:
-    """현재 한국 기준 월에서 지정한 개월 수만큼 이전 연월을 구한다."""
-
-    local_now = now.astimezone(KOREA_TIMEZONE)
-    year = local_now.year
-    month = local_now.month - months_ago
-    while month <= 0:
-        year -= 1
-        month += 12
-    return year, month
 
 
 def _month_key(value: datetime) -> tuple[int, int]:
@@ -79,19 +67,17 @@ async def create_demo(
     await session.flush()
     await session.refresh(demo_session)
 
-    events = []
-    for months_ago in range(3, -1, -1):
-        year, month = _shifted_year_month(now, months_ago)
-        events.extend(
-            build_monthly_synthetic_events(
-                scenario,
-                session_id=demo_session.id,
-                user_id=user_id,
-                year=year,
-                month=month,
-                through=now,
-            )
-        )
+    local_now = now.astimezone(KOREA_TIMEZONE)
+    # 첫 화면과 월간 리포트가 사용하는 이번 달 1일부터 현재 시각까지의 일정만
+    # 로그인 전에 준비한다. 사용하지 않는 과거 월을 매 방문마다 복제하지 않는다.
+    events = build_monthly_synthetic_events(
+        scenario,
+        session_id=demo_session.id,
+        user_id=user_id,
+        year=local_now.year,
+        month=local_now.month,
+        through=now,
+    )
 
     first_replay_id: UUID | None = None
     latest_occurred_at = max(event.occurred_at for event in events)

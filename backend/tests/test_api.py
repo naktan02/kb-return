@@ -6,7 +6,6 @@ import hashlib
 import hmac
 import json
 import time
-from calendar import monthrange
 from uuid import uuid4
 
 import httpx
@@ -37,20 +36,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     replay_list = await client.get("/api/v1/user/replays", headers=headers)
     assert replay_list.status_code == 200
     assert 1 <= len(replay_list.json()["items"]) <= 31
-    assert len(replay_list.json()["available_months"]) == 4
-    previous_month = replay_list.json()["available_months"][1]["value"]
-    previous_replays = await client.get(
-        f"/api/v1/user/replays?ym={previous_month}", headers=headers
-    )
-    assert previous_replays.status_code == 200
-    previous_year, previous_month_number = map(int, previous_month.split("-"))
-    assert (
-        len(previous_replays.json()["items"])
-        == monthrange(
-            previous_year,
-            previous_month_number,
-        )[1]
-    )
+    assert len(replay_list.json()["available_months"]) == 1
 
     detail = await client.get(f"/api/v1/user/replays/{payload['first_replay_id']}", headers=headers)
     assert detail.status_code == 200
