@@ -111,6 +111,27 @@ export function AppShell({
     [],
   );
 
+  useEffect(() => {
+    // 메뉴와 검색은 현재 앱 프레임을 덮는 모달이므로 배경 스크롤을 멈춘다.
+    // Escape 키도 닫기 버튼·배경 터치와 같은 결과를 내도록 해 PC 접근성을 맞춘다.
+    if (!menuOpen && !searchOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    const closeHeaderLayer = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setSearchOpen(false);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeHeaderLayer);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeHeaderLayer);
+    };
+  }, [menuOpen, searchOpen]);
+
   const dismissCoachNudge = () => {
     coachNudgeDismissedForPageLoad = true;
     setShowCoachNudge(false);
