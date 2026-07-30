@@ -193,6 +193,7 @@ async def ingest_and_calculate(
     commit: bool = True,
     tenant_context_is_set: bool = False,
     trusted_new_event: bool = False,
+    persisted_candidate_limit: int | None = None,
 ) -> tuple[PaymentTransactionEvent, BenefitCalculationRun, list[CandidateResult], bool]:
     """결제 이벤트를 한 번만 업무 처리하고 계산 결과까지 원자적으로 저장한다.
 
@@ -417,8 +418,15 @@ async def ingest_and_calculate(
         await session.flush()
 
     # 계산 결과를 JSON 한 덩어리로 저장하지 않고 카드별 불변 행으로 남겨 순위와
-    # 근거를 조회할 수 있게 한다. 재계산 시에는 기존 행 수정 대신 새 run을 만든다.
-    for rank, candidate in enumerate(candidates, start=1):
+    # 근거를 조회할 수 있게 한다. 합성 세션은 전체 후보로 해시와 순위를 확정한 뒤
+    # 화면에 쓰는 상위 후보만 저장하고, 일반 결제는 전체 후보를 그대로 보존한다.
+    # 재계산 시에는 기존 행 수정 대신 새 run을 만든다.
+    persisted_candidates = (
+        candidates[:persisted_candidate_limit]
+        if persisted_candidate_limit is not None
+        else candidates
+    )
+    for rank, candidate in enumerate(persisted_candidates, start=1):
         session.add(
             BenefitCalculationEntry(
                 run_id=run.id,

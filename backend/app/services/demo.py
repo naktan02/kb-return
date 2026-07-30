@@ -99,6 +99,7 @@ async def create_demo(
             commit=False,
             tenant_context_is_set=True,
             trusted_new_event=True,
+            persisted_candidate_limit=5,
         )
         card_code = event.card_product_code
         if card_code in catalog.by_code:
