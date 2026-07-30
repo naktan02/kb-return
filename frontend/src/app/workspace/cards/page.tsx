@@ -1,7 +1,7 @@
 "use client";
 
 /** 카드 상품 탐색과 개인 소비 기반 추천을 한 화면에서 전환한다. */
-import { ArrowRight, Filter, Plus, Replace, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Filter, ShieldCheck, Sparkles } from "lucide-react";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
@@ -14,7 +14,6 @@ import { won } from "@/lib/format";
 
 type FilterValue = "ALL" | "CREDIT" | "CHECK";
 type ViewMode = "PERSONAL" | "CATALOG";
-type StrategyMode = "ADD_ON" | "REPLACEMENT";
 
 const CARD_BATCH_SIZE = 24;
 
@@ -60,7 +59,6 @@ function CardCatalogContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [view, setView] = useState<ViewMode>("PERSONAL");
-  const [strategy, setStrategy] = useState<StrategyMode>("ADD_ON");
   const [filter, setFilter] = useState<FilterValue>("ALL");
   const [visibleCount, setVisibleCount] = useState(CARD_BATCH_SIZE);
   const { data, loading, error, refresh } = useResource(endpoints.cards, []);
@@ -81,9 +79,7 @@ function CardCatalogContent() {
     () => new Map(data?.items.map((card) => [card.code, card.name]) ?? []),
     [data],
   );
-  const options = strategy === "ADD_ON"
-    ? simulation?.add_on_top5 ?? []
-    : simulation?.replacement_top5 ?? [];
+  const options = simulation?.replacement_top5 ?? [];
   const topOption = options[0];
   const additionalBenefit = Math.max(0, topOption?.additional_benefit_krw ?? 0);
   const periodCount = Math.max(simulation?.available_periods.length ?? 0, 1);
@@ -96,9 +92,6 @@ function CardCatalogContent() {
   const featuredCard = topOption
     ? data?.items.find((card) => card.code === topOption.card_code)
     : undefined;
-  const movedCategory = topOption?.moved_categories?.[0];
-  const movedMonthlyAmount = Math.round((movedCategory?.amount_krw ?? 0) / periodCount);
-
   return (
     <AppShell title="KB 카드" back action={<ShieldCheck size={20} />}>
       {loading && <LoadingState label="KB Re:Turn이 카드 혜택을 확인하고 있어요" />}
@@ -112,7 +105,7 @@ function CardCatalogContent() {
               aria-selected={view === "PERSONAL"}
               onClick={() => setView("PERSONAL")}
             >
-              내 소비 추천
+              카드 교체
             </button>
             <button
               type="button"
@@ -177,7 +170,7 @@ function CardCatalogContent() {
                     <strong>{won(simulation.current_usage.total_benefit_krw)}</strong>
                   </article>
                   <article>
-                    <span>{strategy === "ADD_ON" ? "추가 발급 후 예상" : "교체 후 예상"}</span>
+                    <span>교체 후 예상 혜택</span>
                     <strong>{won(topOption?.total_benefit_krw ?? simulation.current_usage.total_benefit_krw)}</strong>
                   </article>
                 </section>
@@ -185,16 +178,8 @@ function CardCatalogContent() {
                 <section className="catalogRecommendationResults">
                   <div className="catalogRecommendationHead">
                     <div>
-                      <span>추천 방식</span>
-                      <h2>{strategy === "ADD_ON" ? "추가 발급 추천" : "교체 추천"}</h2>
-                    </div>
-                    <div className="catalogStrategyTabs" role="tablist" aria-label="추천 방식">
-                      <button type="button" role="tab" aria-selected={strategy === "ADD_ON"} onClick={() => setStrategy("ADD_ON")}>
-                        <Plus size={14} /> 추가 발급
-                      </button>
-                      <button type="button" role="tab" aria-selected={strategy === "REPLACEMENT"} onClick={() => setStrategy("REPLACEMENT")}>
-                        <Replace size={14} /> 교체
-                      </button>
+                      <span>카드 교체</span>
+                      <h2>내 소비에 잘 맞는 카드</h2>
                     </div>
                   </div>
 
@@ -212,14 +197,10 @@ function CardCatalogContent() {
                           accent={featuredCard.accent}
                         />
                         <div>
-                          <span>{strategy === "ADD_ON" ? "새 카드로 분리할 결제" : "교체할 주사용 카드"}</span>
+                          <span>교체할 주사용 카드</span>
                           <strong>{featuredCard.name}</strong>
                           <p>
-                            {strategy === "ADD_ON"
-                              ? movedCategory
-                                ? `${categoryLabel(movedCategory.category)} 결제 월 평균 ${won(movedMonthlyAmount)}을 이 카드로 분리하세요. ${primaryCard?.display_name ?? "현재 카드"}는 그대로 유지합니다.`
-                                : "현재 카드 조합을 유지하는 편이 이번 기간에는 더 유리해요."
-                              : `${primaryCard?.display_name ?? "현재 사용 카드"}의 월 평균 ${won(primaryMonthlyAmount)} 결제를 이 카드로 교체해 비교했어요.`}
+                            {`${primaryCard?.display_name ?? "현재 사용 카드"}의 월 평균 ${won(primaryMonthlyAmount)} 결제를 이 카드로 교체해 비교했어요.`}
                           </p>
                           <b>{topOption.additional_benefit_krw > 0 ? `3개월 ${won(topOption.additional_benefit_krw)} 더 받을 수 있어요` : "현재 카드 조합 유지 권장"}</b>
                         </div>
@@ -236,9 +217,7 @@ function CardCatalogContent() {
                         <div>
                           <strong>{cardNames.get(option.card_code) ?? option.card_code}</strong>
                           <small>
-                            {strategy === "ADD_ON"
-                              ? "서브 카드로 추가"
-                              : `${option.replaces_card?.display_name ?? "현재 사용 카드"} → ${cardNames.get(option.card_code) ?? option.card_code}`}
+                            {`${option.replaces_card?.display_name ?? "현재 사용 카드"} → ${cardNames.get(option.card_code) ?? option.card_code}`}
                           </small>
                         </div>
                         <aside>

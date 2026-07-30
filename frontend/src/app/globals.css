@@ -7166,34 +7166,6 @@ a {
   letter-spacing: -0.05em;
 }
 
-.catalogStrategyTabs {
-  display: flex;
-  padding: 3px;
-  gap: 2px;
-  border-radius: 11px;
-  background: #f0efeb;
-}
-
-.catalogStrategyTabs button {
-  display: inline-flex;
-  min-height: 32px;
-  padding: 0 8px;
-  align-items: center;
-  gap: 3px;
-  border: 0;
-  border-radius: 8px;
-  color: var(--kb-gray);
-  background: transparent;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.catalogStrategyTabs button[aria-selected="true"] {
-  color: var(--kb-charcoal);
-  background: white;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 8%);
-}
-
 .catalogRecommendationOptions {
   display: grid;
   margin-top: 15px;

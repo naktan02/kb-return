@@ -598,7 +598,7 @@ export function AppShell({
                 <button type="button" onClick={() => moveFromMenu("/workspace/replays")}>결제 리플레이</button>
                 <button type="button" onClick={() => moveFromMenu("/workspace/report/2026-07#cohort-comparison")}>또래·비슷한 지출 규모 비교</button>
                 <button type="button" onClick={() => moveFromMenu("/workspace/navigator")}>보유 카드·결제수단 관리</button>
-                <button type="button" onClick={() => moveFromMenu("/workspace/cards")}>카드 교체·추가 발급 추천</button>
+                <button type="button" onClick={() => moveFromMenu("/workspace/cards")}>카드 교체</button>
                 <button type="button" onClick={() => moveFromMenu("/workspace/cards?tab=catalog")}>전체 KB카드 둘러보기</button>
               </section>
 
