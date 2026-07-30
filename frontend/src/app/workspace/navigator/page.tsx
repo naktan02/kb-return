@@ -15,11 +15,23 @@ import { ErrorState, LoadingState } from "@/components/loading";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints } from "@/lib/api";
 import { compactWon, won } from "@/lib/format";
+import type { NavigatorData } from "@/lib/types";
 
-function tierName(amount: number, hasTiers: boolean, benefitCount: number) {
+type PerformanceTier = NavigatorData["cards"][number]["performance_tiers"][number];
+
+function tierOrdinal(tiers: PerformanceTier[], threshold: number) {
+  const index = tiers.findIndex((tier) => tier.threshold_krw === threshold);
+  return index >= 0 ? `${index + 1}구간` : "구간 미달성";
+}
+
+function tierName(
+  amount: number,
+  hasTiers: boolean,
+  tiers: PerformanceTier[],
+) {
   if (!hasTiers) return "실적 조건 없이";
-  if (amount > 0) return `${compactWon(amount)} 구간`;
-  return benefitCount > 0 ? "기본 혜택" : "첫 구간 준비 중";
+  if (amount > 0) return tierOrdinal(tiers, amount);
+  return "구간 미달성";
 }
 
 function benefitPreview(labels: string[]) {
@@ -82,7 +94,7 @@ export default function NavigatorPage() {
                   <>
                     <strong className="navigatorReady">
                       {featuredCard.has_performance_tiers
-                        ? "최고 구간까지 왔어요!"
+                        ? `${featuredCard.performance_tiers.length}구간까지 왔어요!`
                         : "바로 혜택을 받을 수 있어요!"}
                     </strong>
                     <h2>{featuredCard.card_name}</h2>
@@ -91,14 +103,21 @@ export default function NavigatorPage() {
                   <>
                     <strong>{won(featuredCard.remaining_to_tier_krw)}</strong>
                     <h2>
-                      {compactWon(featuredCard.next_tier_spend_krw)} 구간까지
-                      조금만 더 이용해 볼까요?
+                      {tierOrdinal(
+                        featuredCard.performance_tiers,
+                        featuredCard.next_tier_spend_krw,
+                      )}
+                      까지 조금만 더 이용해 볼까요?
                     </h2>
                   </>
                 )}
                 {featuredCard.next_tier_benefit_labels.length > 0 ? (
                   <p>
-                    다음 구간에서{" "}
+                    {tierOrdinal(
+                      featuredCard.performance_tiers,
+                      featuredCard.next_tier_spend_krw ?? 0,
+                    )}
+                    에서{" "}
                     {benefitPreview(featuredCard.next_tier_benefit_labels)} 혜택을
                     받을 수 있어요.
                   </p>
@@ -128,7 +147,7 @@ export default function NavigatorPage() {
                   {tierName(
                     featuredCard.projected_tier_spend_krw,
                     featuredCard.has_performance_tiers,
-                    featuredCard.projected_benefit_labels.length,
+                    featuredCard.performance_tiers,
                   )}
                 </small>
               </div>
@@ -146,7 +165,6 @@ export default function NavigatorPage() {
               <span>내 카드 둘러보기</span>
               <h2>카드는 어디까지 왔을까요?</h2>
             </div>
-            <p>조금만 더 이용하면 되는 카드부터 함께 볼까요?</p>
           </div>
 
           <div className="navigatorCardList">
@@ -180,12 +198,19 @@ export default function NavigatorPage() {
                       <>
                         <span>다음 달 예상</span>
                         <strong className="performanceComplete">
-                          <CircleCheck size={15} /> 최고 구간
+                          <CircleCheck size={15} />{" "}
+                          {card.performance_tiers.length}구간 달성
                         </strong>
                       </>
                     ) : (
                       <>
-                        <span>{compactWon(card.next_tier_spend_krw)} 구간까지</span>
+                        <span>
+                          {tierOrdinal(
+                            card.performance_tiers,
+                            card.next_tier_spend_krw,
+                          )}
+                          까지
+                        </span>
                         <strong>{won(card.remaining_to_tier_krw)} 남았어요</strong>
                       </>
                     )}
@@ -200,7 +225,7 @@ export default function NavigatorPage() {
                       {tierName(
                         card.current_benefit_tier_spend_krw,
                         card.has_performance_tiers,
-                        card.current_benefit_labels.length,
+                        card.performance_tiers,
                       )}
                     </strong>
                   </div>
@@ -211,7 +236,7 @@ export default function NavigatorPage() {
                       {tierName(
                         card.projected_tier_spend_krw,
                         card.has_performance_tiers,
-                        card.projected_benefit_labels.length,
+                        card.performance_tiers,
                       )}
                     </strong>
                   </div>
@@ -268,8 +293,9 @@ export default function NavigatorPage() {
                             <b aria-hidden="true" />
                           )}
                         </div>
-                        <strong>{compactWon(tier.threshold_krw)}</strong>
+                        <strong>{index + 1}구간</strong>
                         <span>
+                          {compactWon(tier.threshold_krw)} ·{" "}
                           {tier.next_month_status === "ACHIEVED"
                             ? "도착"
                             : tier.next_month_status === "NEXT"
@@ -285,7 +311,13 @@ export default function NavigatorPage() {
                   <div className="navigatorNextBenefit">
                     <Sparkles size={17} />
                     <div>
-                      <span>다음 구간에서 더 받을 수 있어요</span>
+                      <span>
+                        {tierOrdinal(
+                          card.performance_tiers,
+                          card.next_tier_spend_krw ?? 0,
+                        )}
+                        에서 더 받을 수 있어요
+                      </span>
                       <strong>
                         {benefitPreview(card.next_tier_benefit_labels)}
                       </strong>
@@ -309,7 +341,10 @@ export default function NavigatorPage() {
                             <small>
                               {meter.available_this_month
                                 ? `${won(meter.used_krw)} / ${won(meter.cap_krw)}`
-                                : `${compactWon(meter.minimum_previous_spend_krw)} 구간부터`}
+                                : `${tierOrdinal(
+                                    card.performance_tiers,
+                                    meter.minimum_previous_spend_krw,
+                                  )}부터`}
                             </small>
                           </div>
                           <i>

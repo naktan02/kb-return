@@ -4318,15 +4318,6 @@ a {
   line-height: 1.3;
 }
 
-.navigatorSectionHeading p {
-  max-width: 156px;
-  margin: 0 0 2px;
-  color: var(--kb-warm-gray);
-  font-size: 13px;
-  line-height: 1.45;
-  text-align: right;
-}
-
 .navigatorCardList {
   display: flex;
   flex-direction: column;
