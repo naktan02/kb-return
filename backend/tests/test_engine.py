@@ -66,6 +66,26 @@ def test_performance_and_cap_are_applied() -> None:
     assert any(trace.reason == "전월 이용실적 미달" for trace in no_performance.traces)
 
 
+def test_rank_applies_monthly_cap_to_each_card_separately() -> None:
+    results = BenefitEngine(get_catalog()).rank(
+        cafe_transaction(),
+        cap_used_by_card_rule={"KB-NORI2-KBPAY": {"nori2-cafe": 3_000}},
+    )
+    nori2 = next(item for item in results if item.card_code == "KB-NORI2-KBPAY")
+
+    assert nori2.expected_benefit_krw == 0
+
+
+def test_rank_uses_card_specific_previous_month_spend() -> None:
+    results = BenefitEngine(get_catalog()).rank(
+        cafe_transaction(),
+        previous_month_spend_by_card={"KB-NORI2-KBPAY": 100_000},
+    )
+    nori2 = next(item for item in results if item.card_code == "KB-NORI2-KBPAY")
+
+    assert nori2.expected_benefit_krw == 0
+
+
 def test_nori2_kbpay_addon_stacks_with_primary_benefit() -> None:
     result = BenefitEngine(get_catalog()).evaluate_card(
         get_catalog().by_code["KB-NORI2-KBPAY"],

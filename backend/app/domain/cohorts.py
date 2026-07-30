@@ -19,7 +19,7 @@ PUBLIC_SOURCE_LEDGER = (
         "id": "GYEONGGI_CARD_CONSUMPTION_20250806",
         "label": "경기도 카드 소비 데이터",
         "url": "https://www.data.go.kr/data/15128475/fileData.do",
-        "use": "성별·연령별·업종별 카드 매출금액과 건수 비중",
+        "use": "연령·업종별 카드 매출금액과 건수 비중",
         "checked_at": "2026-07-29",
         "published_row_count": VERIFIED_OFFICIAL_OBSERVATION_COUNT,
         "observation_unit": "집계행",
@@ -28,7 +28,7 @@ PUBLIC_SOURCE_LEDGER = (
         "id": "INCHEON_FINANCIAL_STATISTICS_API",
         "label": "인천광역시 금융통계데이터",
         "url": "https://www.data.go.kr/data/15108981/openapi.do",
-        "use": "성별·연령별 신용·체크카드 월 소비 구조 교차확인",
+        "use": "연령별 신용·체크카드 월 지출 구조 교차확인",
         "checked_at": "2026-07-29",
         "published_row_count": None,
         "observation_unit": "공식 API 집계값",
@@ -75,12 +75,34 @@ AGE_SIMULATION_OUTPUTS = {
     "50대": 51,
 }
 
-GENDER_SIMULATION_OUTPUTS = {
-    "여성": 56,
-    "남성": 52,
-}
-
 ALL_SIMULATION_OUTPUT = 54
+
+
+def _spend_benchmark(monthly_spend_krw: int) -> PublicBenchmark:
+    """월 소비 금액을 넓은 구간으로만 묶어 개인 지출액을 노출하지 않는다."""
+
+    shared_sources = (
+        "GYEONGGI_CARD_CONSUMPTION_20250806",
+        "INCHEON_FINANCIAL_STATISTICS_API",
+        "CREFIA_MONTHLY_CARD_USAGE",
+        "BOK_PAYMENT_REPORT_2025",
+    )
+    if monthly_spend_krw < 500_000:
+        label, midpoint = "월 50만원 미만 지출 그룹", 51
+    elif monthly_spend_krw < 800_000:
+        label, midpoint = "월 50만~79만원 지출 그룹", 54
+    elif monthly_spend_krw < 1_200_000:
+        label, midpoint = "월 80만~119만원 지출 그룹", 57
+    else:
+        label, midpoint = "월 120만원 이상 지출 그룹", 55
+    return PublicBenchmark(
+        code="SAME_SPEND",
+        label=label,
+        source_available=True,
+        simulated_capture_midpoint=midpoint,
+        spread=9,
+        source_ids=shared_sources,
+    )
 
 
 def _top_percent(capture_rate: int, benchmark: PublicBenchmark) -> int:
@@ -134,11 +156,14 @@ def _result(capture_rate: int, benchmark: PublicBenchmark) -> dict:
     }
 
 
-def build_benefit_cohorts(age_band: str, gender: str, capture_rate: int) -> list[dict]:
-    """연령대·성별·전체의 세 비교 그룹을 동일 계산 기준으로 만든다."""
+def build_benefit_cohorts(
+    age_band: str,
+    capture_rate: int,
+    monthly_spend_krw: int = 500_000,
+) -> list[dict]:
+    """비슷한 지출 규모·연령대·전체 그룹을 동일 계산 기준으로 만든다."""
 
     age_midpoint = AGE_SIMULATION_OUTPUTS.get(age_band)
-    gender_midpoint = GENDER_SIMULATION_OUTPUTS.get(gender)
     all_midpoint = ALL_SIMULATION_OUTPUT
     shared_sources = (
         "GYEONGGI_CARD_CONSUMPTION_20250806",
@@ -147,20 +172,13 @@ def build_benefit_cohorts(age_band: str, gender: str, capture_rate: int) -> list
         "BOK_PAYMENT_REPORT_2025",
     )
     benchmarks = (
+        _spend_benchmark(monthly_spend_krw),
         PublicBenchmark(
             code="SAME_AGE",
             label=f"{age_band} 그룹",
             source_available=age_midpoint is not None,
             simulated_capture_midpoint=age_midpoint or 54,
             spread=9,
-            source_ids=shared_sources,
-        ),
-        PublicBenchmark(
-            code="SAME_GENDER",
-            label=f"{gender} 그룹",
-            source_available=gender_midpoint is not None,
-            simulated_capture_midpoint=gender_midpoint or 54,
-            spread=10,
             source_ids=shared_sources,
         ),
         PublicBenchmark(

@@ -336,6 +336,7 @@ def build_synthetic_event(
     occurred_at: datetime,
     activity_index: int | None = None,
     activity_override: ActivityTemplate | None = None,
+    instrument_index: int | None = None,
 ) -> PaymentEventIn:
     """선택된 활동을 실제 수신 API와 동일한 결제 이벤트 계약으로 만든다.
 
@@ -351,7 +352,14 @@ def build_synthetic_event(
     ):
         raise ValueError("activity_index is outside the approved scenario activity set")
     activity = activity_override or scenario.activities[selected_index]
-    instrument = scenario.instruments[sequence % len(scenario.instruments)]
+    selected_instrument_index = (
+        sequence % len(scenario.instruments)
+        if instrument_index is None
+        else instrument_index
+    )
+    if selected_instrument_index < 0 or selected_instrument_index >= len(scenario.instruments):
+        raise ValueError("instrument_index is outside the approved scenario instrument set")
+    instrument = scenario.instruments[selected_instrument_index]
     amount_index = (sequence // len(scenario.activities)) % len(activity.amounts_krw)
     amount_krw = activity.amounts_krw[amount_index]
     reward_bps = activity.kb_reward_bps if instrument.is_kb else activity.other_reward_bps
