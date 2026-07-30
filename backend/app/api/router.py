@@ -73,7 +73,10 @@ from app.services.portfolio_simulation import (
     simulate_kb_card_options,
     simulate_owned_portfolio,
 )
-from app.services.synthetic_activity import public_scenarios
+from app.services.synthetic_activity import (
+    SYNTHETIC_DATASET_VERSION,
+    public_scenarios,
+)
 
 router = APIRouter()
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
@@ -86,6 +89,12 @@ def request_id_of(request: Request) -> str:
     """미들웨어가 만든 요청 ID를 사용하고, 단위 호출 환경에서만 새 값을 만든다."""
 
     return str(getattr(request.state, "request_id", uuid4()))
+
+
+def _as_utc(value: datetime) -> datetime:
+    """SQLite가 시간대 없이 돌려준 테스트 시각도 UTC 원장값으로 복원한다."""
+
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
 def transaction_card_view(transaction: PaymentTransactionEvent) -> dict:
@@ -139,6 +148,7 @@ async def demo_session(
     return DemoSessionResponse(
         access_token=token,
         expires_at=expires_at,
+        dataset_version=SYNTHETIC_DATASET_VERSION,
         user={
             "id": str(created.user_id),
             "name": created.display_name,
@@ -200,7 +210,7 @@ async def replays(
     rows = await get_replay_rows(session, user_id)
     available_months = sorted(
         {
-            transaction.occurred_at.astimezone(KOREA_TIMEZONE).strftime("%Y-%m")
+            _as_utc(transaction.occurred_at).astimezone(KOREA_TIMEZONE).strftime("%Y-%m")
             for _, transaction in rows
         },
         reverse=True,
@@ -213,7 +223,8 @@ async def replays(
     rows = [
         (run, transaction)
         for run, transaction in rows
-        if transaction.occurred_at.astimezone(KOREA_TIMEZONE).strftime("%Y-%m") == selected_month
+        if _as_utc(transaction.occurred_at).astimezone(KOREA_TIMEZONE).strftime("%Y-%m")
+        == selected_month
     ]
     demo_session = await session.scalar(
         select(DemoSession)
@@ -227,7 +238,7 @@ async def replays(
             {
                 "id": run.id,
                 "transaction_id": transaction.id,
-                "occurred_at": transaction.occurred_at,
+                "occurred_at": _as_utc(transaction.occurred_at),
                 "merchant_name": transaction.merchant_name,
                 "merchant_category": transaction.merchant_category,
                 "amount_krw": transaction.amount_krw,
@@ -248,6 +259,14 @@ async def replays(
             }
         )
     navigator_state = build_navigator_state(persona, get_catalog())
+    monthly_missed_benefit_krw = sum(int(item["missed_benefit_krw"] or 0) for item in items)
+    monthly_captured_benefit_krw = sum(int(item["actual_reward_krw"] or 0) for item in items)
+    monthly_potential_benefit_krw = monthly_captured_benefit_krw + monthly_missed_benefit_krw
+    benefit_capture_rate = (
+        round(monthly_captured_benefit_krw * 100 / monthly_potential_benefit_krw)
+        if monthly_potential_benefit_krw
+        else 0
+    )
     return {
         "selected_month": selected_month,
         "available_months": [
@@ -259,8 +278,10 @@ async def replays(
         ],
         "items": items,
         "summary": {
-            "monthly_missed_benefit_krw": sum(item["missed_benefit_krw"] or 0 for item in items),
-            "benefit_capture_rate": 68,
+            "monthly_missed_benefit_krw": monthly_missed_benefit_krw,
+            "monthly_captured_benefit_krw": monthly_captured_benefit_krw,
+            "monthly_potential_benefit_krw": monthly_potential_benefit_krw,
+            "benefit_capture_rate": benefit_capture_rate,
             "replay_count": len(items),
             "as_of": datetime.now(UTC),
         },
@@ -287,7 +308,7 @@ async def replay_detail(
         "transaction": {
             "id": transaction.id,
             "approval_id": transaction.approval_id,
-            "occurred_at": transaction.occurred_at,
+            "occurred_at": _as_utc(transaction.occurred_at),
             "merchant_name": transaction.merchant_name,
             "merchant_category": transaction.merchant_category,
             "amount_krw": transaction.amount_krw,
@@ -740,9 +761,7 @@ async def merchant_places(
                 "distance_m": distance,
                 "recommended_card": card_name,
                 "card_code": card_code,
-                "card_image_url": (
-                    product_profile.image_url if product_profile else None
-                ),
+                "card_image_url": (product_profile.image_url if product_profile else None),
                 "estimated_benefit_krw": benefit_krw,
                 "reason": reason,
             }
@@ -843,36 +862,148 @@ async def coach_plan(
     return build_coach_plan(payload)
 
 
+def _report_month_window(year_month: str) -> tuple[datetime, datetime]:
+    """YYYY-MM을 한국 시간 기준 월 시작·다음 달 시작으로 변환한다."""
+
+    try:
+        local_start = datetime.strptime(year_month, "%Y-%m").replace(tzinfo=KOREA_TIMEZONE)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="날짜는 YYYY-MM 형식으로 입력해 주세요.",
+        ) from exc
+    if local_start.month == 12:
+        local_end = local_start.replace(year=local_start.year + 1, month=1)
+    else:
+        local_end = local_start.replace(month=local_start.month + 1)
+    return local_start.astimezone(UTC), local_end.astimezone(UTC)
+
+
+async def _monthly_benefit_summary(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    month_start: datetime,
+    month_end: datetime,
+) -> dict:
+    """결제·계산 원장에서 월 지출과 혜택을 한 번만 합산한다."""
+
+    rows = (
+        await session.execute(
+            select(BenefitCalculationRun, PaymentTransactionEvent)
+            .join(
+                PaymentTransactionEvent,
+                PaymentTransactionEvent.id == BenefitCalculationRun.transaction_event_id,
+            )
+            .where(
+                BenefitCalculationRun.user_id == user_id,
+                PaymentTransactionEvent.event_type == "APPROVAL",
+                PaymentTransactionEvent.occurred_at >= month_start,
+                PaymentTransactionEvent.occurred_at < month_end,
+            )
+            .order_by(PaymentTransactionEvent.occurred_at)
+        )
+    ).all()
+    category_totals: dict[str, dict[str, int | str]] = {}
+    captured_benefit_krw = 0
+    missed_benefit_krw = 0
+    spend_krw = 0
+    for run, transaction in rows:
+        captured = max(0, int(transaction.actual_reward_krw or 0))
+        missed = max(0, int(run.top_missed_benefit_krw or 0))
+        _, category_label = normalize_merchant_category(
+            transaction.merchant_category,
+            transaction.merchant_name,
+        )
+        category = category_totals.setdefault(
+            transaction.merchant_category,
+            {
+                "category": category_label,
+                "captured_krw": 0,
+                "missed_krw": 0,
+            },
+        )
+        category["captured_krw"] = int(category["captured_krw"]) + captured
+        category["missed_krw"] = int(category["missed_krw"]) + missed
+        captured_benefit_krw += captured
+        missed_benefit_krw += missed
+        spend_krw += abs(int(transaction.amount_krw))
+
+    potential_benefit_krw = captured_benefit_krw + missed_benefit_krw
+    capture_rate = (
+        round(captured_benefit_krw * 100 / potential_benefit_krw) if potential_benefit_krw else 0
+    )
+    category_rows = sorted(
+        category_totals.values(),
+        key=lambda row: int(row["captured_krw"]) + int(row["missed_krw"]),
+        reverse=True,
+    )[:6]
+    return {
+        "transaction_count": len(rows),
+        "spend_krw": spend_krw,
+        "captured_benefit_krw": captured_benefit_krw,
+        "missed_benefit_krw": missed_benefit_krw,
+        "potential_benefit_krw": potential_benefit_krw,
+        "capture_rate": capture_rate,
+        "category_rows": category_rows,
+    }
+
+
 @router.get("/user/reports/monthly/{year_month}")
 async def monthly_report(
     year_month: str,
     user_id: UUID = Depends(current_user_id),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    if len(year_month) != 7 or year_month[4] != "-":
-        raise HTTPException(status_code=422, detail="날짜는 YYYY-MM 형식으로 입력해 주세요.")
+    month_start, month_end = _report_month_window(year_month)
+    local_start = month_start.astimezone(KOREA_TIMEZONE)
+    if local_start.month == 1:
+        previous_local_start = local_start.replace(
+            year=local_start.year - 1,
+            month=12,
+        )
+    else:
+        previous_local_start = local_start.replace(month=local_start.month - 1)
+    previous_month_start = previous_local_start.astimezone(UTC)
     demo_session = await session.scalar(
         select(DemoSession)
         .where(DemoSession.user_id == user_id)
         .order_by(DemoSession.created_at.desc())
     )
     persona = demo_session.persona if demo_session else {}
-    capture_rate = int(persona.get("benefit_capture_rate", 68))
-    previous_month_capture_rate = max(0, capture_rate - 16)
-    potential_benefit_krw = 71_300
-    captured_benefit_krw = round(potential_benefit_krw * capture_rate / 100)
-    missed_benefit_krw = potential_benefit_krw - captured_benefit_krw
+    summary = await _monthly_benefit_summary(
+        session,
+        user_id=user_id,
+        month_start=month_start,
+        month_end=month_end,
+    )
+    previous_summary = await _monthly_benefit_summary(
+        session,
+        user_id=user_id,
+        month_start=previous_month_start,
+        month_end=month_start,
+    )
+    capture_rate = int(summary["capture_rate"])
+    previous_month_capture_rate = int(previous_summary["capture_rate"])
     cohorts = build_benefit_cohorts(
         str(persona.get("age_band", "20대")),
         capture_rate,
-        int(persona.get("previous_month_spend_krw", 500_000)),
+        int(summary["spend_krw"]),
     )
     primary_cohort = next(item for item in cohorts if item["available"])
+    capture_rate_change = abs(capture_rate - previous_month_capture_rate)
+    character_message = (
+        f"지난달보다 혜택을 {capture_rate_change}%p 더 잘 챙겼어요!"
+        if capture_rate >= previous_month_capture_rate
+        else f"지난달보다 혜택을 {capture_rate_change}%p 덜 챙겼어요. 다음 결제부터 함께 확인해요!"
+    )
     return {
         "year_month": year_month,
-        "captured_benefit_krw": captured_benefit_krw,
-        "missed_benefit_krw": missed_benefit_krw,
-        "potential_benefit_krw": potential_benefit_krw,
+        "transaction_count": summary["transaction_count"],
+        "spend_krw": summary["spend_krw"],
+        "captured_benefit_krw": summary["captured_benefit_krw"],
+        "missed_benefit_krw": summary["missed_benefit_krw"],
+        "potential_benefit_krw": summary["potential_benefit_krw"],
         "capture_rate": capture_rate,
         "previous_month_capture_rate": previous_month_capture_rate,
         "cohort": {
@@ -882,25 +1013,15 @@ async def monthly_report(
         },
         "cohorts": cohorts,
         "cohort_metric": "BENEFIT_CAPTURE_RATE",
-        "cohort_notice": (
-            "공식 소비 통계를 참고해 비슷한 소비 그룹에서의 예상 위치를 보여드려요."
-        ),
+        "cohort_notice": ("공식 소비 통계를 참고해 비슷한 소비 그룹에서의 예상 위치를 보여드려요."),
         "cohort_sources": list(PUBLIC_SOURCE_LEDGER),
         "character": {
             "name": "스타프렌즈 코치",
             "mood": "PROUD" if capture_rate >= 60 else "ENCOURAGING",
-            "message": (
-                f"지난달보다 혜택을 "
-                f"{capture_rate - previous_month_capture_rate}%p 더 잘 챙겼어요!"
-            ),
+            "message": character_message,
             "unlocked_item": "옐로 러닝 재킷",
         },
-        "category_rows": [
-            {"category": "교통", "captured_krw": 16400, "missed_krw": 1800},
-            {"category": "카페", "captured_krw": 8300, "missed_krw": 6200},
-            {"category": "쇼핑", "captured_krw": 15200, "missed_krw": 8800},
-            {"category": "구독", "captured_krw": 8800, "missed_krw": 5800},
-        ],
+        "category_rows": summary["category_rows"],
         "privacy": "내 정보는 다른 사람에게 보이지 않아요.",
     }
 
@@ -912,9 +1033,7 @@ async def monthly_report(
 async def cards(user_id: UUID = Depends(current_user_id)) -> dict:
     _ = user_id
     return {
-        "items": [
-            product.public_view() for product in get_product_catalog().products
-        ],
+        "items": [product.public_view() for product in get_product_catalog().products],
     }
 
 
@@ -951,8 +1070,7 @@ async def card_detail(
             )
             .join(
                 PaymentTransactionEvent,
-                PaymentTransactionEvent.id
-                == BenefitCalculationRun.transaction_event_id,
+                PaymentTransactionEvent.id == BenefitCalculationRun.transaction_event_id,
             )
             .where(
                 BenefitCalculationRun.user_id == user_id,
@@ -985,23 +1103,15 @@ async def card_detail(
             # 표시용 손익분기점도 원 단위 정수로만 계산한다. 연회비를 최근 거래의
             # 혜택률로 나눈 뒤 월평균으로 환산하고, 사용자가 이해하기 쉬운 천원
             # 단위로 올림한다.
-            break_even_numerator = card.annual_fee_krw * abs(
-                transaction.amount_krw
-            )
-            break_even_denominator = (
-                max(1, entry.expected_benefit_krw) * 12
-            )
+            break_even_numerator = card.annual_fee_krw * abs(transaction.amount_krw)
+            break_even_denominator = max(1, entry.expected_benefit_krw) * 12
             raw_monthly_spend = (
                 break_even_numerator + break_even_denominator - 1
             ) // break_even_denominator
-            monthly_spend = (
-                raw_monthly_spend + 999
-            ) // 1_000 * 1_000
+            monthly_spend = (raw_monthly_spend + 999) // 1_000 * 1_000
             break_even = {
                 "monthly_spend_krw": monthly_spend,
-                "months_to_fee_recovery": (
-                    card.annual_fee_krw + monthly_benefit - 1
-                )
+                "months_to_fee_recovery": (card.annual_fee_krw + monthly_benefit - 1)
                 // monthly_benefit,
                 "message": (
                     f"비슷한 소비가 이어지면 월 {monthly_spend:,}원부터 "

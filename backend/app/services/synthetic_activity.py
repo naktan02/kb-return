@@ -1,19 +1,21 @@
-"""네 가지 합성 고객의 생활 패턴에 따라 지속적인 결제 이벤트를 만든다.
+"""네 가지 합성 고객의 월간 생활 패턴을 결제 이벤트로 만든다.
 
-활동 후보·금액·카드·가맹점은 검수된 시나리오 안에서만 선택한다. AI는 후보 순서를
-정할 수 있지만 원장에 없는 소비를 만들어낼 수 없으며, 생성 이벤트는
-``SYNTHETIC_ACTIVITY_BOT`` 출처로 명확히 구분한다.
+각 프로필은 매월 1일부터 말일까지 하루 한 건의 대표 소비 일정을 가진다. 현재
+월에는 한국 시간의 현재 시각까지 도래한 일정만 원장에 반영한다. 날짜로 고정한
+업무키를 사용하므로 워커 재시작이나 반복 실행이 거래·혜택을 불리지 않는다.
 """
 
 from __future__ import annotations
 
+import hashlib
+from calendar import monthrange
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 import structlog
-from sqlalchemy import func, select
+from sqlalchemy import select, text
 
 from app.core.config import Settings, get_settings
 from app.domain.catalog import get_catalog
@@ -23,10 +25,11 @@ from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
 from app.services.calculations import ingest_and_calculate, payload_digest
 from app.services.cardpicker_merchants import nearby_cardpicker_places
-from app.services.llm_gateway import choose_synthetic_activity
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
+SYNTHETIC_DATASET_VERSION = "2026-07-31.2"
+KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
 @dataclass(frozen=True)
@@ -101,7 +104,19 @@ class SyntheticScenario:
             ],
             "synthetic": True,
             "synthetic_activity_enabled": True,
+            "synthetic_dataset_version": SYNTHETIC_DATASET_VERSION,
         }
+
+
+@dataclass(frozen=True)
+class MonthlyActivityPattern:
+    """프로필별 평일·주말 소비 순서와 정기 결제일을 정의한다."""
+
+    weekday_activity_indices: tuple[int, ...]
+    weekend_activity_indices: tuple[int, ...]
+    weekday_times: tuple[tuple[int, int], ...]
+    weekend_times: tuple[tuple[int, int], ...]
+    recurring_activities: tuple[tuple[int, int], ...]
 
 
 def comparison_instrument(code: str) -> CardInstrument:
@@ -149,6 +164,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             kb_instrument("KB-NORI2-KBPAY", "노리2 체크카드(KB Pay)", "KB_PAY"),
             comparison_instrument("SAMSUNG_TAPTAP"),
             kb_instrument("KB-MY-WISH", "My WE:SH 카드", "KB_PAY"),
+            kb_instrument("KB-KPASS-CHECK", "K-패스 체크카드"),
+            kb_instrument("KB-NORI2-PLAY", "노리2 체크카드(Play)"),
         ),
         activities=(
             ActivityTemplate("스타벅스 강남R점", "cafe", "5814", (20_000, 12_800), 1000, 0),
@@ -182,6 +199,7 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             kb_instrument("KB-WISH-TOGETHER", "WE:SH Together 카드"),
             comparison_instrument("SAMSUNG_ID_ON"),
             kb_instrument("KB-GOODDAY", "굿데이카드"),
+            kb_instrument("KB-EASY-ON", "Easy on카드"),
         ),
         activities=(
             ActivityTemplate("이마트 마포점", "grocery", "5411", (128_300, 76_400), 1000, 100),
@@ -215,6 +233,8 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             kb_instrument("KB-WISH-TRAVEL", "WE:SH Travel 카드"),
             comparison_instrument("SHINHAN_PLY"),
             kb_instrument("KB-TRAVELERS-SPECIAL", "트래블러스 체크카드"),
+            kb_instrument("KB-NEED-GLOBAL", "NEED Global 카드"),
+            kb_instrument("KB-SKYPASS-PLATINUM", "스카이패스 KB국민 플래티늄카드"),
         ),
         activities=(
             ActivityTemplate(
@@ -250,6 +270,7 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             kb_instrument("KB-OUR-NEIGHBORHOOD", "우리동네 체크카드"),
             comparison_instrument("SAMSUNG_ID_ALL"),
             kb_instrument("KB-GOODDAY", "굿데이카드"),
+            kb_instrument("KB-BIZ-PRIME", "Biz Prime 카드"),
         ),
         activities=(
             ActivityTemplate("연세우리내과", "healthcare", "8011", (56_000, 34_500), 300, 0),
@@ -263,6 +284,40 @@ SCENARIOS: dict[str, SyntheticScenario] = {
             ActivityTemplate("메세나폴리스 약국", "healthcare", "5912", (18_400, 37_000), 300, 0),
             ActivityTemplate("월드컵시장 반찬가게", "local", "5499", (32_000, 46_000), 300, 0),
         ),
+    ),
+}
+
+# 하루 한 건의 대표 소비가 같은 업종만 반복되지 않도록 프로필별 생활 리듬을
+# 분리한다. recurring_activities는 (결제일, activity index)이며 통신·구독·교육,
+# 여행처럼 매일 발생하지 않는 거래를 해당 날짜에만 배치한다.
+MONTHLY_ACTIVITY_PATTERNS: dict[str, MonthlyActivityPattern] = {
+    "young_professional": MonthlyActivityPattern(
+        weekday_activity_indices=(0, 3, 9, 4, 0, 6, 2),
+        weekend_activity_indices=(7, 8, 4, 1, 9),
+        weekday_times=((8, 12), (12, 24), (18, 42), (20, 18)),
+        weekend_times=((10, 48), (14, 26), (19, 34)),
+        recurring_activities=((5, 5), (12, 1), (19, 7), (26, 8)),
+    ),
+    "family_manager": MonthlyActivityPattern(
+        weekday_activity_indices=(4, 1, 9, 0, 6, 4, 1),
+        weekend_activity_indices=(0, 3, 8, 9, 6),
+        weekday_times=((7, 36), (12, 16), (18, 28), (20, 6)),
+        weekend_times=((9, 42), (13, 18), (18, 12)),
+        recurring_activities=((3, 5), (8, 2), (17, 7), (24, 2)),
+    ),
+    "global_nomad": MonthlyActivityPattern(
+        weekday_activity_indices=(9, 1, 3, 7, 9, 8, 4),
+        weekend_activity_indices=(4, 9, 6, 1, 3),
+        weekday_times=((7, 18), (11, 54), (18, 8), (21, 12)),
+        weekend_times=((8, 36), (13, 42), (20, 24)),
+        recurring_activities=((2, 2), (7, 7), (14, 5), (15, 0)),
+    ),
+    "active_local": MonthlyActivityPattern(
+        weekday_activity_indices=(1, 5, 6, 2, 9, 3, 1),
+        weekend_activity_indices=(7, 2, 5, 9, 3),
+        weekday_times=((6, 54), (11, 38), (16, 24), (19, 8)),
+        weekend_times=((8, 18), (12, 46), (17, 32)),
+        recurring_activities=((4, 3), (10, 0), (18, 4), (25, 8)),
     ),
 }
 
@@ -327,6 +382,135 @@ def public_scenarios() -> list[dict]:
     ]
 
 
+def _stable_number(*parts: object) -> int:
+    """프로세스가 바뀌어도 같은 입력에 같은 정수를 돌려준다."""
+
+    source = "|".join(str(part) for part in parts).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(source).digest()[:8], "big")
+
+
+def _round_to_hundred(value: int) -> int:
+    """원 단위 계산 뒤 합성 결제 표시금액을 100원 단위로 반올림한다."""
+
+    return max(1_000, ((value + 50) // 100) * 100)
+
+
+def _monthly_target_krw(scenario: SyntheticScenario, year: int, month: int) -> int:
+    """프로필 기준액에 작은 계절 변동만 더한 월 결제 상한을 만든다."""
+
+    variation_percent = 96 + _stable_number(scenario.code, year, month, "target") % 9
+    return _round_to_hundred(scenario.previous_month_spend_krw * variation_percent // 100)
+
+
+def _monthly_plan_rows(
+    scenario: SyntheticScenario,
+    *,
+    year: int,
+    month: int,
+) -> list[dict]:
+    """해당 월 전체의 날짜·업종·시간·금액을 먼저 확정한다.
+
+    현재 날짜까지만 잘라 내기 전에 월말 목표금액을 계산해야 시간이 흐르는 동안
+    이미 생성한 거래 금액이 바뀌지 않는다.
+    """
+
+    pattern = MONTHLY_ACTIVITY_PATTERNS[scenario.code]
+    recurring_by_day = dict(pattern.recurring_activities)
+    rows: list[dict] = []
+    for day in range(1, monthrange(year, month)[1] + 1):
+        local_midnight = datetime(
+            year,
+            month,
+            day,
+            tzinfo=KOREA_TIMEZONE,
+        )
+        is_weekend = local_midnight.weekday() >= 5
+        activity_pool = (
+            pattern.weekend_activity_indices if is_weekend else pattern.weekday_activity_indices
+        )
+        time_pool = pattern.weekend_times if is_weekend else pattern.weekday_times
+        activity_index = recurring_by_day.get(
+            day,
+            activity_pool[
+                _stable_number(scenario.code, year, month, day, "activity") % len(activity_pool)
+            ],
+        )
+        hour, minute = time_pool[
+            _stable_number(scenario.code, year, month, day, "time") % len(time_pool)
+        ]
+        activity = scenario.activities[activity_index]
+        amount_index = _stable_number(scenario.code, year, month, day, "amount") % len(
+            activity.amounts_krw
+        )
+        rows.append(
+            {
+                "day": day,
+                "occurred_at": local_midnight.replace(hour=hour, minute=minute).astimezone(UTC),
+                "activity_index": activity_index,
+                "instrument_index": _stable_number(scenario.code, year, month, day, "instrument")
+                % len(scenario.instruments),
+                "raw_amount_krw": activity.amounts_krw[amount_index],
+            }
+        )
+
+    # 프로필별 월 결제액을 먼저 고정한 뒤 각 거래의 상대적 크기에 따라 정수로
+    # 배분한다. 마지막 보정도 한 행에만 적용해 합계가 목표액과 정확히 일치한다.
+    raw_total = sum(int(row["raw_amount_krw"]) for row in rows)
+    target = _monthly_target_krw(scenario, year, month)
+    for row in rows:
+        raw_amount = int(row["raw_amount_krw"])
+        scaled = (raw_amount * target + raw_total * 50) // (raw_total * 100) * 100
+        row["amount_krw"] = max(1_000, scaled)
+    difference = target - sum(int(row["amount_krw"]) for row in rows)
+    adjustment_row = max(rows, key=lambda row: int(row["amount_krw"]))
+    adjustment_row["amount_krw"] = int(adjustment_row["amount_krw"]) + difference
+    return rows
+
+
+def build_monthly_synthetic_events(
+    scenario: SyntheticScenario,
+    *,
+    session_id: UUID,
+    user_id: UUID,
+    year: int,
+    month: int,
+    through: datetime,
+) -> list[PaymentEventIn]:
+    """월간 일정 중 ``through`` 시각까지 도래한 결제만 반환한다."""
+
+    if through.tzinfo is None:
+        raise ValueError("through must be timezone-aware")
+    events: list[PaymentEventIn] = []
+    for row in _monthly_plan_rows(scenario, year=year, month=month):
+        occurred_at = row["occurred_at"]
+        if not isinstance(occurred_at, datetime) or occurred_at > through:
+            continue
+        day = int(row["day"])
+        schedule_key = (
+            f"{SYNTHETIC_DATASET_VERSION}-{session_id.hex}-{year:04d}{month:02d}{day:02d}-01"
+        )
+        events.append(
+            build_synthetic_event(
+                scenario,
+                session_id=session_id,
+                user_id=user_id,
+                sequence=day - 1,
+                occurred_at=occurred_at,
+                activity_index=int(row["activity_index"]),
+                instrument_index=int(row["instrument_index"]),
+                event_key=schedule_key,
+                amount_krw_override=int(row["amount_krw"]),
+            )
+        )
+    return events
+
+
+def synthetic_idempotency_key(event: PaymentEventIn) -> str:
+    """수신 업무키와 같은 날짜 일정이 재처리돼도 한 건으로 수렴하게 한다."""
+
+    return f"synthetic:{event.source_event_id}"
+
+
 def build_synthetic_event(
     scenario: SyntheticScenario,
     *,
@@ -337,6 +521,8 @@ def build_synthetic_event(
     activity_index: int | None = None,
     activity_override: ActivityTemplate | None = None,
     instrument_index: int | None = None,
+    event_key: str | None = None,
+    amount_krw_override: int | None = None,
 ) -> PaymentEventIn:
     """선택된 활동을 실제 수신 API와 동일한 결제 이벤트 계약으로 만든다.
 
@@ -353,24 +539,22 @@ def build_synthetic_event(
         raise ValueError("activity_index is outside the approved scenario activity set")
     activity = activity_override or scenario.activities[selected_index]
     selected_instrument_index = (
-        sequence % len(scenario.instruments)
-        if instrument_index is None
-        else instrument_index
+        sequence % len(scenario.instruments) if instrument_index is None else instrument_index
     )
     if selected_instrument_index < 0 or selected_instrument_index >= len(scenario.instruments):
         raise ValueError("instrument_index is outside the approved scenario instrument set")
     instrument = scenario.instruments[selected_instrument_index]
     amount_index = (sequence // len(scenario.activities)) % len(activity.amounts_krw)
-    amount_krw = activity.amounts_krw[amount_index]
+    amount_krw = amount_krw_override or activity.amounts_krw[amount_index]
     reward_bps = activity.kb_reward_bps if instrument.is_kb else activity.other_reward_bps
     actual_reward_krw = amount_krw * reward_bps // 10_000
-    event_key = f"{session_id}-{sequence:06d}"
+    resolved_event_key = event_key or f"{session_id}-{sequence:06d}"
     return PaymentEventIn(
         source_system=SYNTHETIC_SOURCE_SYSTEM,
-        source_event_id=f"SYNTH-{event_key}",
+        source_event_id=f"SYNTH-{resolved_event_key}",
         event_type=EventType.APPROVAL,
         user_id=user_id,
-        approval_id=f"SYNTH-A-{event_key}",
+        approval_id=f"SYNTH-A-{resolved_event_key}",
         occurred_at=occurred_at,
         posted_at=occurred_at + timedelta(seconds=2),
         merchant_name=activity.merchant_name,
@@ -389,12 +573,14 @@ async def generate_synthetic_activity_once(
     *,
     now: datetime | None = None,
 ) -> int:
-    """활성 합성 세션별로 필요한 다음 결제를 최대 한 건 생성한다."""
+    """활성 세션의 오늘 일정 중 아직 없는 결제만 원장에 반영한다."""
 
     active_settings = settings or get_settings()
     if not active_settings.synthetic_activity_enabled:
         return 0
     current_time = now or datetime.now(UTC)
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=UTC)
     generated = 0
     async with SessionLocal() as session:
         sessions = (
@@ -406,126 +592,115 @@ async def generate_synthetic_activity_once(
             )
         ).all()
         for demo_session in sessions:
-            last_created_at = await session.scalar(
-                select(func.max(PaymentTransactionEvent.created_at)).where(
-                    PaymentTransactionEvent.user_id == demo_session.user_id,
-                    PaymentTransactionEvent.source_system == SYNTHETIC_SOURCE_SYSTEM,
-                )
-            )
-            if last_created_at is not None and last_created_at.tzinfo is None:
-                last_created_at = last_created_at.replace(tzinfo=UTC)
-            if last_created_at is not None and current_time - last_created_at < timedelta(
-                seconds=active_settings.synthetic_activity_interval_seconds
-            ):
+            if demo_session.persona.get("synthetic_dataset_version") != SYNTHETIC_DATASET_VERSION:
+                # 과거 버전의 반복 생성 세션은 만료될 때까지 조회만 허용한다.
+                # 새 월간 일정과 섞으면 합계가 다시 부풀 수 있으므로 생성 대상에서 뺀다.
                 continue
-            sequence = int(
-                await session.scalar(
-                    select(func.count())
-                    .select_from(PaymentTransactionEvent)
-                    .where(
-                        PaymentTransactionEvent.user_id == demo_session.user_id,
-                        PaymentTransactionEvent.source_system == SYNTHETIC_SOURCE_SYSTEM,
-                    )
-                )
-                or 0
-            )
             scenario = get_scenario(demo_session.persona.get("scenario_code"))
+            local_now = current_time.astimezone(KOREA_TIMEZONE)
+            scheduled_events = build_monthly_synthetic_events(
+                scenario,
+                session_id=demo_session.id,
+                user_id=demo_session.user_id,
+                year=local_now.year,
+                month=local_now.month,
+                through=current_time,
+            )
+            if session.bind is not None and session.bind.dialect.name == "postgresql":
+                await session.execute(
+                    text("SELECT set_config('app.current_user_id', :user_id, true)"),
+                    {"user_id": str(demo_session.user_id)},
+                )
+            existing_source_ids = set(
+                (
+                    await session.scalars(
+                        select(PaymentTransactionEvent.source_event_id).where(
+                            PaymentTransactionEvent.user_id == demo_session.user_id,
+                            PaymentTransactionEvent.source_system == SYNTHETIC_SOURCE_SYSTEM,
+                            PaymentTransactionEvent.source_event_id.in_(
+                                [event.source_event_id for event in scheduled_events]
+                            ),
+                        )
+                    )
+                ).all()
+            )
+            missing_events = [
+                event
+                for event in scheduled_events
+                if event.source_event_id not in existing_source_ids
+            ]
+            if not missing_events:
+                continue
+
+            # 오늘 새로 도래한 일정은 같은 업종의 CardPicker 가맹점이 있으면 실제
+            # 가맹점 원장 이름을 사용한다. 날짜·업종·금액·카드는 일정 원장을 유지한다.
             cardpicker_places = await nearby_cardpicker_places(
                 active_settings,
                 lat=scenario.home_lat,
                 lng=scenario.home_lng,
                 radius_m=5_000,
             )
-            dynamic_activities = [
-                activity
-                for activity in (
-                    _merchant_activity(place) for place in cardpicker_places[:24]
+            activities_by_category: dict[str, list[ActivityTemplate]] = {}
+            for place in cardpicker_places[:50]:
+                activity = _merchant_activity(place)
+                if activity is not None:
+                    activities_by_category.setdefault(activity.category, []).append(activity)
+
+            for event in missing_events:
+                merchant_reference = "CURATED_ACTIVITY"
+                dynamic_candidates = activities_by_category.get(event.merchant_category, [])
+                if dynamic_candidates:
+                    dynamic_activity = dynamic_candidates[
+                        _stable_number(event.source_event_id, "merchant") % len(dynamic_candidates)
+                    ]
+                    event = event.model_copy(
+                        update={
+                            "merchant_name": dynamic_activity.merchant_name,
+                            "mcc": dynamic_activity.mcc,
+                        }
+                    )
+                    merchant_reference = "CARDPICKER_MERCHANT_LEDGER"
+
+                _, run, _, duplicated = await ingest_and_calculate(
+                    session,
+                    event,
+                    idempotency_key=synthetic_idempotency_key(event),
+                    catalog=get_catalog(),
+                    request_id=f"synthetic-schedule:{event.source_event_id}",
+                    previous_month_spend_krw=scenario.previous_month_spend_krw,
                 )
-                if activity is not None
-            ]
-            activity_candidates = [*scenario.activities, *dynamic_activities]
-            # AI가 반환하는 것은 activities 안의 인덱스뿐이다. 아래에서 다시 배열을
-            # 조회하므로 모델이 임의 금액이나 카드명을 넣어도 원장에 반영되지 않는다.
-            decision = await choose_synthetic_activity(
-                active_settings,
-                persona={
+                schedule_details = {
                     "scenario_code": scenario.code,
-                    "age_band": scenario.age_band,
-                    "gender": scenario.gender,
-                    "job": scenario.job,
-                    "preferences": list(scenario.preferences),
-                    "lifestyle_summary": scenario.lifestyle_summary,
-                },
-                activities=[
-                    {
-                        "activity_index": index,
-                        "merchant_name": activity.merchant_name,
-                        "category": activity.category,
-                    }
-                    for index, activity in enumerate(activity_candidates)
-                ],
-                sequence=sequence,
-                hour_kst=current_time.astimezone(ZoneInfo("Asia/Seoul")).hour,
-            )
-            event = build_synthetic_event(
-                scenario,
-                session_id=demo_session.id,
-                user_id=demo_session.user_id,
-                sequence=sequence,
-                occurred_at=current_time,
-                activity_index=(
-                    decision.activity_index
-                    if decision.activity_index < len(scenario.activities)
-                    else None
-                ),
-                activity_override=(
-                    activity_candidates[decision.activity_index]
-                    if decision.activity_index >= len(scenario.activities)
-                    else None
-                ),
-            )
-            _, run, _, duplicated = await ingest_and_calculate(
-                session,
-                event,
-                idempotency_key=f"synthetic:{demo_session.id}:{sequence}",
-                catalog=get_catalog(),
-                request_id=f"synthetic-bot:{event.source_event_id}",
-                previous_month_spend_krw=scenario.previous_month_spend_krw,
-            )
-            decision_details = {
-                "scenario_code": scenario.code,
-                "activity_index": decision.activity_index,
-                "decision_source": decision.source,
-                "confidence": decision.confidence,
-                "rationale_code": decision.rationale_code,
-                "model": decision.model,
-                "prompt_version": decision.prompt_version,
-                "schema_version": decision.schema_version,
-                "merchant_reference": (
-                    "CARDPICKER_MERCHANT_LEDGER"
-                    if decision.activity_index >= len(scenario.activities)
-                    else "CURATED_ACTIVITY"
-                ),
-                "source_event_id": event.source_event_id,
-                "duplicated": duplicated,
-            }
-            previous_hash = "0" * 64
-            session.add(
-                AuditEvent(
-                    actor_type="SYSTEM",
-                    actor_id="SYNTHETIC_AI_BOT",
-                    action="SYNTHETIC_ACTIVITY_SELECTED",
-                    target_type="BENEFIT_CALCULATION_RUN",
-                    target_id=str(run.id),
-                    request_id=f"synthetic-bot:{event.source_event_id}",
-                    previous_hash=previous_hash,
-                    event_hash=payload_digest({"previous_hash": previous_hash, **decision_details}),
-                    deployment_version=active_settings.app_version,
-                    details=decision_details,
+                    "dataset_version": SYNTHETIC_DATASET_VERSION,
+                    "scheduled_at": event.occurred_at.isoformat(),
+                    "merchant_category": event.merchant_category,
+                    "merchant_reference": merchant_reference,
+                    "source_event_id": event.source_event_id,
+                    "duplicated": duplicated,
+                }
+                previous_hash = "0" * 64
+                session.add(
+                    AuditEvent(
+                        actor_type="SYSTEM",
+                        actor_id="SYNTHETIC_SCHEDULE_BOT",
+                        action="SYNTHETIC_ACTIVITY_MATERIALIZED",
+                        target_type="BENEFIT_CALCULATION_RUN",
+                        target_id=str(run.id),
+                        request_id=f"synthetic-schedule:{event.source_event_id}",
+                        previous_hash=previous_hash,
+                        event_hash=payload_digest(
+                            {"previous_hash": previous_hash, **schedule_details}
+                        ),
+                        deployment_version=active_settings.app_version,
+                        details=schedule_details,
+                    )
                 )
-            )
-            await session.commit()
-            generated += 1
+                await session.commit()
+                generated += int(not duplicated)
     if generated:
-        logger.info("synthetic_activity_generated", session_count=generated)
+        logger.info(
+            "synthetic_activity_materialized",
+            event_count=generated,
+            dataset_version=SYNTHETIC_DATASET_VERSION,
+        )
     return generated

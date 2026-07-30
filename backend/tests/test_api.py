@@ -6,6 +6,7 @@ import hashlib
 import hmac
 import json
 import time
+from calendar import monthrange
 from uuid import uuid4
 
 import httpx
@@ -29,28 +30,58 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     demo = await client.post("/api/v1/demo/session")
     assert demo.status_code == 201
     payload = demo.json()
+    assert payload["dataset_version"] == payload["user"]["synthetic_dataset_version"]
     headers = {"Authorization": f"Bearer {payload['access_token']}"}
 
     replay_list = await client.get("/api/v1/user/replays", headers=headers)
     assert replay_list.status_code == 200
-    assert len(replay_list.json()["items"]) == 24
+    assert 1 <= len(replay_list.json()["items"]) <= 31
     assert len(replay_list.json()["available_months"]) == 4
     previous_month = replay_list.json()["available_months"][1]["value"]
     previous_replays = await client.get(
         f"/api/v1/user/replays?ym={previous_month}", headers=headers
     )
     assert previous_replays.status_code == 200
-    assert len(previous_replays.json()["items"]) == 24
+    previous_year, previous_month_number = map(int, previous_month.split("-"))
+    assert (
+        len(previous_replays.json()["items"])
+        == monthrange(
+            previous_year,
+            previous_month_number,
+        )[1]
+    )
 
     detail = await client.get(f"/api/v1/user/replays/{payload['first_replay_id']}", headers=headers)
     assert detail.status_code == 200
     assert detail.json()["candidates"][0]["expected_benefit_krw"] > 0
-    assert all(
-        "cap_before_krw" in trace
-        for trace in detail.json()["candidates"][0]["traces"]
-    )
-    assert detail.json()["transaction"]["origin_card"]["product_name"] == ("신한카드 Deep Dream")
+    assert all("cap_before_krw" in trace for trace in detail.json()["candidates"][0]["traces"])
+    assert detail.json()["transaction"]["origin_card"]["product_name"]
     assert detail.json()["transaction"]["origin_card"]["benefits_inferred"] is False
+
+    selected_month = replay_list.json()["selected_month"]
+    report = await client.get(
+        f"/api/v1/user/reports/monthly/{selected_month}",
+        headers=headers,
+    )
+    assert report.status_code == 200
+    report_payload = report.json()
+    assert report_payload["transaction_count"] == len(replay_list.json()["items"])
+    assert report_payload["spend_krw"] == sum(
+        item["amount_krw"] for item in replay_list.json()["items"]
+    )
+    assert report_payload["potential_benefit_krw"] == (
+        report_payload["captured_benefit_krw"] + report_payload["missed_benefit_krw"]
+    )
+    assert report_payload["potential_benefit_krw"] < report_payload["spend_krw"]
+    assert (
+        replay_list.json()["summary"]["monthly_captured_benefit_krw"]
+        == (report_payload["captured_benefit_krw"])
+    )
+    assert (
+        replay_list.json()["summary"]["monthly_potential_benefit_krw"]
+        == (report_payload["potential_benefit_krw"])
+    )
+    assert replay_list.json()["summary"]["benefit_capture_rate"] == (report_payload["capture_rate"])
 
     cards = await client.get("/api/v1/user/cards", headers=headers)
     assert cards.status_code == 200
@@ -62,7 +93,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     navigator = await client.get("/api/v1/user/navigator", headers=headers)
     assert navigator.status_code == 200
     navigator_cards = navigator.json()["cards"]
-    assert len(navigator_cards) == 2
+    assert 3 <= len(navigator_cards) <= 4
     assert all(card["previous_month_spend_krw"] >= 0 for card in navigator_cards)
     assert all(
         meter["used_krw"] <= meter["cap_krw"]
@@ -74,8 +105,9 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert portfolio.status_code == 200
     portfolio_payload = portfolio.json()
     assert portfolio_payload["transaction_count"] > 0
-    assert len(portfolio_payload["single_card"]) == 2
-    assert len(portfolio_payload["main_sub"]) == 1
+    assert len(portfolio_payload["single_card"]) == len(payload["user"]["owned_cards"])
+    owned_card_count = len(payload["user"]["owned_cards"])
+    assert len(portfolio_payload["main_sub"]) == (owned_card_count * (owned_card_count - 1) // 2)
     assert portfolio_payload["best_plan"]["total_benefit_krw"] >= 0
     assert portfolio_payload["recommendation"]["kind"] in {
         "KEEP_CURRENT",
@@ -107,7 +139,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     )
     assert places.status_code == 200
     assert places.json()["map_provider"] == "NAVER_MAPS"
-    assert places.json()["owned_card_count"] == 2
+    assert places.json()["owned_card_count"] == len(payload["user"]["owned_cards"])
     assert len(places.json()["items"]) >= 10
     assert {item["card_code"] for item in places.json()["items"]}.issubset(
         set(payload["user"]["owned_cards"])
@@ -148,7 +180,10 @@ async def test_demo_session_supports_four_selectable_scenarios(
     assert demo.status_code == 201
     assert demo.json()["user"]["scenario_code"] == "global_nomad"
     assert demo.json()["user"]["age_band"] == "30대"
-    assert len(demo.json()["user"]["payment_portfolio"]) == 4
+    assert 3 <= len(demo.json()["user"]["owned_cards"]) <= 4
+    assert len(demo.json()["user"]["payment_portfolio"]) == (
+        len(demo.json()["user"]["owned_cards"]) + 2
+    )
     assert {
         item["issuer_code"]
         for item in demo.json()["user"]["payment_portfolio"]

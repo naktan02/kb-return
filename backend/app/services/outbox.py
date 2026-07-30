@@ -95,9 +95,12 @@ async def run_worker() -> None:
     while True:
         processed = await dispatch_once()
         loop_time = asyncio.get_running_loop().time()
-        # 합성 활동은 Outbox가 바쁜 동안에도 최소 2초 간격으로 검사한다. 실제 생성
-        # 주기는 synthetic_activity 서비스가 세션별 마지막 시각으로 다시 제한한다.
-        if settings.synthetic_activity_enabled and loop_time - activity_checked_at >= 2:
+        # 월간 일정은 설정된 간격으로 도래 여부만 확인한다. 같은 날짜 일정에는
+        # 고정 업무키가 있어 반복 확인하거나 워커가 재시작돼도 결제가 늘지 않는다.
+        if (
+            settings.synthetic_activity_enabled
+            and loop_time - activity_checked_at >= settings.synthetic_activity_interval_seconds
+        ):
             try:
                 await generate_synthetic_activity_once(settings)
             except Exception:

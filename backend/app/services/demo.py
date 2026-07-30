@@ -1,7 +1,7 @@
-"""선택한 합성 고객 시나리오와 첫 혜택 내역을 원탭 세션으로 만든다.
+"""선택한 합성 고객과 최근 네 달의 월간 결제 일정을 세션으로 만든다.
 
-실제 개인정보나 카드 원장을 복사하지 않는다. 각 세션은 독립된 사용자 UUID를
-받아 여러 방문자의 조회 결과가 섞이지 않도록 한다.
+실제 개인정보나 카드 원장을 복사하지 않는다. 각 세션은 독립된 사용자 UUID와
+날짜별 고정 업무키를 받아 여러 방문자나 반복 요청의 결과가 섞이지 않는다.
 """
 
 from __future__ import annotations
@@ -14,17 +14,19 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.domain.catalog import PolicyCatalog
-from app.domain.types import PaymentEventIn
 from app.infrastructure.models import DemoSession
 from app.services.calculations import ingest_and_calculate
-from app.services.synthetic_activity import build_synthetic_event, get_scenario
-
+from app.services.synthetic_activity import (
+    build_monthly_synthetic_events,
+    get_scenario,
+    synthetic_idempotency_key,
+)
 
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
-def _month_occurrence(now: datetime, months_ago: int, index: int) -> datetime:
-    """데모 실적 결제를 넣을 과거 달의 한국 시간 기준 시각을 만든다."""
+def _shifted_year_month(now: datetime, months_ago: int) -> tuple[int, int]:
+    """현재 한국 기준 월에서 지정한 개월 수만큼 이전 연월을 구한다."""
 
     local_now = now.astimezone(KOREA_TIMEZONE)
     year = local_now.year
@@ -32,15 +34,7 @@ def _month_occurrence(now: datetime, months_ago: int, index: int) -> datetime:
     while month <= 0:
         year -= 1
         month += 12
-    return local_now.replace(
-        year=year,
-        month=month,
-        day=2 + index,
-        hour=9 + (index * 3) % 12,
-        minute=(index * 7) % 60,
-        second=0,
-        microsecond=0,
-    ).astimezone(UTC)
+    return year, month
 
 
 async def create_demo(
@@ -49,7 +43,7 @@ async def create_demo(
     request_id: str,
     scenario_code: str | None = None,
 ) -> tuple[DemoSession, UUID]:
-    """합성 고객 세션과 시간차가 있는 초기 결제 세 건을 만든다."""
+    """합성 고객 세션과 현재 시각까지 도래한 날짜별 결제를 만든다."""
 
     user_id = uuid4()
     now = datetime.now(UTC)
@@ -73,43 +67,27 @@ async def create_demo(
     await session.refresh(demo_session)
     await session.commit()
 
-    history = [
-        (months_ago, index)
-        for months_ago in range(3, -1, -1)
-        for index in range(24)
-    ]
-    events: list[PaymentEventIn] = [
-        build_synthetic_event(
-            scenario,
-            session_id=demo_session.id,
-            user_id=user_id,
-            sequence=months_ago * 24 + index,
-            occurred_at=(
-                now - timedelta(minutes=18)
-                if months_ago == 0 and index == 10
-                else _month_occurrence(now, months_ago, index)
-            ),
-            # 기존 사용처·금액 흐름은 유지하고, 보유 KB 카드의 월 실적도 실제 이력으로 쌓는다.
-            instrument_index=(
-                3
-                if index % 12 in (1, 2, 4, 5, 8)
-                else 1
-                if index % 12 in (0, 3, 6, 7, 9)
-                else 0
-                if index % 12 == 10
-                else 2
-            ),
+    events = []
+    for months_ago in range(3, -1, -1):
+        year, month = _shifted_year_month(now, months_ago)
+        events.extend(
+            build_monthly_synthetic_events(
+                scenario,
+                session_id=demo_session.id,
+                user_id=user_id,
+                year=year,
+                month=month,
+                through=now,
+            )
         )
-        for months_ago, index in history
-    ]
 
     first_replay_id: UUID | None = None
     latest_occurred_at = max(event.occurred_at for event in events)
-    for index, event in sorted(enumerate(events), key=lambda item: item[1].occurred_at):
+    for event in sorted(events, key=lambda item: item.occurred_at):
         _, run, _, _ = await ingest_and_calculate(
             session,
             event,
-            idempotency_key=f"synthetic:{demo_session.id}:{index}",
+            idempotency_key=synthetic_idempotency_key(event),
             catalog=catalog,
             request_id=request_id,
             previous_month_spend_krw=scenario.previous_month_spend_krw,

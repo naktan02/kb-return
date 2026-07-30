@@ -35,7 +35,6 @@ from app.infrastructure.models import (
     PaymentTransactionEvent,
 )
 
-
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 

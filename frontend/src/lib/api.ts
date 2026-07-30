@@ -16,16 +16,24 @@ import type {
 
 const TOKEN_KEY = "kbreturn.demo.token";
 const USER_KEY = "kbreturn.demo.user";
+const DATASET_VERSION_KEY = "kbreturn.demo.dataset-version";
+const CURRENT_DATASET_VERSION = "2026-07-31.2";
 let sessionBootstrapPromise: Promise<DemoSession> | null = null;
 
 export function getToken(): string | null {
   // 서버 렌더링 중에는 window가 없으므로 비로그인 상태로 취급한다.
   if (typeof window === "undefined") return null;
+  if (window.localStorage.getItem(DATASET_VERSION_KEY) !== CURRENT_DATASET_VERSION) {
+    return null;
+  }
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
 export function getStoredUser(): DemoSession["user"] | null {
   if (typeof window === "undefined") return null;
+  if (window.localStorage.getItem(DATASET_VERSION_KEY) !== CURRENT_DATASET_VERSION) {
+    return null;
+  }
   const value = window.localStorage.getItem(USER_KEY);
   return value ? (JSON.parse(value) as DemoSession["user"]) : null;
 }
@@ -34,6 +42,7 @@ export function clearSession(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(USER_KEY);
+  window.localStorage.removeItem(DATASET_VERSION_KEY);
 }
 
 export async function startDemo(
@@ -49,6 +58,7 @@ export async function startDemo(
   const payload = (await response.json()) as DemoSession;
   window.localStorage.setItem(TOKEN_KEY, payload.access_token);
   window.localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
+  window.localStorage.setItem(DATASET_VERSION_KEY, payload.dataset_version);
   return payload;
 }
 

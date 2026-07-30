@@ -82,6 +82,7 @@ class DemoSessionResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     expires_at: datetime
+    dataset_version: str
     user: dict[str, Any]
     first_replay_id: UUID
 
@@ -220,10 +221,7 @@ class CandidateResult(BaseModel):
         ]
         if capped_traces:
             headroom_score = round(
-                sum(
-                    trace.cap_after_krw * 100 / trace.cap_before_krw
-                    for trace in capped_traces
-                )
+                sum(trace.cap_after_krw * 100 / trace.cap_before_krw for trace in capped_traces)
                 / len(capped_traces)
             )
         else:

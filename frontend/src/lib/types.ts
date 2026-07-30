@@ -12,6 +12,7 @@ export type DemoSession = {
   access_token: string;
   token_type: "bearer";
   expires_at: string;
+  dataset_version: string;
   user: {
     id: string;
     name: string;
@@ -35,6 +36,7 @@ export type DemoSession = {
     }>;
     synthetic: boolean;
     synthetic_activity_enabled: boolean;
+    synthetic_dataset_version: string;
   };
   first_replay_id: string;
 };
@@ -80,6 +82,8 @@ export type ReplayList = {
   items: ReplayListItem[];
   summary: {
     monthly_missed_benefit_krw: number;
+    monthly_captured_benefit_krw: number;
+    monthly_potential_benefit_krw: number;
     benefit_capture_rate: number;
     replay_count: number;
     as_of: string;

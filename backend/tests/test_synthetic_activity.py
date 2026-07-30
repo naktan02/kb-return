@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -14,9 +15,12 @@ from app.services import llm_gateway
 from app.services.llm_gateway import choose_synthetic_activity
 from app.services.synthetic_activity import (
     SCENARIOS,
+    SYNTHETIC_DATASET_VERSION,
     SYNTHETIC_SOURCE_SYSTEM,
+    build_monthly_synthetic_events,
     build_synthetic_event,
     public_scenarios,
+    synthetic_idempotency_key,
 )
 
 
@@ -37,7 +41,7 @@ def test_four_scenarios_have_mixed_realistic_card_portfolios() -> None:
         assert scenario.preferences
         assert scenario.lifestyle_summary.endswith(("요.", "아요.", "어요."))
         assert len(scenario.activities) >= 6
-        assert sum(instrument.is_kb for instrument in scenario.instruments) == 2
+        assert 3 <= sum(instrument.is_kb for instrument in scenario.instruments) <= 4
         assert sum(not instrument.is_kb for instrument in scenario.instruments) == 2
         assert all(
             instrument.product_code in comparison_catalog.by_code
@@ -62,14 +66,68 @@ def test_synthetic_events_rotate_kb_and_comparison_cards() -> None:
     ]
 
     assert {event.source_system for event in events} == {SYNTHETIC_SOURCE_SYSTEM}
-    assert [event.issuer_code == "KB_CARD" for event in events] == [
-        False,
-        True,
-        False,
-        True,
-    ]
+    assert [event.issuer_code == "KB_CARD" for event in events] == [False, True, False, True]
     assert all(event.amount_krw > 0 for event in events)
     assert len({event.source_event_id for event in events}) == 4
+
+
+def test_monthly_schedule_is_profile_specific_bounded_and_repeatable() -> None:
+    session_id = uuid4()
+    user_id = uuid4()
+    month_end = datetime(2026, 7, 31, 23, 59, tzinfo=ZoneInfo("Asia/Seoul"))
+    monthly_totals: dict[str, int] = {}
+
+    for scenario in SCENARIOS.values():
+        first = build_monthly_synthetic_events(
+            scenario,
+            session_id=session_id,
+            user_id=user_id,
+            year=2026,
+            month=7,
+            through=month_end,
+        )
+        second = build_monthly_synthetic_events(
+            scenario,
+            session_id=session_id,
+            user_id=user_id,
+            year=2026,
+            month=7,
+            through=month_end,
+        )
+
+        assert len(first) == 31
+        assert [event.model_dump() for event in first] == [event.model_dump() for event in second]
+        assert (
+            len({event.occurred_at.astimezone(ZoneInfo("Asia/Seoul")).day for event in first}) == 31
+        )
+        assert len({event.merchant_name for event in first}) >= 6
+        assert len({event.source_event_id for event in first}) == 31
+        assert all(SYNTHETIC_DATASET_VERSION in event.source_event_id for event in first)
+        assert all(len(synthetic_idempotency_key(event)) <= 120 for event in first)
+        total = sum(event.amount_krw for event in first)
+        monthly_totals[scenario.code] = total
+        assert scenario.previous_month_spend_krw * 96 // 100 <= total
+        assert total <= scenario.previous_month_spend_krw * 104 // 100 + 100
+        assert sum(event.actual_reward_krw or 0 for event in first) <= total // 10
+
+    assert len(set(monthly_totals.values())) == len(SCENARIOS)
+
+
+def test_current_month_schedule_contains_only_transactions_due_by_current_time() -> None:
+    scenario = SCENARIOS["young_professional"]
+    cutoff = datetime(2026, 7, 15, 12, 0, tzinfo=ZoneInfo("Asia/Seoul"))
+    events = build_monthly_synthetic_events(
+        scenario,
+        session_id=uuid4(),
+        user_id=uuid4(),
+        year=2026,
+        month=7,
+        through=cutoff,
+    )
+
+    assert 14 <= len(events) <= 15
+    assert all(event.occurred_at <= cutoff for event in events)
+    assert max(event.occurred_at.astimezone(ZoneInfo("Asia/Seoul")).day for event in events) <= 15
 
 
 @pytest.mark.asyncio
