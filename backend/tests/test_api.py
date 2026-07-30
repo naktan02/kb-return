@@ -31,6 +31,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert demo.status_code == 201
     payload = demo.json()
     assert payload["dataset_version"] == payload["user"]["synthetic_dataset_version"]
+    assert payload["user"]["synthetic_bootstrap_complete"] is True
     headers = {"Authorization": f"Bearer {payload['access_token']}"}
 
     replay_list = await client.get("/api/v1/user/replays", headers=headers)

@@ -37,6 +37,7 @@ export type DemoSession = {
     synthetic: boolean;
     synthetic_activity_enabled: boolean;
     synthetic_dataset_version: string;
+    synthetic_bootstrap_complete: boolean;
   };
   first_replay_id: string;
 };

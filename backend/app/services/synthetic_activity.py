@@ -28,7 +28,7 @@ from app.services.cardpicker_merchants import nearby_cardpicker_places
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
-SYNTHETIC_DATASET_VERSION = "2026-07-31.2"
+SYNTHETIC_DATASET_VERSION = "2026-07-31.3"
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
@@ -105,6 +105,7 @@ class SyntheticScenario:
             "synthetic": True,
             "synthetic_activity_enabled": True,
             "synthetic_dataset_version": SYNTHETIC_DATASET_VERSION,
+            "synthetic_bootstrap_complete": False,
         }
 
 
@@ -595,6 +596,10 @@ async def generate_synthetic_activity_once(
             if demo_session.persona.get("synthetic_dataset_version") != SYNTHETIC_DATASET_VERSION:
                 # 과거 버전의 반복 생성 세션은 만료될 때까지 조회만 허용한다.
                 # 새 월간 일정과 섞으면 합계가 다시 부풀 수 있으므로 생성 대상에서 뺀다.
+                continue
+            if not demo_session.persona.get("synthetic_bootstrap_complete"):
+                # 세션 생성 중에는 과거 월부터 순서대로 계산한다. 초기 계산이 끝나기
+                # 전에 워커가 현재 월을 선점하지 않도록 준비 완료 이후에만 처리한다.
                 continue
             scenario = get_scenario(demo_session.persona.get("scenario_code"))
             local_now = current_time.astimezone(KOREA_TIMEZONE)

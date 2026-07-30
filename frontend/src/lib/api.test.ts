@@ -5,12 +5,13 @@ const sessionPayload = {
   access_token: "test-access-token",
   token_type: "bearer",
   expires_at: "2026-07-31T12:00:00Z",
-  dataset_version: "2026-07-31.2",
+  dataset_version: "2026-07-31.3",
   user: {
     id: "test-user",
     name: "유진",
     scenario_code: "young_professional",
-    synthetic_dataset_version: "2026-07-31.2",
+    synthetic_dataset_version: "2026-07-31.3",
+    synthetic_bootstrap_complete: true,
   },
   first_replay_id: "test-replay",
 };

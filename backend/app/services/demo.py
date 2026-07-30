@@ -95,4 +95,9 @@ async def create_demo(
         if event.occurred_at == latest_occurred_at:
             first_replay_id = run.id
     assert first_replay_id is not None
+    demo_session.persona = {
+        **demo_session.persona,
+        "synthetic_bootstrap_complete": True,
+    }
+    await session.commit()
     return demo_session, first_replay_id
