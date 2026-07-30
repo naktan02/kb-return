@@ -138,6 +138,22 @@ def _stable_usage(card_code: str, rule_id: str, cap_krw: int) -> int:
     return cap_krw * percentage // 100
 
 
+def _complete_performance_guidance(card: dict) -> dict:
+    """다음 혜택 구간에 가장 가까운 카드의 한 가지 행동을 안내한다."""
+
+    remaining = int(card["remaining_to_tier_krw"])
+    return {
+        "kind": "COMPLETE_PERFORMANCE",
+        "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
+        "title": f"{remaining:,}원만큼 더 이용해 보세요.",
+        "body": "",
+        "cta_label": "자세히 알아보기",
+        "href": "/workspace/navigator",
+        "card_code": card["card_code"],
+        "amount_krw": remaining,
+    }
+
+
 def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
     """보유 카드별 실적과 혜택 영역 사용 현황을 구성한다."""
 
@@ -220,20 +236,7 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
     ]
     incomplete.sort(key=lambda card: card["remaining_to_tier_krw"])
     if incomplete:
-        nearest = incomplete[0]
-        guidance = {
-            "kind": "COMPLETE_PERFORMANCE",
-            "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
-            "title": (
-                f"{nearest['card_name']}에 "
-                f"{nearest['remaining_to_tier_krw']:,}원만큼 더 이용해 볼까요?"
-            ),
-            "body": "",
-            "cta_label": "자세히 알아보기",
-            "href": "/workspace/navigator",
-            "card_code": nearest["card_code"],
-            "amount_krw": nearest["remaining_to_tier_krw"],
-        }
+        guidance = _complete_performance_guidance(incomplete[0])
     else:
         guidance = {
             "kind": "USE_OWNED_CARD",
@@ -370,17 +373,7 @@ async def build_navigator_state_from_ledger(
         key=lambda card: card["remaining_to_tier_krw"],
     )
     if incomplete:
-        nearest = incomplete[0]
-        guidance = {
-            "kind": "COMPLETE_PERFORMANCE",
-            "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
-            "title": f"{nearest['card_name']}에 {nearest['remaining_to_tier_krw']:,}원만 더",
-            "body": "",
-            "cta_label": "자세히 알아보기",
-            "href": "/workspace/navigator",
-            "card_code": nearest["card_code"],
-            "amount_krw": nearest["remaining_to_tier_krw"],
-        }
+        guidance = _complete_performance_guidance(incomplete[0])
     else:
         guidance = {
             "kind": "USE_OWNED_CARD",

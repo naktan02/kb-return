@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Scale,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -286,9 +285,12 @@ export default function ReturnHome() {
               type="button"
               onClick={() => router.push(data.briefing.primary_action.href)}
             >
-              <span className="briefingShard" aria-hidden="true">
-                <Sparkles size={19} />
-              </span>
+              <StarFriend
+                friend="kiki"
+                pose={1}
+                motion="action"
+                className="briefingFriend"
+              />
               <div>
                 <small>{data.briefing.primary_action.eyebrow}</small>
                 <strong>{data.briefing.primary_action.title}</strong>
@@ -307,7 +309,7 @@ export default function ReturnHome() {
             <div className="sectionTitleRow">
               <div>
                 <span>최근 놓친 혜택</span>
-                <h2>지나간 결제를 확인해 보세요</h2>
+                <h2>결제 내역을 확인해 보세요</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
                 전체 <ChevronRight size={17} />

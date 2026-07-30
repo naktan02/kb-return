@@ -58,3 +58,13 @@ def test_family_demo_keeps_goodday_between_two_tiers() -> None:
     assert goodday["projected_tier_spend_krw"] == 300_000
     assert goodday["next_tier_spend_krw"] == 600_000
     assert goodday["remaining_to_tier_krw"] == 145_000
+
+
+def test_next_action_uses_a_short_direct_usage_message() -> None:
+    persona = SCENARIOS["young_professional"].persona()
+
+    guidance = build_navigator_state(persona, get_catalog())["guidance"]
+
+    assert guidance["kind"] == "COMPLETE_PERFORMANCE"
+    assert guidance["title"].endswith("원만큼 더 이용해 보세요.")
+    assert "볼까요" not in guidance["title"]
