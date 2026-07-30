@@ -145,6 +145,8 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert {item["card_code"] for item in places.json()["items"]}.issubset(
         set(payload["user"]["owned_cards"])
     )
+    assert all(item["merchant_category"] != "local" for item in places.json()["items"])
+    assert all(item["benefit_name"] for item in places.json()["items"])
     assert {"cafe", "convenience", "food"}.issubset(
         {item["code"] for item in places.json()["categories"]}
     )

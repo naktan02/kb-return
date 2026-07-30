@@ -133,13 +133,13 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
         nearest = incomplete[0]
         guidance = {
             "kind": "COMPLETE_PERFORMANCE",
-            "eyebrow": "다음 달 혜택도 챙겨 볼까요?",
+            "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
             "title": (
                 f"{nearest['card_name']}에 "
                 f"{nearest['remaining_to_tier_krw']:,}원만큼 더 이용해 볼까요?"
             ),
-            "body": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
-            "cta_label": "얼마나 남았는지 보기",
+            "body": "",
+            "cta_label": "자세히 알아보기",
             "href": "/workspace/navigator",
             "card_code": nearest["card_code"],
             "amount_krw": nearest["remaining_to_tier_krw"],
@@ -260,10 +260,10 @@ async def build_navigator_state_from_ledger(
         nearest = incomplete[0]
         guidance = {
             "kind": "COMPLETE_PERFORMANCE",
-            "eyebrow": "다음 달 혜택을 채워 볼까요?",
+            "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
             "title": f"{nearest['card_name']}에 {nearest['remaining_to_tier_krw']:,}원만 더",
-            "body": "전월 실적을 채우면 다음 달 혜택을 받을 수 있어요.",
-            "cta_label": "카드 혜택 확인하기",
+            "body": "",
+            "cta_label": "자세히 알아보기",
             "href": "/workspace/navigator",
             "card_code": nearest["card_code"],
             "amount_krw": nearest["remaining_to_tier_krw"],

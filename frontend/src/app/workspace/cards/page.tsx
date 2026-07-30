@@ -260,9 +260,8 @@ function CardCatalogContent() {
           ) : (
             <>
               <section className="catalogIntro">
-                <span>KB국민카드 둘러보기</span>
                 <h1>모든 KB국민카드를<br /><strong>직접 찾아보세요</strong></h1>
-                <p>{searchTerm ? `“${searchParams.get("q")}” 검색 결과예요.` : "카드 종류와 혜택을 비교하며 원하는 상품을 탐색할 수 있어요."}</p>
+                {searchTerm && <p>{`“${searchParams.get("q")}” 검색 결과예요.`}</p>}
               </section>
 
               <div className="catalogFilters" aria-label="카드 구분 필터">
@@ -291,9 +290,7 @@ function CardCatalogContent() {
                     <div className="catalogCardCopy">
                       <small>{card.card_type === "CREDIT" ? "신용" : "체크"} · {card.tags.slice(0, 2).join(" · ")}</small>
                       <strong>{card.name}</strong>
-                      <span>{card.annual_fee_krw === null ? card.description : card.annual_fee_krw > 0 ? `연회비 ${won(card.annual_fee_krw)}` : "연회비 없음"}</span>
                     </div>
-                    <i className={card.recommendation_eligible ? "eligible" : ""}>{card.calculation_ready ? card.recommendation_eligible ? "내 혜택 계산 가능" : "상품 정보 확인" : "혜택 확인"}</i>
                   </button>
                 ))}
                 {cards.length === 0 && <p className="catalogEmpty">검색 결과가 없어요. 다른 카드명이나 혜택 분야로 찾아보세요.</p>}

@@ -219,6 +219,7 @@ export type MerchantPlace = {
   card_code: string;
   card_image_url: string | null;
   estimated_benefit_krw: number;
+  benefit_name: string;
   reason: string;
   source?: string;
 };

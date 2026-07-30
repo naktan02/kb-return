@@ -31,6 +31,7 @@ export type NaverMapsApi = {
 export type NaverMap = {
   setCenter: (position: unknown) => void;
   setZoom: (zoom: number, effect?: boolean) => void;
+  getZoom: () => number;
   destroy: () => void;
 };
 

@@ -616,7 +616,7 @@ def distance_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> int:
 def owned_card_recommendation(
     owned_cards: list[str],
     merchant_category: str,
-) -> tuple[str, str, int, str]:
+) -> tuple[str, str, int, str, str]:
     """신규 발급 후보가 아닌 고객의 보유 KB카드 안에서 한 장을 고른다.
 
     지도는 아직 결제금액을 알 수 없으므로 업종별 대표 금액으로 혜택 방향만
@@ -637,9 +637,14 @@ def owned_card_recommendation(
         "bakery": 18_000,
         "beauty": 55_000,
         "gas": 70_000,
+        "automotive": 80_000,
+        "pets": 55_000,
         "education": 120_000,
+        "travel": 180_000,
         "accommodation": 180_000,
+        "sports": 60_000,
         "leisure": 60_000,
+        "living": 60_000,
         "telecom": 75_000,
         "delivery": 32_000,
         "culture": 30_000,
@@ -669,7 +674,23 @@ def owned_card_recommendation(
         if best.expected_benefit_krw
         else "지금 가진 카드 중 여기에서 먼저 써 볼 카드를 골라 봤어요."
     )
-    return best.card_code, best.card_name, best.expected_benefit_krw, reason
+    applied_traces = [
+        trace
+        for trace in best.traces
+        if trace.outcome == "APPLIED" and trace.applied_benefit_krw > 0
+    ]
+    benefit_name = (
+        max(applied_traces, key=lambda trace: trace.applied_benefit_krw).label
+        if applied_traces
+        else "이 매장에서 받을 수 있는 카드 혜택"
+    )
+    return (
+        best.card_code,
+        best.card_name,
+        best.expected_benefit_krw,
+        reason,
+        benefit_name,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -736,6 +757,11 @@ async def merchant_places(
             item.get("merchant_category"),
             item["name"],
         )
+        # 분류 근거가 부족한 가맹점은 넓은 임시 분류로 노출하지 않는다. 잘못된
+        # 업종으로 카드 혜택을 안내하는 것보다 검수 가능한 매장만 보여주는 편이
+        # 사용자 판단과 정책 계산 모두에 안전하다.
+        if category_code == "local":
+            continue
         item["merchant_category"] = category_code
         item["category"] = category_label
         distance = distance_meters(lat, lng, float(item["lat"]), float(item["lng"]))
@@ -750,7 +776,7 @@ async def merchant_places(
         category_entry["count"] = int(category_entry["count"]) + 1
         if category and category != "all" and category_code != category:
             continue
-        card_code, card_name, benefit_krw, reason = owned_card_recommendation(
+        card_code, card_name, benefit_krw, reason, benefit_name = owned_card_recommendation(
             owned_cards,
             category_code,
         )
@@ -763,6 +789,7 @@ async def merchant_places(
                 "card_code": card_code,
                 "card_image_url": (product_profile.image_url if product_profile else None),
                 "estimated_benefit_krw": benefit_krw,
+                "benefit_name": benefit_name,
                 "reason": reason,
             }
         )

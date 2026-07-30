@@ -72,7 +72,7 @@ export default function NavigatorPage() {
                     <h2>{featuredCard.card_name}로 조금만 더 이용해 볼까요?</h2>
                   </>
                 )}
-                <p>{data.guidance.body}</p>
+                {data.guidance.body && <p>{data.guidance.body}</p>}
               </div>
               <div className="navigatorSummaryMeter">
                 <div>

@@ -6,7 +6,6 @@
  * 지도 렌더링 실패와 가맹점 추천 목록은 서로 독립적으로 동작한다.
  */
 import {
-  ArrowUpRight,
   ChevronRight,
   LocateFixed,
   MapPinned,
@@ -41,14 +40,18 @@ const CATEGORY_OPTIONS = [
   ["bakery", "베이커리"],
   ["beauty", "뷰티"],
   ["gas", "주유"],
+  ["automotive", "자동차"],
+  ["pets", "반려동물"],
   ["delivery", "배달"],
   ["education", "교육"],
+  ["travel", "여행·항공"],
   ["accommodation", "숙박"],
+  ["sports", "스포츠·운동"],
   ["leisure", "레저"],
+  ["living", "생활"],
   ["telecom", "통신"],
   ["culture", "문화"],
   ["transit", "교통"],
-  ["local", "지역 가맹점"],
 ] as const;
 
 // fallback은 권한 거부·좌표 오류·위치 API 미지원 상태를 모두 포함한다.
@@ -166,6 +169,14 @@ export default function MapPage() {
 
   const categoryCount = (code: string) =>
     data?.categories.find((item) => item.code === code)?.count ?? 0;
+  const availableCategoryOptions = CATEGORY_OPTIONS.filter(
+    ([code]) => code === "all" || categoryCount(code) > 0,
+  );
+  const classifiedPlaceCount =
+    data?.categories.reduce(
+      (sum, item) => sum + (item.code === "local" ? 0 : item.count),
+      0,
+    ) ?? 0;
 
   return (
     <AppShell>
@@ -183,10 +194,6 @@ export default function MapPage() {
               onSelect={select}
               locationKind={locationMode === "gps" ? "gps" : "fallback"}
             />
-            <div className="mapTopNotice">
-              <ShieldCheck size={16} />
-              <span>내 카드 중 잘 맞는 카드를 골라 볼게요</span>
-            </div>
             {desktopGpsNotice && (
               <div
                 className={styles.desktopGpsNotice}
@@ -258,24 +265,25 @@ export default function MapPage() {
                   />
                 </div>
                 <div>
-                  <span>{selected.name}에서는 이 카드를 써 볼까요?</span>
-                  <h2>{selected.recommended_card}</h2>
+                  <span>{selected.name}</span>
+                  <h2>최대로 받을 수 있는 혜택</h2>
+                  <strong>{selected.benefit_name}</strong>
                   <p>{selected.reason}</p>
-                  <strong>받을 수 있는 혜택 {selected.estimated_benefit_krw.toLocaleString("ko-KR")}원</strong>
+                  <small>추천 카드 · {selected.recommended_card}</small>
                   <button
                     type="button"
                     onClick={() =>
                       router.push(`/workspace/cards/${selected.card_code}`)
                     }
                   >
-                    이 카드 구경하기 <ArrowUpRight size={16} />
+                    카드 혜택 자세히 보기 <ChevronRight size={16} />
                   </button>
                 </div>
               </section>
             )}
 
             <div className="mapCategoryRail" aria-label="가맹점 업종 필터">
-              {CATEGORY_OPTIONS.map(([code, label]) => (
+              {availableCategoryOptions.map(([code, label]) => (
                 <button
                   type="button"
                   className={category === code ? "selected" : ""}
@@ -285,7 +293,7 @@ export default function MapPage() {
                   <strong>{label}</strong>
                   <span>
                     {code === "all"
-                      ? data.categories.reduce((sum, item) => sum + item.count, 0)
+                      ? classifiedPlaceCount
                       : categoryCount(code)}
                   </span>
                 </button>
@@ -319,8 +327,7 @@ export default function MapPage() {
                     </div>
                     <div className="merchantCopy">
                       <strong>{place.name}</strong>
-                      <span>{place.recommended_card}</span>
-                      <em>여기서 써 볼까요?</em>
+                      <em>추천 확인하기</em>
                     </div>
                     <ChevronRight size={18} />
                   </button>

@@ -14,7 +14,6 @@ import {
   Menu,
   RotateCcw,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -183,9 +182,6 @@ export function AppShell({
             <KBBrand label="KB Re:Turn 프로토타입 시연" />
           </button>
           <div className="appHeaderAction">
-            <span className="headerIconDecor" aria-hidden="true">
-              <Sparkles size={19} aria-hidden="true" />
-            </span>
             <button
               className="headerIconButton"
               type="button"

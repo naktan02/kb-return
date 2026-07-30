@@ -7,6 +7,7 @@
  */
 import { MapPinned } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { clusterMerchantPlaces } from "@/lib/map-clustering";
 import type { MerchantPlace } from "@/lib/types";
 import {
   getNaverMapsClientId,
@@ -35,9 +36,11 @@ export function MerchantMap({
   const apiRef = useRef<NaverMapsApi | null>(null);
   const markersRef = useRef<NaverMarker[]>([]);
   const listenersRef = useRef<unknown[]>([]);
+  const mapListenersRef = useRef<unknown[]>([]);
   const userMarkerRef = useRef<NaverMarker | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(15);
   const selectedPlace = places.find((place) => place.id === selectedId);
   const staticMapSearch = new URLSearchParams({
     lat: String(center.lat),
@@ -52,6 +55,7 @@ export function MerchantMap({
   const clearMap = () => {
     // NAVER 객체는 React가 자동 정리할 수 없는 외부 자원이다. 마커를 지도에서
     // 분리하고 리스너·지도 참조를 비워 재진입 때 이전 객체가 남지 않게 한다.
+    const maps = apiRef.current;
     markersRef.current.forEach((marker) => {
       try {
         marker.setMap(null);
@@ -60,6 +64,16 @@ export function MerchantMap({
       }
     });
     markersRef.current = [];
+    if (maps) {
+      listenersRef.current.forEach((listener) =>
+        maps.Event.removeListener(listener),
+      );
+      mapListenersRef.current.forEach((listener) =>
+        maps.Event.removeListener(listener),
+      );
+    }
+    listenersRef.current = [];
+    mapListenersRef.current = [];
     try {
       userMarkerRef.current?.setMap(null);
       mapRef.current?.destroy();
@@ -94,6 +108,12 @@ export function MerchantMap({
           mapDataControl: true,
         });
         mapRef.current = map;
+        setZoomLevel(map.getZoom());
+        mapListenersRef.current.push(
+          maps.Event.addListener(map, "zoom_changed", () => {
+            setZoomLevel(map.getZoom());
+          }),
+        );
         userMarkerRef.current = new maps.Marker({
           map,
           position,
@@ -156,20 +176,34 @@ export function MerchantMap({
     markersRef.current = [];
     listenersRef.current = [];
 
-    places.slice(0, 150).forEach((place) => {
-      const selected = selectedId === place.id;
+    const clusters = clusterMerchantPlaces(places.slice(0, 150), zoomLevel);
+    clusters.forEach((cluster) => {
+      const selected = cluster.places.some((place) => selectedId === place.id);
+      const isCluster = cluster.places.length > 1;
       const marker = new maps.Marker({
         map,
-        position: new maps.LatLng(place.lat, place.lng),
+        position: new maps.LatLng(cluster.lat, cluster.lng),
         zIndex: selected ? 120 : 80,
-        icon: {
-          content: `<button class="merchantMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 선택">${categoryGlyph(place.merchant_category)}</button>`,
-          anchor: { x: 21, y: 42 },
-        },
+        icon: isCluster
+          ? {
+              content: `<button class="merchantClusterMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 ${cluster.places.length}곳 모아 보기"><span>${cluster.places.length}</span><small>혜택처</small></button>`,
+              anchor: { x: 27, y: 27 },
+            }
+          : {
+              content: `<button class="merchantMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 선택">${categoryGlyph(cluster.places[0].merchant_category)}</button>`,
+              anchor: { x: 21, y: 42 },
+            },
       });
       markersRef.current.push(marker);
       listenersRef.current.push(
-        maps.Event.addListener(marker, "click", () => onSelect(place)),
+        maps.Event.addListener(marker, "click", () => {
+          if (!isCluster) {
+            onSelect(cluster.places[0]);
+            return;
+          }
+          map.setCenter(new maps.LatLng(cluster.lat, cluster.lng));
+          map.setZoom(Math.min(17, zoomLevel + 2), true);
+        }),
       );
     });
     return () => {
@@ -178,7 +212,7 @@ export function MerchantMap({
       markersRef.current = [];
       listenersRef.current = [];
     };
-  }, [places, selectedId, onSelect, mapReady]);
+  }, [places, selectedId, onSelect, mapReady, zoomLevel]);
 
   return (
     <div className="merchantMap" aria-label="네이버 가맹점 혜택 지도">
@@ -228,15 +262,19 @@ function categoryGlyph(category: string): string {
       bakery: "빵",
       beauty: "美",
       gas: "油",
+      automotive: "車",
+      pets: "펫",
       education: "學",
+      travel: "旅",
       accommodation: "宿",
+      sports: "動",
       leisure: "樂",
+      living: "집",
       telecom: "通",
       delivery: "배",
       culture: "文",
       shopping: "쇼",
       transit: "T",
-      local: "KB",
     }[category] || "KB"
   );
 }

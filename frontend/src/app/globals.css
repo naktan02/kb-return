@@ -1731,9 +1731,6 @@ a {
     font-size: 12px;
   }
 
-  .appHeader .headerIconDecor {
-    display: none;
-  }
 }
 
 .appHeaderTitle {
@@ -1762,15 +1759,6 @@ a {
   border-radius: 10px;
   color: var(--kb-charcoal);
   background: transparent;
-}
-
-.headerIconDecor {
-  display: grid;
-  width: 34px;
-  height: 42px;
-  flex: 0 0 auto;
-  place-items: center;
-  color: #a27600;
 }
 
 .headerIconButton:hover {
@@ -2473,14 +2461,16 @@ a {
 
 .returnQuickRail {
   display: grid;
-  grid-auto-columns: minmax(174px, 47vw);
+  grid-auto-columns: clamp(218px, 58vw, 252px);
   grid-auto-flow: column;
   margin: 22px calc(-1 * var(--app-gutter)) 34px;
-  padding: 0 var(--app-gutter) 8px;
-  gap: 11px;
+  padding: 2px var(--app-gutter) 10px;
+  gap: 12px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--app-gutter);
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
   scrollbar-width: none;
   cursor: grab;
   user-select: none;
@@ -2497,19 +2487,30 @@ a {
 
 .returnQuickRail button {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  min-width: 174px;
-  min-height: 82px;
-  padding: 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 88px;
+  padding: 15px 16px;
   align-items: center;
   gap: 12px;
   scroll-snap-align: start;
+  scroll-snap-stop: always;
   border: 1px solid #e1e7ef;
   border-radius: 18px;
   color: var(--kb-charcoal);
   background: #fff;
   box-shadow: 0 8px 20px rgb(39 74 109 / 7%);
   text-align: left;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.returnQuickRail button:is(:hover, :focus-visible) {
+  border-color: rgb(255 188 0 / 72%);
+  box-shadow: 0 12px 25px rgb(85 67 17 / 12%);
+  transform: translateY(-2px);
 }
 
 .returnQuickRail button > span {
@@ -2530,18 +2531,18 @@ a {
 }
 
 .returnQuickRail button strong {
-  overflow: hidden;
   font-size: 15px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  white-space: normal;
+  word-break: keep-all;
 }
 
 .returnQuickRail button small {
-  overflow: hidden;
   color: #7b828a;
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: normal;
+  word-break: keep-all;
 }
 
 
@@ -4297,6 +4298,44 @@ a {
   transform: translateY(-4px) scale(1.18);
 }
 
+.merchantClusterMarker {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  padding: 6px 4px 5px;
+  place-content: center;
+  border: 4px solid white;
+  border-radius: 50%;
+  color: var(--kb-charcoal);
+  background:
+    radial-gradient(circle at 34% 24%, #fff2bb 0 14%, transparent 15%),
+    var(--kb-yellow);
+  box-shadow:
+    0 9px 20px rgb(0 0 0 / 24%),
+    inset 0 0 0 1px rgb(38 38 38 / 8%);
+  line-height: 1;
+  text-align: center;
+  transform: scale(1);
+  transition: transform 180ms ease;
+}
+
+.merchantClusterMarker span {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.merchantClusterMarker small {
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.merchantClusterMarker.selected {
+  color: white;
+  background: var(--kb-charcoal);
+  transform: scale(1.1);
+}
+
 .naverUserMarker {
   position: relative;
   display: grid;
@@ -4369,27 +4408,6 @@ a {
   color: var(--kb-warm-gray);
   font-size: 12px;
   line-height: 1.5;
-}
-
-.mapTopNotice {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  min-height: 38px;
-  padding: 0 13px;
-  align-items: center;
-  gap: 7px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 90%);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 12%);
-  font-size: 12px;
-  font-weight: 700;
-  backdrop-filter: blur(10px);
-}
-
-.mapTopNotice svg {
-  color: var(--kb-positive);
 }
 
 .mapRadiusControl {
@@ -4663,15 +4681,17 @@ a {
   font-size: 13px;
 }
 
-.merchantCopy span {
-  margin-top: 4px;
-  color: var(--kb-gray);
-  font-size: 12px;
-}
-
 .merchantCopy em {
-  margin-top: 4px;
+  width: fit-content;
+  min-height: 28px;
+  margin-top: 8px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(148 99 0 / 18%);
+  border-radius: 999px;
   color: #946300;
+  background: #fff8e2;
   font-size: 12px;
   font-style: normal;
   font-weight: 800;
@@ -4739,9 +4759,10 @@ a {
 }
 
 .selectedMerchant > div > strong {
-  color: var(--kb-positive);
-  font-size: 14px;
-  line-height: 1.4;
+  margin-top: 6px;
+  color: #8a5b00;
+  font-size: 16px;
+  line-height: 1.35;
 }
 
 .selectedMerchant > div > small {
@@ -6287,7 +6308,7 @@ a {
 .catalogIntro h1 {
   display: grid;
   gap: 3px;
-  margin: 12px 0;
+  margin: 0;
   font-size: 29px;
   line-height: 1.18;
   letter-spacing: -0.055em;
@@ -7041,8 +7062,7 @@ a {
   min-width: 0;
 }
 
-.catalogCardCopy small,
-.catalogCardCopy span {
+.catalogCardCopy small {
   color: var(--kb-warm-gray);
   font-size: 12px;
 }
@@ -7052,19 +7072,6 @@ a {
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.catalogList i {
-  position: absolute;
-  right: 0;
-  bottom: 17px;
-  color: var(--kb-warm-gray);
-  font-size: 12px;
-  font-style: normal;
-}
-
-.catalogList i.eligible {
-  color: var(--kb-positive);
 }
 
 .catalogMore {

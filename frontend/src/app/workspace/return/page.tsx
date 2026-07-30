@@ -31,6 +31,8 @@ export default function ReturnHome() {
     [],
   );
   const user = getStoredUser();
+  const quickRailRef = useRef<HTMLElement | null>(null);
+  const quickRailPausedUntil = useRef(0);
   const quickRailDrag = useRef({
     active: false,
     moved: false,
@@ -39,6 +41,7 @@ export default function ReturnHome() {
     scrollLeft: 0,
     timer: null as number | null,
   });
+  const quickRailReady = Boolean(data);
 
   useEffect(() => {
     // 합성 결제가 백그라운드에서 추가될 수 있어 목록만 조용히 갱신한다.
@@ -47,7 +50,48 @@ export default function ReturnHome() {
     return () => window.clearInterval(timer);
   }, [refreshSilently]);
 
+  useEffect(() => {
+    const rail = quickRailRef.current;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (!quickRailReady || !rail || reducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      if (document.hidden || Date.now() < quickRailPausedUntil.current) return;
+      const buttons = Array.from(
+        rail.querySelectorAll<HTMLButtonElement>(":scope > button"),
+      );
+      if (buttons.length < 2) return;
+      const paddingLeft = Number.parseFloat(
+        window.getComputedStyle(rail).paddingLeft,
+      );
+      const positions = buttons.map(
+        (button) => button.offsetLeft - rail.offsetLeft - paddingLeft,
+      );
+      const currentIndex = positions.reduce(
+        (nearest, position, index) =>
+          Math.abs(position - rail.scrollLeft) <
+          Math.abs(positions[nearest] - rail.scrollLeft)
+            ? index
+            : nearest,
+        0,
+      );
+      const nextIndex = (currentIndex + 1) % buttons.length;
+      rail.scrollTo({
+        left: nextIndex === 0 ? 0 : positions[nextIndex],
+        behavior: "smooth",
+      });
+    }, 3_600);
+    return () => window.clearInterval(timer);
+  }, [quickRailReady]);
+
+  const pauseQuickRail = () => {
+    quickRailPausedUntil.current = Date.now() + 8_000;
+  };
+
   const startQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
+    pauseQuickRail();
     // 터치는 브라우저의 기본 스와이프·탭을 사용한다. 마우스만 직접 드래그를
     // 처리해 탭이 클릭으로 인식되지 않는 문제를 막는다.
     if (event.pointerType !== "mouse" || event.button !== 0) return;
@@ -140,6 +184,7 @@ export default function ReturnHome() {
           </section>
 
           <section
+            ref={quickRailRef}
             className="returnQuickRail"
             aria-label="혜택 바로가기"
             onPointerDown={startQuickRailDrag}
@@ -147,6 +192,9 @@ export default function ReturnHome() {
             onPointerUp={endQuickRailDrag}
             onPointerCancel={endQuickRailDrag}
             onClickCapture={preventClickAfterRailDrag}
+            onFocusCapture={pauseQuickRail}
+            onMouseEnter={pauseQuickRail}
+            onWheel={pauseQuickRail}
           >
             <button type="button" onClick={() => router.push("/workspace/report/2026-07")}>
               <span><BarChart3 size={19} /></span>
@@ -190,7 +238,9 @@ export default function ReturnHome() {
               <div>
                 <small>{data.briefing.primary_action.eyebrow}</small>
                 <strong>{data.briefing.primary_action.title}</strong>
-                <p>{data.briefing.primary_action.body}</p>
+                {data.briefing.primary_action.body && (
+                  <p>{data.briefing.primary_action.body}</p>
+                )}
               </div>
               <span className="briefingCta">
                 {data.briefing.primary_action.cta_label}
