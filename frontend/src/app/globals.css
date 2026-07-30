@@ -5503,7 +5503,8 @@ a {
 }
 
 .appMain:has(.coachPage) {
-  height: calc(100svh - 136px - var(--safe-bottom));
+  /* 68px 헤더와 1px 경계선, 68px 하단 탭바를 제외해 문서 스크롤을 만들지 않는다. */
+  height: calc(100svh - 137px - var(--safe-bottom));
   min-height: 0;
   overflow: hidden;
 }
