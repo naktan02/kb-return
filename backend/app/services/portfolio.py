@@ -145,11 +145,14 @@ def _complete_performance_guidance(card: dict) -> dict:
     return {
         "kind": "COMPLETE_PERFORMANCE",
         "eyebrow": "조금만 더 이용하면 다음 달에도 혜택을 받을 수 있어요.",
-        "title": f"{remaining:,}원만큼 더 이용해 보세요.",
+        "title": f"{card['card_name']}로 {remaining:,}원 더 이용해 보세요.",
         "body": "",
         "cta_label": "자세히 알아보기",
         "href": "/workspace/navigator",
         "card_code": card["card_code"],
+        "card_name": card["card_name"],
+        "card_image_url": card["image_url"],
+        "card_accent": card["accent"],
         "amount_krw": remaining,
     }
 
@@ -220,8 +223,9 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
                 "accent": policy.accent,
                 "image_url": (
                     product_profiles[card_code].image_url
+                    or f"/cards/{card_code}.png"
                     if card_code in product_profiles
-                    else None
+                    else f"/cards/{card_code}.png"
                 ),
                 "meters": meters,
                 **performance,
@@ -246,6 +250,9 @@ def build_navigator_state(persona: dict, catalog: PolicyCatalog) -> dict:
             "cta_label": "가까운 혜택 만나기",
             "href": "/workspace/map",
             "card_code": cards[0]["card_code"] if cards else None,
+            "card_name": cards[0]["card_name"] if cards else None,
+            "card_image_url": cards[0]["image_url"] if cards else None,
+            "card_accent": cards[0]["accent"] if cards else None,
             "amount_krw": None,
         }
     return {
@@ -355,8 +362,9 @@ async def build_navigator_state_from_ledger(
                 "accent": policy.accent,
                 "image_url": (
                     product_profiles[card_code].image_url
+                    or f"/cards/{card_code}.png"
                     if card_code in product_profiles
-                    else None
+                    else f"/cards/{card_code}.png"
                 ),
                 "meters": meters,
                 **performance,
@@ -383,6 +391,9 @@ async def build_navigator_state_from_ledger(
             "cta_label": "가까운 혜택 찾기",
             "href": "/workspace/map",
             "card_code": cards[0]["card_code"] if cards else None,
+            "card_name": cards[0]["card_name"] if cards else None,
+            "card_image_url": cards[0]["image_url"] if cards else None,
+            "card_accent": cards[0]["accent"] if cards else None,
             "amount_krw": None,
         }
     return {"cards": cards, "guidance": guidance}

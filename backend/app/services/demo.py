@@ -37,6 +37,19 @@ def _shifted_year_month(now: datetime, months_ago: int) -> tuple[int, int]:
     return year, month
 
 
+def _month_key(value: datetime) -> tuple[int, int]:
+    """거래시각을 한국 기준 월 누적값의 키로 정규화한다."""
+
+    local_value = value.astimezone(KOREA_TIMEZONE)
+    return local_value.year, local_value.month
+
+
+def _previous_month_key(year: int, month: int) -> tuple[int, int]:
+    if month == 1:
+        return year - 1, 12
+    return year, month - 1
+
+
 async def create_demo(
     session: AsyncSession,
     catalog: PolicyCatalog,
@@ -61,11 +74,10 @@ async def create_demo(
         expires_at=now + timedelta(hours=8),
     )
     session.add(demo_session)
-    # PostgreSQL RLS의 사용자 문맥은 현재 트랜잭션에만 유효하다. commit하면
-    # set_config(..., true)가 해제되므로 그 전에 flush와 refresh를 끝낸다.
+    # 사용자와 결제 원장을 한 트랜잭션에서 준비한다. 중간 commit을 없애면 준비
+    # 도중 실패한 세션이 남지 않고 PostgreSQL RLS 문맥도 마지막까지 유지된다.
     await session.flush()
     await session.refresh(demo_session)
-    await session.commit()
 
     events = []
     for months_ago in range(3, -1, -1):
@@ -83,26 +95,46 @@ async def create_demo(
 
     first_replay_id: UUID | None = None
     latest_occurred_at = max(event.occurred_at for event in events)
+    cap_usage_by_month: dict[tuple[int, int], dict[str, dict[str, int]]] = {}
+    spend_by_month: dict[tuple[int, int], dict[str, int]] = {}
     for event in sorted(events, key=lambda item: item.occurred_at):
-        _, run, _, _ = await ingest_and_calculate(
+        year_month = _month_key(event.occurred_at)
+        previous_year_month = _previous_month_key(*year_month)
+        month_cap_usage = cap_usage_by_month.setdefault(year_month, {})
+        _, run, candidates, _ = await ingest_and_calculate(
             session,
             event,
             idempotency_key=synthetic_idempotency_key(event),
             catalog=catalog,
             request_id=request_id,
             previous_month_spend_krw=scenario.previous_month_spend_krw,
+            known_monthly_cap_usage=month_cap_usage,
+            known_ledger_previous_spend=spend_by_month.get(previous_year_month, {}),
+            commit=False,
+            tenant_context_is_set=True,
         )
+        card_code = event.card_product_code
+        if card_code in catalog.by_code:
+            card_policy = catalog.by_code[card_code]
+            if event.merchant_category not in card_policy.performance_exclusions:
+                month_spend = spend_by_month.setdefault(year_month, {})
+                month_spend[card_code] = month_spend.get(card_code, 0) + abs(event.amount_krw)
+            actual_card_result = next(
+                (candidate for candidate in candidates if candidate.card_code == card_code),
+                None,
+            )
+            if actual_card_result is not None:
+                card_cap_usage = month_cap_usage.setdefault(card_code, {})
+                for trace in actual_card_result.traces:
+                    if trace.outcome != "APPLIED":
+                        continue
+                    card_cap_usage[trace.rule_id] = (
+                        card_cap_usage.get(trace.rule_id, 0)
+                        + trace.applied_benefit_krw
+                    )
         if event.occurred_at == latest_occurred_at:
             first_replay_id = run.id
     assert first_replay_id is not None
-    # ingest_and_calculate의 각 commit 뒤에는 PostgreSQL RLS 사용자 문맥도 끝난다.
-    # 세션 준비 완료 플래그를 갱신하기 전에 같은 사용자를 다시 설정해야 UPDATE가
-    # 보안 정책에 의해 0건 처리되지 않는다.
-    if session.bind is not None and session.bind.dialect.name == "postgresql":
-        await session.execute(
-            text("SELECT set_config('app.current_user_id', :user_id, true)"),
-            {"user_id": str(user_id)},
-        )
     demo_session.persona = {
         **demo_session.persona,
         "synthetic_bootstrap_complete": True,

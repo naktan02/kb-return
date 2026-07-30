@@ -66,5 +66,7 @@ def test_next_action_uses_a_short_direct_usage_message() -> None:
     guidance = build_navigator_state(persona, get_catalog())["guidance"]
 
     assert guidance["kind"] == "COMPLETE_PERFORMANCE"
-    assert guidance["title"].endswith("원만큼 더 이용해 보세요.")
+    assert guidance["title"] == "노리2 체크카드(Play)로 15,000원 더 이용해 보세요."
+    assert guidance["card_name"] == "노리2 체크카드(Play)"
+    assert guidance["card_image_url"]
     assert "볼까요" not in guidance["title"]

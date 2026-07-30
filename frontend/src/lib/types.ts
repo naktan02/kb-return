@@ -111,6 +111,9 @@ export type NextBestAction = {
   cta_label: string;
   href: string;
   card_code: string | null;
+  card_name?: string | null;
+  card_image_url?: string | null;
+  card_accent?: string | null;
   amount_krw: number | null;
 };
 

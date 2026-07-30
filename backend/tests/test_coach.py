@@ -14,7 +14,14 @@ def test_coach_exposes_the_next_performance_gap() -> None:
     assert plan["allocations"][0]["next_tier_spend_krw"] == 300_000
     assert plan["allocations"][0]["projected_tier_spend_krw"] == 300_000
     assert plan["allocations"][0]["remaining_after_plan_krw"] == 0
-    assert "구간까지 올라갈 수 있어요" in plan["allocations"][0]["reason"]
+    assert plan["allocations"][0]["planned_amount_krw"] == 100_000
+    assert plan["allocations"][1]["planned_amount_krw"] == 80_000
+    assert plan["allocations"][0]["expected_benefit_krw"] == 5_000
+    assert "100,000원 결제하면" in plan["allocations"][0]["reason"]
+    assert "5,000원 혜택을 받을 수 있어요" in plan["allocations"][0]["reason"]
+    assert plan["total_expected_benefit_krw"] == sum(
+        item["expected_benefit_krw"] for item in plan["allocations"]
+    )
 
 
 def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:
@@ -22,3 +29,5 @@ def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:
         CoachPlanRequest(prompt="여행 80만원 카드 추천해줘", budget_krw=800_000)
     )
     assert sum(item["planned_amount_krw"] for item in plan["allocations"]) == 800_000
+    assert plan["allocations"][0]["expected_benefit_krw"] == 20_000
+    assert plan["allocations"][0]["benefit_label"] == "항공·숙박 10% 할인"

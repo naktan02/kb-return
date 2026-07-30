@@ -24,6 +24,7 @@ import {
 } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
+import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints, getStoredUser } from "@/lib/api";
@@ -285,13 +286,24 @@ export default function ReturnHome() {
               type="button"
               onClick={() => router.push(data.briefing.primary_action.href)}
             >
-              <StarFriend
-                friend="kiki"
-                pose={1}
-                motion="action"
-                className="briefingFriend"
-              />
-              <div>
+              <div className="briefingVisualPair">
+                {data.briefing.primary_action.card_code && (
+                  <CardVisual
+                    name={data.briefing.primary_action.card_name || "KB국민카드"}
+                    code={data.briefing.primary_action.card_code}
+                    imageUrl={data.briefing.primary_action.card_image_url}
+                    accent={data.briefing.primary_action.card_accent || undefined}
+                    size="small"
+                  />
+                )}
+                <StarFriend
+                  friend="kiki"
+                  pose={1}
+                  motion="action"
+                  className="briefingFriend"
+                />
+              </div>
+              <div className="briefingCopy">
                 <small>{data.briefing.primary_action.eyebrow}</small>
                 <strong>{data.briefing.primary_action.title}</strong>
                 {data.briefing.primary_action.body && (

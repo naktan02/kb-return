@@ -14,6 +14,7 @@ from app.services import demo
 
 async def test_demo_refreshes_inside_the_rls_transaction(monkeypatch) -> None:
     events: list[str] = []
+    ingest_options: list[dict] = []
 
     class FakeSession:
         bind = SimpleNamespace(dialect=SimpleNamespace(name="postgresql"))
@@ -33,8 +34,9 @@ async def test_demo_refreshes_inside_the_rls_transaction(monkeypatch) -> None:
         async def commit(self) -> None:
             events.append("commit")
 
-    async def fake_ingest(*_args, **_kwargs):
-        return None, SimpleNamespace(id=uuid4()), None, None
+    async def fake_ingest(*_args, **kwargs):
+        ingest_options.append(kwargs)
+        return None, SimpleNamespace(id=uuid4()), [], None
 
     monkeypatch.setattr(demo, "ingest_and_calculate", fake_ingest)
     session = cast(AsyncSession, FakeSession())
@@ -42,4 +44,9 @@ async def test_demo_refreshes_inside_the_rls_transaction(monkeypatch) -> None:
     _, replay_id = await demo.create_demo(session, get_catalog(), "request-id")
 
     assert replay_id is not None
-    assert events[:5] == ["set_tenant", "add", "flush", "refresh", "commit"]
+    assert events[:4] == ["set_tenant", "add", "flush", "refresh"]
+    assert events[-1] == "commit"
+    assert events.count("commit") == 1
+    assert ingest_options
+    assert all(option["commit"] is False for option in ingest_options)
+    assert all(option["tenant_context_is_set"] is True for option in ingest_options)

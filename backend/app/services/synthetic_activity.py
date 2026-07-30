@@ -28,7 +28,7 @@ from app.services.cardpicker_merchants import nearby_cardpicker_places
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
-SYNTHETIC_DATASET_VERSION = "2026-07-31.3"
+SYNTHETIC_DATASET_VERSION = "2026-07-31.4"
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
@@ -148,7 +148,7 @@ def kb_instrument(code: str, label: str, payment_method: str = "KB_CARD") -> Car
 SCENARIOS: dict[str, SyntheticScenario] = {
     "young_professional": SyntheticScenario(
         code="young_professional",
-        display_name="김민지",
+        display_name="국민",
         scenario_name="취향 소비형 직장인",
         age_band="20대",
         gender="여성",

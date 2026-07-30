@@ -26,7 +26,7 @@ const scenarios: Array<{
   {
     code: "young_professional",
     friend: "kiki",
-    title: "민지 · 20대 여성",
+    title: "국민 · 20대 여성",
     introduction: "출퇴근길 카페와 간편결제, 주말 문화생활을 즐겨요.",
   },
   {
@@ -67,8 +67,9 @@ export default function LoginPage() {
     try {
       await startDemo(scenarioCode);
       setLeaving(true);
-      // 모션 감소 사용자는 즉시, 나머지는 노란 전환면이 화면을 덮는 시점에 이동한다.
-      window.setTimeout(() => router.push("/workspace/return"), reduced ? 40 : 620);
+      // 응답이 끝나면 짧은 전환만 보여주고 바로 이동한다. 데이터 준비시간 위에
+      // 긴 연출을 다시 더하지 않아 로그인 완료 체감이 늦어지지 않게 한다.
+      window.setTimeout(() => router.push("/workspace/return"), reduced ? 20 : 240);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "로그인하지 못했습니다.");
       setLoading(false);
@@ -83,14 +84,14 @@ export default function LoginPage() {
           ? { x: "-24vw", opacity: 0, filter: "blur(12px)" }
           : { x: 0, opacity: 1, filter: "blur(0px)" }
       }
-      transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
     >
       {leaving && (
         <motion.div
           className="loginTransitionSweep"
           initial={reduced ? false : { x: "-115%" }}
           animate={{ x: "115%" }}
-          transition={{ duration: 0.62, ease: [0.65, 0, 0.35, 1] }}
+          transition={{ duration: 0.36, ease: [0.65, 0, 0.35, 1] }}
           aria-hidden="true"
         >
           <Sparkles />

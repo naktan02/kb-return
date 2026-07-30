@@ -187,6 +187,11 @@ async def ingest_and_calculate(
     request_id: str,
     previous_month_spend_krw: int = 450_000,
     previous_month_spend_by_card: dict[str, int] | None = None,
+    known_monthly_cap_usage: dict[str, dict[str, int]] | None = None,
+    known_ledger_previous_spend: dict[str, int] | None = None,
+    *,
+    commit: bool = True,
+    tenant_context_is_set: bool = False,
 ) -> tuple[PaymentTransactionEvent, BenefitCalculationRun, list[CandidateResult], bool]:
     """결제 이벤트를 한 번만 업무 처리하고 계산 결과까지 원자적으로 저장한다.
 
@@ -196,7 +201,11 @@ async def ingest_and_calculate(
 
     # PostgreSQL에서는 요청 사용자를 세션 변수로 전달해 RLS 조건을 활성화한다.
     # SQLite 단위 테스트에는 해당 함수가 없으므로 dialect를 확인한 뒤 실행한다.
-    if session.bind is not None and session.bind.dialect.name == "postgresql":
+    if (
+        not tenant_context_is_set
+        and session.bind is not None
+        and session.bind.dialect.name == "postgresql"
+    ):
         await session.execute(
             text("SELECT set_config('app.current_user_id', :user_id, true)"),
             {"user_id": str(event.user_id)},
@@ -318,16 +327,27 @@ async def ingest_and_calculate(
         previous_month_spend_krw=previous_month_spend_krw,
     )
     engine = BenefitEngine(catalog)
-    cap_usage = await monthly_cap_usage_by_card(
-        session,
-        user_id=event.user_id,
-        occurred_at=event.occurred_at,
+    # 여러 합성 거래를 한 트랜잭션으로 준비할 때는 호출자가 앞선 거래의 한도와
+    # 직전 달 실적을 메모리에서 넘긴다. 일반 결제 API는 기존처럼 원장을 조회한다.
+    # 두 경로 모두 같은 엔진과 같은 계산원장 모델을 사용하므로 계산 결과는 같다.
+    cap_usage = (
+        known_monthly_cap_usage
+        if known_monthly_cap_usage is not None
+        else await monthly_cap_usage_by_card(
+            session,
+            user_id=event.user_id,
+            occurred_at=event.occurred_at,
+        )
     )
-    ledger_previous_spend = await previous_month_spend_by_card_from_ledger(
-        session,
-        user_id=event.user_id,
-        occurred_at=event.occurred_at,
-        catalog=catalog,
+    ledger_previous_spend = (
+        known_ledger_previous_spend
+        if known_ledger_previous_spend is not None
+        else await previous_month_spend_by_card_from_ledger(
+            session,
+            user_id=event.user_id,
+            occurred_at=event.occurred_at,
+            catalog=catalog,
+        )
     )
     candidates = engine.rank(
         tx_context,
@@ -438,8 +458,12 @@ async def ingest_and_calculate(
             details=audit_payload,
         )
     )
-    # 이 commit 하나가 수신 원장, 계산원장, Outbox, 감사기록의 정합성 경계다.
-    await session.commit()
+    # 일반 수신은 이 함수가 정합성 경계를 닫는다. 합성 데이터 묶음은 호출자가
+    # 마지막에 한 번 commit하여 로그인 중 반복 왕복을 없앤다.
+    if commit:
+        await session.commit()
+    else:
+        await session.flush()
     return transaction, run, candidates, False
 
 

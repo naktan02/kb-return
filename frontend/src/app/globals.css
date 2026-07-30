@@ -2934,11 +2934,11 @@ a {
 .todayBriefingPrimary {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 92px minmax(0, 1fr);
   width: 100%;
   min-height: 154px;
   padding: 19px 20px;
-  gap: 11px;
+  gap: 13px;
   overflow: hidden;
   border: 0;
   border-radius: 23px;
@@ -2960,14 +2960,34 @@ a {
   content: "";
 }
 
+.briefingVisualPair {
+  position: relative;
+  z-index: 1;
+  width: 92px;
+  min-width: 92px;
+  height: 76px;
+  align-self: center;
+}
+
+.briefingVisualPair .cardVisual {
+  position: absolute;
+  top: 7px;
+  left: -9px;
+  width: 74px;
+  transform: rotate(-7deg);
+  filter: drop-shadow(0 9px 10px rgb(0 0 0 / 24%));
+}
+
 .briefingFriend {
-  width: 58px;
-  margin: -8px -2px 0 -6px;
-  align-self: start;
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  z-index: 2;
+  width: 52px;
   filter: drop-shadow(0 10px 14px rgb(0 0 0 / 20%));
 }
 
-.todayBriefingPrimary > div {
+.briefingCopy {
   position: relative;
   z-index: 1;
   display: flex;
@@ -2975,13 +2995,13 @@ a {
   flex-direction: column;
 }
 
-.todayBriefingPrimary > div small {
+.briefingCopy small {
   color: var(--kb-yellow);
   font-size: 13px;
   font-weight: 850;
 }
 
-.todayBriefingPrimary > div strong {
+.briefingCopy strong {
   max-width: 300px;
   margin-top: 6px;
   font-size: 19px;
@@ -2989,7 +3009,7 @@ a {
   letter-spacing: -0.035em;
 }
 
-.todayBriefingPrimary > div p {
+.briefingCopy p {
   max-width: 330px;
   margin: 6px 0 39px;
   color: rgb(255 255 255 / 68%);
@@ -3001,7 +3021,7 @@ a {
   position: absolute;
   right: 20px;
   bottom: 15px;
-  left: 78px;
+  left: 125px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -6007,12 +6027,22 @@ a {
 
 .coachPlan li aside {
   display: flex;
-  align-items: center;
-  gap: 5px;
+  min-width: 74px;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 3px;
+  text-align: right;
+}
+
+.coachPlan li aside small {
+  color: var(--kb-warm-gray);
+  font-size: 11px;
 }
 
 .coachPlan li aside strong {
-  font-size: 12px;
+  color: #8d6000;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .coachGuardrail {

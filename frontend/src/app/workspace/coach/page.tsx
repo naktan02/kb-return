@@ -8,7 +8,6 @@ import {
   ArrowRight,
   Bot,
   Check,
-  ChevronRight,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -21,11 +20,14 @@ import { won } from "@/lib/format";
 
 type CoachPlan = {
   interpreted_budget_krw: number;
+  total_expected_benefit_krw: number;
   allocations: Array<{
     category: string;
     planned_amount_krw: number;
     card_name: string;
     card_code: string;
+    expected_benefit_krw: number;
+    benefit_label: string;
     performance_gap_krw: number;
     remaining_after_plan_krw: number;
     current_month_spend_krw: number;
@@ -42,9 +44,9 @@ type CoachPlan = {
 };
 
 const prompts = [
-  "커피 10만원, 교통 8만원 어떻게 나눠 써?",
-  "쿠팡에서 20만원 결제할 예정이야",
-  "여행 예산 80만원 카드 추천해줘",
+  "커피에 10만원 쓰면 어떤 혜택이 있어요?",
+  "쿠팡에서 20만원 결제하면 얼마를 아낄 수 있어요?",
+  "여행비 80만원은 어떤 카드로 결제할까요?",
 ];
 
 const thinkingStages = [
@@ -113,8 +115,8 @@ export default function CoachPage() {
             <div className="coachIntro">
               <div className="coachIntroCopy">
                 <span>KB Re:Turn AI COACH</span>
-                <h1>어디서 얼마 쓸지 이야기해 주세요.</h1>
-                <p>내 카드와 혜택 조건을 함께 살펴볼게요.</p>
+                <h1>어떤 혜택이 있는지 물어보세요.</h1>
+                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
               </div>
               <div className="coachHologramAvatar">
                 <i aria-hidden="true" />
@@ -195,9 +197,11 @@ export default function CoachPage() {
                       motion="groove"
                       className="coachPlanFriend"
                     />
-                    <span>이렇게 이용해 볼까요?</span>
-                    <h2>{won(plan.interpreted_budget_krw)} 혜택 계획</h2>
-                    <p>{plan.guardrail}</p>
+                    <span>이렇게 결제하면 받을 수 있어요</span>
+                    <h2>
+                      {won(plan.total_expected_benefit_krw)} 혜택을 받을 수 있어요
+                    </h2>
+                    <p>{won(plan.interpreted_budget_krw)} 결제 기준이에요.</p>
                   </div>
                   <ol>
                     {plan.allocations.map((allocation, index) => (
@@ -209,8 +213,8 @@ export default function CoachPage() {
                           <p>{allocation.reason}</p>
                         </div>
                         <aside>
-                          <strong>{won(allocation.planned_amount_krw)}</strong>
-                          <ChevronRight size={17} />
+                          <small>예상 혜택</small>
+                          <strong>+{won(allocation.expected_benefit_krw)}</strong>
                         </aside>
                       </li>
                     ))}
@@ -229,7 +233,7 @@ export default function CoachPage() {
                     )}
                   </div>
                   <button className="coachApplyButton" type="button">
-                    카드별로 같이 살펴보기
+                    카드별로 알아보기
                     <ArrowRight size={18} />
                   </button>
                 </motion.section>
@@ -250,7 +254,7 @@ export default function CoachPage() {
               onChange={(event) => setPrompt(event.target.value)}
               maxLength={600}
               disabled={loading}
-              placeholder="예정된 소비 장소와 금액을 알려주세요."
+              placeholder="어디에서 얼마를 결제할지 물어보세요."
             />
             <div className="coachComposerActions">
               <span>{prompt.length}/600</span>

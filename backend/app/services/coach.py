@@ -9,19 +9,20 @@ from __future__ import annotations
 import re
 
 from app.domain.catalog import get_catalog
+from app.domain.engine import BenefitEngine
 from app.domain.performance import resolve_performance_state
-from app.domain.types import CoachPlanRequest
+from app.domain.types import CoachPlanRequest, TransactionContext
 
 CATEGORY_HINTS = {
-    "커피": ("cafe", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
-    "카페": ("cafe", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
-    "교통": ("transit", "K-패스카드", "KB-KPASS-CREDIT"),
-    "지하철": ("transit", "K-패스카드", "KB-KPASS-CREDIT"),
-    "쇼핑": ("online_shopping", "ALL 카드", "KB-ALL"),
-    "쿠팡": ("online_shopping", "쿠팡 와우 카드", "KB-COUPANG-WOW"),
-    "여행": ("travel", "WE:SH Travel 카드", "KB-WISH-TRAVEL"),
-    "해외": ("overseas", "NEED Global 카드", "KB-NEED-GLOBAL"),
-    "배달": ("delivery", "My WE:SH 카드", "KB-MY-WISH"),
+    "커피": ("cafe", "스타벅스", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
+    "카페": ("cafe", "스타벅스", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
+    "교통": ("transit", "서울교통공사", "K-패스카드", "KB-KPASS-CREDIT"),
+    "지하철": ("transit", "서울교통공사", "K-패스카드", "KB-KPASS-CREDIT"),
+    "쇼핑": ("online_shopping", "온라인 쇼핑", "ALL 카드", "KB-ALL"),
+    "쿠팡": ("online_shopping", "쿠팡", "쿠팡 와우 카드", "KB-COUPANG-WOW"),
+    "여행": ("travel", "여행사", "WE:SH Travel 카드", "KB-WISH-TRAVEL"),
+    "해외": ("overseas", "해외 가맹점", "NEED Global 카드", "KB-NEED-GLOBAL"),
+    "배달": ("delivery", "배달의민족", "My WE:SH 카드", "KB-MY-WISH"),
 }
 
 COACH_CURRENT_SPEND_KRW = {
@@ -35,22 +36,45 @@ COACH_CURRENT_SPEND_KRW = {
 }
 
 
+def _mentioned_amount_krw(prompt: str, keyword: str) -> int | None:
+    """업종 뒤에 적힌 '10만원' 형식의 금액을 해당 업종과 연결한다."""
+
+    matched = re.search(
+        rf"{re.escape(keyword)}[^0-9]{{0,14}}(\d[\d,]*)\s*만",
+        prompt,
+    )
+    if matched is None:
+        return None
+    return int(matched.group(1).replace(",", "")) * 10_000
+
+
+def _payment_method_for(policy) -> str:
+    """해당 상품의 검수 정책이 요구하는 결제수단을 코치 계산에 적용한다."""
+
+    if any(
+        rule.requires_kbpay or "KB_PAY" in rule.payment_methods
+        for rule in policy.rules
+    ):
+        return "KB_PAY"
+    return "KB_CARD"
+
+
 def build_coach_plan(request: CoachPlanRequest) -> dict:
-    """자연어의 업종·금액 힌트를 허용된 카드 배분안으로 변환한다."""
+    """자연어 질문을 카드별 결제금액과 예상 혜택으로 변환한다."""
 
     prompt = request.prompt.strip()
     selected = []
     seen = set()
-    for keyword, (_, card_name, card_code) in CATEGORY_HINTS.items():
+    for keyword, (category, merchant_name, card_name, card_code) in CATEGORY_HINTS.items():
         if keyword in prompt and card_code not in seen:
-            selected.append((keyword, card_name, card_code))
+            selected.append((keyword, category, merchant_name, card_name, card_code))
             seen.add(card_code)
     if not selected:
         # 업종 단서를 찾지 못해도 임의 상품을 생성하지 않고 검수된 생활비 기본
         # 조합으로 안내한다.
         selected = [
-            ("생활비", "My WE:SH 카드", "KB-MY-WISH"),
-            ("나머지", "ALL 카드", "KB-ALL"),
+            ("생활비", "all", "생활 가맹점", "My WE:SH 카드", "KB-MY-WISH"),
+            ("나머지", "all", "국내 가맹점", "ALL 카드", "KB-ALL"),
         ]
 
     amounts = [
@@ -58,41 +82,76 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
     ]
     declared = sum(amounts)
     # 문장에 적힌 합계가 API budget보다 크면 서버 budget을 상한으로 사용한다.
-    # 이후 나눗셈 나머지는 첫 배분에만 더해 총액 보존을 보장한다.
+    # 업종별 금액이 명확하면 그대로 연결하고, 부족한 경우에만 균등 배분한다.
     budget = min(request.budget_krw, declared) if declared else request.budget_krw
-    unit = budget // len(selected)
-    remainder = budget - unit * len(selected)
+    mentioned_amounts = [
+        _mentioned_amount_krw(prompt, keyword) for keyword, *_rest in selected
+    ]
+    if all(amount is not None for amount in mentioned_amounts):
+        raw_allocations = [int(amount or 0) for amount in mentioned_amounts]
+        raw_total = sum(raw_allocations)
+        if raw_total > budget:
+            planned_amounts = [
+                amount * budget // raw_total for amount in raw_allocations
+            ]
+            planned_amounts[0] += budget - sum(planned_amounts)
+        else:
+            planned_amounts = raw_allocations
+    else:
+        unit = budget // len(selected)
+        planned_amounts = [unit for _ in selected]
+        planned_amounts[0] += budget - sum(planned_amounts)
 
     allocations = []
     catalog = get_catalog()
-    for index, (category, card_name, card_code) in enumerate(selected):
-        amount = unit + (remainder if index == 0 else 0)
+    engine = BenefitEngine(catalog)
+    for index, (category_label, category, merchant_name, card_name, card_code) in enumerate(
+        selected
+    ):
+        amount = planned_amounts[index]
         policy = catalog.by_code[card_code]
         current_spend = COACH_CURRENT_SPEND_KRW.get(card_code, 0)
         current_state = resolve_performance_state(policy, current_spend)
         projected_state = resolve_performance_state(policy, current_spend + amount)
         performance_gap = current_state.remaining_to_next_tier_krw
-        if current_state.next_tier_spend_krw is None:
-            reason = "전월실적 조건 없이 카드 혜택을 받을 수 있어요."
-        elif (
-            projected_state.current_tier_spend_krw
-            > current_state.current_tier_spend_krw
-        ):
-            reason = (
-                f"예정된 이용으로 {projected_state.current_tier_spend_krw:,}원 "
-                "구간까지 올라갈 수 있어요."
-            )
+        performance_for_benefit = max(
+            current_spend,
+            projected_state.current_tier_spend_krw,
+        )
+        benefit_result = engine.evaluate_card(
+            policy,
+            TransactionContext(
+                merchant_name=merchant_name,
+                merchant_category=category,
+                amount_krw=amount,
+                actual_reward_krw=None,
+                payment_method=_payment_method_for(policy),
+                previous_month_spend_krw=performance_for_benefit,
+            ),
+        )
+        applied_traces = [
+            trace
+            for trace in benefit_result.traces
+            if trace.outcome == "APPLIED" and trace.applied_benefit_krw > 0
+        ]
+        if applied_traces:
+            benefit_label = applied_traces[0].label
+        elif projected_state.next_tier_benefit_labels:
+            benefit_label = projected_state.next_tier_benefit_labels[0]
         else:
-            reason = (
-                f"{current_state.next_tier_spend_krw:,}원 구간까지 "
-                f"{performance_gap:,}원 남았어요."
-            )
+            benefit_label = policy.rules[0].label
+        reason = (
+            f"{card_name}로 {amount:,}원 결제하면 {benefit_label}으로 "
+            f"{benefit_result.expected_benefit_krw:,}원 혜택을 받을 수 있어요."
+        )
         allocations.append(
             {
-                "category": category,
+                "category": category_label,
                 "planned_amount_krw": amount,
                 "card_name": card_name,
                 "card_code": card_code,
+                "expected_benefit_krw": benefit_result.expected_benefit_krw,
+                "benefit_label": benefit_label,
                 "performance_gap_krw": performance_gap,
                 "remaining_after_plan_krw": (
                     projected_state.remaining_to_next_tier_krw
@@ -123,6 +182,9 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
     )
     return {
         "interpreted_budget_krw": budget,
+        "total_expected_benefit_krw": sum(
+            allocation["expected_benefit_krw"] for allocation in allocations
+        ),
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
         "guardrail": guardrail,

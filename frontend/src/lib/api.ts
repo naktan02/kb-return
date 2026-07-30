@@ -17,7 +17,7 @@ import type {
 const TOKEN_KEY = "kbreturn.demo.token";
 const USER_KEY = "kbreturn.demo.user";
 const DATASET_VERSION_KEY = "kbreturn.demo.dataset-version";
-const CURRENT_DATASET_VERSION = "2026-07-31.3";
+const CURRENT_DATASET_VERSION = "2026-07-31.4";
 let sessionBootstrapPromise: Promise<DemoSession> | null = null;
 
 export function getToken(): string | null {
