@@ -95,6 +95,14 @@ async def create_demo(
         if event.occurred_at == latest_occurred_at:
             first_replay_id = run.id
     assert first_replay_id is not None
+    # ingest_and_calculate의 각 commit 뒤에는 PostgreSQL RLS 사용자 문맥도 끝난다.
+    # 세션 준비 완료 플래그를 갱신하기 전에 같은 사용자를 다시 설정해야 UPDATE가
+    # 보안 정책에 의해 0건 처리되지 않는다.
+    if session.bind is not None and session.bind.dialect.name == "postgresql":
+        await session.execute(
+            text("SELECT set_config('app.current_user_id', :user_id, true)"),
+            {"user_id": str(user_id)},
+        )
     demo_session.persona = {
         **demo_session.persona,
         "synthetic_bootstrap_complete": True,
