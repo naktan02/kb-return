@@ -287,7 +287,11 @@ async def ingest_and_calculate(
         )
     )
     session.add(transaction)
-    if not trusted_new_event:
+    if trusted_new_event:
+        # 계산원장 행을 마지막에 일괄 저장하더라도 참조 대상인 거래는 먼저
+        # PostgreSQL에 둔다. 일반 경로보다 조회는 생략하면서 외래키 순서는 지킨다.
+        await session.flush([transaction])
+    else:
         await session.flush()
 
     # 취소·정정은 새 승인처럼 보이면 안 된다. 원승인 키로 현재 상태 투영을 찾아
@@ -405,7 +409,11 @@ async def ingest_and_calculate(
         top_missed_benefit_krw=top.missed_benefit_krw if top else None,
     )
     session.add(run)
-    if not trusted_new_event:
+    if trusted_new_event:
+        # 현재 상태와 계산 실행을 먼저 확정한 뒤 카드별 계산원장은 최종 commit에서
+        # 묶어 저장한다. 거래마다 네 번 flush하던 기존 준비 비용을 절반으로 줄인다.
+        await session.flush([current, run])
+    else:
         await session.flush()
 
     # 계산 결과를 JSON 한 덩어리로 저장하지 않고 카드별 불변 행으로 남겨 순위와
