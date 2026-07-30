@@ -12,9 +12,14 @@ declare global {
   }
 }
 
+export type NaverLatLng = {
+  lat: () => number;
+  lng: () => number;
+};
+
 export type NaverMapsApi = {
   Map: new (element: HTMLElement, options: Record<string, unknown>) => NaverMap;
-  LatLng: new (lat: number, lng: number) => unknown;
+  LatLng: new (lat: number, lng: number) => NaverLatLng;
   Marker: new (options: Record<string, unknown>) => NaverMarker;
   Event: {
     addListener: (
@@ -32,6 +37,7 @@ export type NaverMap = {
   setCenter: (position: unknown) => void;
   setZoom: (zoom: number, effect?: boolean) => void;
   getZoom: () => number;
+  getCenter: () => NaverLatLng;
   destroy: () => void;
 };
 

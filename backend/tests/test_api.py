@@ -147,6 +147,14 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     )
     assert all(item["merchant_category"] != "local" for item in places.json()["items"])
     assert all(item["benefit_name"] for item in places.json()["items"])
+    matched_places = [
+        item for item in places.json()["items"] if item["estimated_benefit_krw"] > 0
+    ]
+    assert matched_places
+    assert all(
+        item["reason"] == "지금 가진 카드 중 여기서 가장 잘 맞는 카드를 골라 봤어요."
+        for item in matched_places
+    )
     assert {"cafe", "convenience", "food"}.issubset(
         {item["code"] for item in places.json()["categories"]}
     )

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { MerchantPlace } from "@/lib/types";
-import { clusterMerchantPlaces } from "./map-clustering";
+import {
+  clusterMerchantPlaces,
+  zoomForSearchRadius,
+} from "./map-clustering";
 
 const place = (id: string, lat: number, lng: number): MerchantPlace => ({
   id,
@@ -19,6 +22,12 @@ const place = (id: string, lat: number, lng: number): MerchantPlace => ({
 });
 
 describe("merchant map clustering", () => {
+  it("keeps map zoom synchronized with the selected search radius", () => {
+    expect(zoomForSearchRadius(1_000)).toBe(15);
+    expect(zoomForSearchRadius(3_000)).toBe(14);
+    expect(zoomForSearchRadius(5_000)).toBe(13);
+  });
+
   it("keeps every merchant selectable at a close zoom", () => {
     const clusters = clusterMerchantPlaces(
       [

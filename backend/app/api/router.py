@@ -670,7 +670,7 @@ def owned_card_recommendation(
         results = [engine.evaluate_card(card, transaction) for card in valid_cards]
     best = max(results, key=lambda item: item.expected_benefit_krw)
     reason = (
-        "지금 가진 카드 중 이 매장과 가장 잘 맞는 카드를 골라 봤어요."
+        "지금 가진 카드 중 여기서 가장 잘 맞는 카드를 골라 봤어요."
         if best.expected_benefit_krw
         else "지금 가진 카드 중 여기에서 먼저 써 볼 카드를 골라 봤어요."
     )

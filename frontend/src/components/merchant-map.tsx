@@ -7,7 +7,11 @@
  */
 import { MapPinned } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { clusterMerchantPlaces } from "@/lib/map-clustering";
+import { StarFriend } from "@/components/brand";
+import {
+  clusterMerchantPlaces,
+  zoomForSearchRadius,
+} from "@/lib/map-clustering";
 import type { MerchantPlace } from "@/lib/types";
 import {
   getNaverMapsClientId,
@@ -23,13 +27,17 @@ export function MerchantMap({
   places,
   selectedId,
   onSelect,
+  onCenterChange,
   locationKind,
+  radiusM,
 }: {
   center: { lat: number; lng: number };
   places: MerchantPlace[];
   selectedId?: string;
   onSelect: (place: MerchantPlace) => void;
-  locationKind: "gps" | "fallback";
+  onCenterChange: (center: { lat: number; lng: number }) => void;
+  locationKind: "gps" | "fallback" | "map";
+  radiusM: number;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<NaverMap | null>(null);
@@ -37,7 +45,6 @@ export function MerchantMap({
   const markersRef = useRef<NaverMarker[]>([]);
   const listenersRef = useRef<unknown[]>([]);
   const mapListenersRef = useRef<unknown[]>([]);
-  const userMarkerRef = useRef<NaverMarker | null>(null);
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(15);
@@ -75,12 +82,10 @@ export function MerchantMap({
     listenersRef.current = [];
     mapListenersRef.current = [];
     try {
-      userMarkerRef.current?.setMap(null);
       mapRef.current?.destroy();
     } catch {
       // 동적 SDK가 무효여도 아래 정적 지도 이미지는 계속 사용할 수 있다.
     }
-    userMarkerRef.current = null;
     mapRef.current = null;
     apiRef.current = null;
   };
@@ -101,7 +106,7 @@ export function MerchantMap({
         const position = new maps.LatLng(center.lat, center.lng);
         const map = new maps.Map(container.current, {
           center: position,
-          zoom: 15,
+          zoom: zoomForSearchRadius(radiusM),
           zoomControl: true,
           zoomControlOptions: { position: maps.Position.TOP_RIGHT },
           scaleControl: false,
@@ -113,13 +118,14 @@ export function MerchantMap({
           maps.Event.addListener(map, "zoom_changed", () => {
             setZoomLevel(map.getZoom());
           }),
+          maps.Event.addListener(map, "dragend", () => {
+            const movedCenter = map.getCenter();
+            onCenterChange({
+              lat: movedCenter.lat(),
+              lng: movedCenter.lng(),
+            });
+          }),
         );
-        userMarkerRef.current = new maps.Marker({
-          map,
-          position,
-          zIndex: 200,
-          icon: locationMarkerIcon(locationKind),
-        });
         setMapError(null);
         setMapReady(true);
       })
@@ -149,21 +155,20 @@ export function MerchantMap({
   }, []);
 
   useEffect(() => {
-    // 사용자 위치가 바뀌면 지도 중심과 현재 위치 마커만 교체한다.
+    // GPS·폴백·지도 이동으로 검색 중심이 바뀌면 지도 중심을 같은 좌표로 맞춘다.
     const maps = apiRef.current;
     const map = mapRef.current;
     if (!maps || !map) return;
     const position = new maps.LatLng(center.lat, center.lng);
     map.setCenter(position);
-    map.setZoom(15, true);
-    userMarkerRef.current?.setMap(null);
-    userMarkerRef.current = new maps.Marker({
-      map,
-      position,
-      zIndex: 200,
-      icon: locationMarkerIcon(locationKind),
-    });
-  }, [center.lat, center.lng, locationKind, mapReady]);
+  }, [center.lat, center.lng, mapReady]);
+
+  useEffect(() => {
+    // 반경 버튼은 조회 쿼리뿐 아니라 실제 지도 축척에도 즉시 반영한다.
+    const map = mapRef.current;
+    if (!map) return;
+    map.setZoom(zoomForSearchRadius(radiusM), true);
+  }, [radiusM, mapReady]);
 
   useEffect(() => {
     // 가맹점 목록이나 선택 상태가 바뀔 때 마커와 클릭 리스너를 한 묶음으로
@@ -203,6 +208,7 @@ export function MerchantMap({
           }
           map.setCenter(new maps.LatLng(cluster.lat, cluster.lng));
           map.setZoom(Math.min(17, zoomLevel + 2), true);
+          onCenterChange({ lat: cluster.lat, lng: cluster.lng });
         }),
       );
     });
@@ -212,7 +218,14 @@ export function MerchantMap({
       markersRef.current = [];
       listenersRef.current = [];
     };
-  }, [places, selectedId, onSelect, mapReady, zoomLevel]);
+  }, [
+    places,
+    selectedId,
+    onSelect,
+    onCenterChange,
+    mapReady,
+    zoomLevel,
+  ]);
 
   return (
     <div className="merchantMap" aria-label="네이버 가맹점 혜택 지도">
@@ -226,6 +239,25 @@ export function MerchantMap({
         ref={container}
         className={`naverMapCanvas ${mapReady ? "ready" : ""}`}
       />
+      <div
+        className={`mapCenterCharacter mapCenterCharacter--${locationKind}`}
+        aria-label={
+          locationKind === "gps"
+            ? "현재 위치 중심"
+            : locationKind === "map"
+              ? "선택한 지도 중심"
+              : "KB국민은행 본점 중심"
+        }
+      >
+        <StarFriend friend="ager" pose={1} motion="curious" />
+        <span>
+          {locationKind === "gps"
+            ? "내 위치"
+            : locationKind === "map"
+              ? "이곳에서 찾기"
+              : "KB 본점"}
+        </span>
+      </div>
       {mapError && (
         <div className="mapProviderError" role="status">
           <MapPinned size={20} />
@@ -235,20 +267,6 @@ export function MerchantMap({
       )}
     </div>
   );
-}
-
-function locationMarkerIcon(locationKind: "gps" | "fallback") {
-  if (locationKind === "gps") {
-    return {
-      content: '<div class="naverUserMarker"><span></span><i></i></div>',
-      anchor: { x: 16, y: 16 },
-    };
-  }
-  return {
-    content:
-      '<div aria-label="KB국민은행 본점" style="display:grid;width:38px;height:38px;place-items:center;border:3px solid white;border-radius:50% 50% 50% 0;color:#262626;background:#ffbc00;box-shadow:0 8px 18px rgba(0,0,0,.22);transform:rotate(-45deg)"><strong style="font:900 12px/1 Arial,sans-serif;transform:rotate(45deg)">KB</strong></div>',
-    anchor: { x: 19, y: 38 },
-  };
 }
 
 function categoryGlyph(category: string): string {

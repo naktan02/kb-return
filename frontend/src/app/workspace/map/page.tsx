@@ -7,15 +7,20 @@
  */
 import {
   ChevronRight,
+  List,
   LocateFixed,
+  Map as MapIcon,
   MapPinned,
   Monitor,
-  ShieldCheck,
 } from "lucide-react";
+import {
+  motion,
+  type PanInfo,
+  useDragControls,
+} from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/app-shell";
-import { StarFriend } from "@/components/brand";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { MerchantMap } from "@/components/merchant-map";
@@ -56,7 +61,14 @@ const CATEGORY_OPTIONS = [
 
 // fallback은 권한 거부·좌표 오류·위치 API 미지원 상태를 모두 포함한다.
 // locating을 별도 상태로 둬 GPS 확인 중에 본점 주소가 확정 위치처럼 보이지 않게 한다.
-type LocationMode = "fallback" | "locating" | "gps";
+type LocationMode = "fallback" | "locating" | "gps" | "map";
+type SheetSnap = "expanded" | "half" | "peek";
+
+const DEFAULT_SHEET_OFFSETS: Record<SheetSnap, number> = {
+  expanded: 0,
+  half: 320,
+  peek: 520,
+};
 
 export default function MapPage() {
   const router = useRouter();
@@ -70,11 +82,18 @@ export default function MapPage() {
     useState<LocationMode>("fallback");
   const [desktopGpsNotice, setDesktopGpsNotice] = useState(false);
   const [selected, setSelected] = useState<MerchantPlace | null>(null);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
+  const [sheetOffsets, setSheetOffsets] = useState(DEFAULT_SHEET_OFFSETS);
+  const sheetRef = useRef<HTMLElement>(null);
+  const sheetDragControls = useDragControls();
   const selectedRecommendation = useRef<HTMLElement>(null);
   const desktopNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
-  const select = useCallback((place: MerchantPlace) => setSelected(place), []);
+  const select = useCallback((place: MerchantPlace) => {
+    setSelected(place);
+    setSheetSnap("expanded");
+  }, []);
   const { data, loading, error, refresh } = useResource(
     () =>
       endpoints.places({
@@ -94,7 +113,20 @@ export default function MapPage() {
       lng: KB_HEADQUARTERS_LOCATION.lng,
     });
     setLocationMode("fallback");
+    setSheetSnap("peek");
   }, []);
+
+  const useMapCenter = useCallback(
+    (nextCenter: { lat: number; lng: number }) => {
+      // API가 지원하는 국내 좌표 안에서만 검색 중심을 바꾼다. 지도 자체는 계속
+      // 움직일 수 있지만 범위를 벗어난 좌표로 잘못된 가맹점 요청을 보내지 않는다.
+      if (!isUsableKoreaCoordinate(nextCenter.lat, nextCenter.lng)) return;
+      setCenter(nextCenter);
+      setLocationMode("map");
+      setSelected(null);
+    },
+    [],
+  );
 
   const showDesktopGpsNotice = useCallback(() => {
     // User-Agent와 fine pointer를 함께 보되 이 판정으로 GPS를 버리지는 않는다.
@@ -129,12 +161,57 @@ export default function MapPage() {
         }
         setCenter({ lat: coords.latitude, lng: coords.longitude });
         setLocationMode("gps");
+        setSheetSnap("peek");
         showDesktopGpsNotice();
       },
       useFallbackLocation,
       { enableHighAccuracy: true, timeout: 8_000, maximumAge: 60_000 },
     );
   }, [showDesktopGpsNotice, useFallbackLocation]);
+
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+
+    const measure = () => {
+      const sheetHeight = sheet.offsetHeight;
+      const halfVisible = Math.min(
+        460,
+        Math.max(350, window.innerHeight * 0.48),
+      );
+      const peekVisible = 190;
+      setSheetOffsets({
+        expanded: 0,
+        half: Math.max(0, sheetHeight - halfVisible),
+        peek: Math.max(0, sheetHeight - peekVisible),
+      });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(sheet);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const settleSheet = useCallback(
+    (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+      const projected =
+        sheetOffsets[sheetSnap] + info.offset.y + info.velocity.y * 0.08;
+      const nextSnap = (Object.keys(sheetOffsets) as SheetSnap[]).reduce(
+        (nearest, candidate) =>
+          Math.abs(sheetOffsets[candidate] - projected) <
+          Math.abs(sheetOffsets[nearest] - projected)
+            ? candidate
+            : nearest,
+        "expanded",
+      );
+      setSheetSnap(nextSnap);
+    },
+    [sheetOffsets, sheetSnap],
+  );
 
   useEffect(() => {
     // 첫 진입 시 한 번 위치를 확인한다. locate는 useCallback으로 안정화되어
@@ -180,10 +257,10 @@ export default function MapPage() {
 
   return (
     <AppShell>
-      {loading && (
+      {loading && !data && (
         <LoadingState label="KB Re:Turn이 내 주변 혜택을 찾고 있어요" />
       )}
-      {error && <ErrorState message={error} retry={refresh} />}
+      {error && !data && <ErrorState message={error} retry={refresh} />}
       {data && (
         <div className="mapPage">
           <div className="mapCanvas">
@@ -192,8 +269,22 @@ export default function MapPage() {
               places={data.items}
               selectedId={selected?.id}
               onSelect={select}
-              locationKind={locationMode === "gps" ? "gps" : "fallback"}
+              onCenterChange={useMapCenter}
+              locationKind={
+                locationMode === "gps"
+                  ? "gps"
+                  : locationMode === "map"
+                    ? "map"
+                    : "fallback"
+              }
+              radiusM={radiusM}
             />
+            {loading && (
+              <div className="mapRefreshing" role="status" aria-live="polite">
+                <span />
+                이곳 주변을 다시 찾고 있어요
+              </div>
+            )}
             {desktopGpsNotice && (
               <div
                 className={styles.desktopGpsNotice}
@@ -211,7 +302,10 @@ export default function MapPage() {
                   type="button"
                   className={radiusM === value ? "selected" : ""}
                   key={value}
-                  onClick={() => setRadiusM(value)}
+                  onClick={() => {
+                    setRadiusM(value);
+                    setSelected(null);
+                  }}
                 >
                   {value / 1000}km
                 </button>
@@ -227,60 +321,106 @@ export default function MapPage() {
             </button>
           </div>
 
-          <section className="merchantSheet">
-            <div className="sheetHandle" />
-            <div className="sheetLead">
-              <div>
-                <span>
-                  {locationMode === "gps"
-                    ? `내 위치 반경 ${radiusM / 1000}km`
-                    : locationMode === "locating"
-                      ? "현재 위치 확인 중 · KB국민은행 본점 기준"
-                      : `KB국민은행 본점 기준 반경 ${radiusM / 1000}km`}
-                </span>
-                {locationMode !== "gps" && (
-                  <small className={styles.fallbackAddress}>
-                    {KB_HEADQUARTERS_LOCATION.address}
-                  </small>
-                )}
-                <h1>가까운 곳에서 혜택을 받아 볼까요?</h1>
+          <motion.section
+            ref={sheetRef}
+            className={`merchantSheet merchantSheet--${sheetSnap}`}
+            initial={false}
+            animate={{ y: sheetOffsets[sheetSnap] }}
+            transition={{ type: "spring", stiffness: 420, damping: 38 }}
+            drag="y"
+            dragControls={sheetDragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: sheetOffsets.peek }}
+            dragElastic={0.035}
+            dragMomentum={false}
+            onDragEnd={settleSheet}
+          >
+            <div className="sheetControlBar">
+              <div
+                className="sheetDragTarget"
+                role="separator"
+                aria-label="혜택처 목록 높이 조절"
+                aria-orientation="horizontal"
+                tabIndex={0}
+                onPointerDown={(event) => sheetDragControls.start(event)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowUp") setSheetSnap("expanded");
+                  if (event.key === "ArrowDown") setSheetSnap("peek");
+                }}
+              >
+                <span className="sheetHandle" />
               </div>
-              <StarFriend
-                friend="ager"
-                pose={1}
-                motion="curious"
-                className="mapFriend"
-              />
+              <div className="mapViewSwitcher" aria-label="지도와 목록 보기">
+                <button
+                  type="button"
+                  className={sheetSnap === "peek" ? "selected" : ""}
+                  onClick={() => setSheetSnap("peek")}
+                >
+                  <MapIcon size={16} /> 지도
+                </button>
+                <button
+                  type="button"
+                  className={sheetSnap !== "peek" ? "selected" : ""}
+                  onClick={() => setSheetSnap("expanded")}
+                >
+                  <List size={16} /> 목록
+                </button>
+              </div>
             </div>
 
-            {selected && (
-              <section className="selectedMerchant" ref={selectedRecommendation}>
-                <div className="selectedMerchantCard">
-                  <CardVisual
-                    name={selected.recommended_card}
-                    code={selected.card_code}
-                    accent="#5B55E7"
-                    imageUrl={selected.card_image_url}
-                    size="small"
-                  />
-                </div>
+            <div className="merchantSheetViewport">
+              <div className="sheetLead">
                 <div>
-                  <span>{selected.name}</span>
-                  <h2>최대로 받을 수 있는 혜택</h2>
-                  <strong>{selected.benefit_name}</strong>
-                  <p>{selected.reason}</p>
-                  <small>추천 카드 · {selected.recommended_card}</small>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push(`/workspace/cards/${selected.card_code}`)
-                    }
-                  >
-                    카드 혜택 자세히 보기 <ChevronRight size={16} />
-                  </button>
+                  <span>
+                    {locationMode === "gps"
+                      ? `내 위치 반경 ${radiusM / 1000}km`
+                      : locationMode === "locating"
+                        ? "현재 위치 확인 중 · KB국민은행 본점 기준"
+                        : locationMode === "map"
+                          ? `선택한 지도 중심 반경 ${radiusM / 1000}km`
+                          : `KB국민은행 본점 기준 반경 ${radiusM / 1000}km`}
+                  </span>
+                  {(locationMode === "fallback" ||
+                    locationMode === "locating") && (
+                    <small className={styles.fallbackAddress}>
+                      {KB_HEADQUARTERS_LOCATION.address}
+                    </small>
+                  )}
+                  <h1>가까운 곳에서 혜택을 받아 볼까요?</h1>
                 </div>
-              </section>
-            )}
+              </div>
+
+              {selected && (
+                <section
+                  className="selectedMerchant"
+                  ref={selectedRecommendation}
+                >
+                  <div className="selectedMerchantCard">
+                    <CardVisual
+                      name={selected.recommended_card}
+                      code={selected.card_code}
+                      accent="#5B55E7"
+                      imageUrl={selected.card_image_url}
+                      size="small"
+                    />
+                  </div>
+                  <div>
+                    <span>{selected.name}</span>
+                    <h2>최대로 받을 수 있는 혜택</h2>
+                    <strong>{selected.benefit_name}</strong>
+                    <p>{selected.reason}</p>
+                    <small>추천 카드 · {selected.recommended_card}</small>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        router.push(`/workspace/cards/${selected.card_code}`)
+                      }
+                    >
+                      카드 혜택 자세히 보기 <ChevronRight size={16} />
+                    </button>
+                  </div>
+                </section>
+              )}
 
             <div className="mapCategoryRail" aria-label="가맹점 업종 필터">
               {availableCategoryOptions.map(([code, label]) => (
@@ -300,39 +440,38 @@ export default function MapPage() {
               ))}
             </div>
 
-            <div className="mapPublicSource">
-              <ShieldCheck size={15} />
-              <div>
-                <strong>우리 주변에는 어떤 혜택이 숨어 있을까요?</strong>
-                <span>마음에 드는 곳을 콕 눌러 같이 찾아봐요.</span>
-              </div>
-            </div>
-
             {data.items.length ? (
-              <div className="merchantScroller">
-                {data.items.slice(0, 30).map((place) => (
-                  <button
-                    type="button"
-                    key={place.id}
-                    className={selected?.id === place.id ? "selected" : ""}
-                    onClick={() => setSelected(place)}
-                  >
-                    <div className="merchantDistance">
-                      <strong>
-                        {place.distance_m && place.distance_m >= 1000
-                          ? `${(place.distance_m / 1000).toFixed(1)}km`
-                          : `${place.distance_m ?? 0}m`}
-                      </strong>
-                      <span>{place.category}</span>
-                    </div>
-                    <div className="merchantCopy">
-                      <strong>{place.name}</strong>
-                      <em>추천 확인하기</em>
-                    </div>
-                    <ChevronRight size={18} />
-                  </button>
-                ))}
-              </div>
+              <>
+                <div className="merchantTableHead" aria-hidden="true">
+                  <span>거리·업종</span>
+                  <span>혜택처</span>
+                  <span>추천</span>
+                </div>
+                <div className="merchantScroller">
+                  {data.items.slice(0, 30).map((place) => (
+                    <button
+                      type="button"
+                      key={place.id}
+                      className={selected?.id === place.id ? "selected" : ""}
+                      onClick={() => select(place)}
+                    >
+                      <div className="merchantDistance">
+                        <strong>
+                          {place.distance_m && place.distance_m >= 1000
+                            ? `${(place.distance_m / 1000).toFixed(1)}km`
+                            : `${place.distance_m ?? 0}m`}
+                        </strong>
+                        <span>{place.category}</span>
+                      </div>
+                      <div className="merchantCopy">
+                        <strong>{place.name}</strong>
+                        <em>추천 확인하기</em>
+                      </div>
+                      <ChevronRight size={18} />
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="mapEmpty">
                 <MapPinned size={24} />
@@ -340,7 +479,8 @@ export default function MapPage() {
                 <span>조금 더 멀리 보거나 다른 종류를 골라 볼까요?</span>
               </div>
             )}
-          </section>
+            </div>
+          </motion.section>
         </div>
       )}
     </AppShell>

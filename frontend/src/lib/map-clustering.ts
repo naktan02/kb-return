@@ -7,6 +7,13 @@ export type MerchantCluster = {
   places: MerchantPlace[];
 };
 
+/** 검색 반경과 화면 축척을 같은 기준으로 유지한다. */
+export function zoomForSearchRadius(radiusM: number): number {
+  if (radiusM <= 1_000) return 15;
+  if (radiusM <= 3_000) return 14;
+  return 13;
+}
+
 /**
  * 축소된 지도에서는 가까운 핀을 화면 격자 단위로 묶는다.
  * 위도가 높을수록 경도 1도의 실제 거리가 짧아지는 점을 보정해 서울 밖에서도
