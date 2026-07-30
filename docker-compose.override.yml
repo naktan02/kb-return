@@ -1,0 +1,8 @@
+# Local-development override. Docker Compose merges this file with
+# docker-compose.yml automatically; production deployments should not use it.
+services:
+  postgres:
+    # Expose PostgreSQL only to this computer for VS Code/DBeaver inspection.
+    # Host port 15432 avoids conflicts with a locally installed PostgreSQL.
+    ports:
+      - "127.0.0.1:15432:5432"
