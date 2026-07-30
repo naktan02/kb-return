@@ -98,6 +98,7 @@ async def create_demo(
             known_ledger_previous_spend=spend_by_month.get(previous_year_month, {}),
             commit=False,
             tenant_context_is_set=True,
+            trusted_new_event=True,
         )
         card_code = event.card_product_code
         if card_code in catalog.by_code:

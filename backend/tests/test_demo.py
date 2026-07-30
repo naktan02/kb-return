@@ -50,3 +50,4 @@ async def test_demo_refreshes_inside_the_rls_transaction(monkeypatch) -> None:
     assert ingest_options
     assert all(option["commit"] is False for option in ingest_options)
     assert all(option["tenant_context_is_set"] is True for option in ingest_options)
+    assert all(option["trusted_new_event"] is True for option in ingest_options)

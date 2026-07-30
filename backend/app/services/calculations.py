@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text
@@ -192,6 +192,7 @@ async def ingest_and_calculate(
     *,
     commit: bool = True,
     tenant_context_is_set: bool = False,
+    trusted_new_event: bool = False,
 ) -> tuple[PaymentTransactionEvent, BenefitCalculationRun, list[CandidateResult], bool]:
     """결제 이벤트를 한 번만 업무 처리하고 계산 결과까지 원자적으로 저장한다.
 
@@ -210,11 +211,13 @@ async def ingest_and_calculate(
             text("SELECT set_config('app.current_user_id', :user_id, true)"),
             {"user_id": str(event.user_id)},
         )
-    existing = await session.scalar(
-        select(PaymentTransactionEvent).where(
-            PaymentTransactionEvent.idempotency_key == idempotency_key
+    existing = None
+    if not trusted_new_event:
+        existing = await session.scalar(
+            select(PaymentTransactionEvent).where(
+                PaymentTransactionEvent.idempotency_key == idempotency_key
+            )
         )
-    )
     if existing:
         # 네트워크 재시도로 같은 요청이 들어와도 저장 행을 늘리지 않는다. 계산원장
         # 최신 버전과 후보를 읽어 최초 요청과 같은 응답을 재구성한다.
@@ -257,6 +260,7 @@ async def ingest_and_calculate(
     payload = event.model_dump(mode="json")
     digest = payload_digest(payload)
     transaction = PaymentTransactionEvent(
+        **({"id": uuid4()} if trusted_new_event else {}),
         source_system=event.source_system,
         source_event_id=event.source_event_id,
         idempotency_key=idempotency_key,
@@ -283,7 +287,8 @@ async def ingest_and_calculate(
         )
     )
     session.add(transaction)
-    await session.flush()
+    if not trusted_new_event:
+        await session.flush()
 
     # 취소·정정은 새 승인처럼 보이면 안 된다. 원승인 키로 현재 상태 투영을 찾아
     # 최신 이벤트만 가리키게 하되, 앞서 저장한 이벤트 원장 행은 수정하지 않는다.
@@ -292,14 +297,17 @@ async def ingest_and_calculate(
         if event.event_type != EventType.APPROVAL and event.original_approval_id
         else event.approval_id
     )
-    current = await session.scalar(
-        select(PaymentTransactionCurrent).where(
-            PaymentTransactionCurrent.source_system == event.source_system,
-            PaymentTransactionCurrent.approval_id == projection_approval_id,
+    current = None
+    if not trusted_new_event:
+        current = await session.scalar(
+            select(PaymentTransactionCurrent).where(
+                PaymentTransactionCurrent.source_system == event.source_system,
+                PaymentTransactionCurrent.approval_id == projection_approval_id,
+            )
         )
-    )
     if current is None:
         current = PaymentTransactionCurrent(
+            **({"id": uuid4()} if trusted_new_event else {}),
             source_system=event.source_system,
             approval_id=projection_approval_id,
             user_id=event.user_id,
@@ -313,7 +321,8 @@ async def ingest_and_calculate(
         current.processing_state = (
             "CANCELLED" if event.event_type == EventType.CANCELLATION else "CORRECTED"
         )
-    await session.flush()
+    if not trusted_new_event:
+        await session.flush()
 
     # 엔진에는 원장 모델을 직접 넘기지 않고 정책 계산에 필요한 값만 담은 불변
     # 컨텍스트를 전달한다. 취소금액은 음수일 수 있어 비교 계산 기준은 절댓값이다.
@@ -383,6 +392,7 @@ async def ingest_and_calculate(
     top = candidates[0] if candidates else None
 
     run = BenefitCalculationRun(
+        **({"id": uuid4()} if trusted_new_event else {}),
         transaction_event_id=transaction.id,
         user_id=event.user_id,
         run_number=1,
@@ -395,7 +405,8 @@ async def ingest_and_calculate(
         top_missed_benefit_krw=top.missed_benefit_krw if top else None,
     )
     session.add(run)
-    await session.flush()
+    if not trusted_new_event:
+        await session.flush()
 
     # 계산 결과를 JSON 한 덩어리로 저장하지 않고 카드별 불변 행으로 남겨 순위와
     # 근거를 조회할 수 있게 한다. 재계산 시에는 기존 행 수정 대신 새 run을 만든다.
@@ -420,6 +431,7 @@ async def ingest_and_calculate(
     # 외부 알림을 여기서 바로 보내지 않는다. 업무 데이터와 같은 트랜잭션에
     # Outbox를 기록하면 commit 직후 프로세스가 종료돼도 워커가 다시 처리할 수 있다.
     outbox = OutboxMessage(
+        **({"id": uuid4()} if trusted_new_event else {}),
         aggregate_type="benefit_replay",
         aggregate_id=str(run.id),
         event_type="BENEFIT_REPLAY_CALCULATED",
@@ -462,7 +474,7 @@ async def ingest_and_calculate(
     # 마지막에 한 번 commit하여 로그인 중 반복 왕복을 없앤다.
     if commit:
         await session.commit()
-    else:
+    elif not trusted_new_event:
         await session.flush()
     return transaction, run, candidates, False
 
