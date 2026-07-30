@@ -78,7 +78,10 @@ def test_rank_applies_monthly_cap_to_each_card_separately() -> None:
 
 def test_rank_uses_card_specific_previous_month_spend() -> None:
     results = BenefitEngine(get_catalog()).rank(
-        cafe_transaction(),
+        cafe_transaction(
+            merchant_name="구글플레이",
+            merchant_category="app_store",
+        ),
         previous_month_spend_by_card={"KB-NORI2-KBPAY": 100_000},
     )
     nori2 = next(item for item in results if item.card_code == "KB-NORI2-KBPAY")

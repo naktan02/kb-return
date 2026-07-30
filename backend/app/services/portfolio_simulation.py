@@ -16,10 +16,25 @@ from app.domain.comparison_catalog import get_comparison_catalog
 from app.domain.engine import BenefitEngine
 from app.domain.types import TransactionContext
 from app.infrastructure.models import PaymentTransactionEvent
-from app.services.calculations import month_window, previous_month_spend_by_card_from_ledger
-
+from app.services.calculations import (
+    month_window,
+    previous_month_spend_by_card_from_ledger,
+)
 
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
+
+
+def _as_utc(value: datetime) -> datetime:
+    """DB 드라이버가 시간대 정보를 제거해도 저장 규약인 UTC로 복원한다.
+
+    PostgreSQL은 ``timestamptz`` 값을 시간대 포함 객체로 반환하지만 SQLite는
+    테스트 과정에서 같은 값을 naive datetime으로 돌려줄 수 있다. 월 경계 비교가
+    실행 환경에 따라 달라지지 않도록 조회 직후 한 번만 정규화한다.
+    """
+
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
 
 
 @dataclass(frozen=True)
@@ -148,7 +163,7 @@ async def load_current_month_transactions(
     )
     return [
         MonthlyTransaction(
-            occurred_at=row.occurred_at,
+            occurred_at=_as_utc(row.occurred_at),
             merchant_name=row.merchant_name,
             merchant_category=row.merchant_category,
             amount_krw=abs(row.amount_krw),
@@ -200,6 +215,7 @@ async def load_recent_months(
         .order_by(PaymentTransactionEvent.occurred_at, PaymentTransactionEvent.id)
     )
     events = list(rows)
+    normalized_events = [(row, _as_utc(row.occurred_at)) for row in events]
     grouped: list[tuple[str, list[MonthlyTransaction]]] = []
     for start, end in windows:
         period = start.astimezone(KOREA_TIMEZONE).strftime("%Y-%m")
@@ -208,7 +224,7 @@ async def load_recent_months(
                 period,
                 [
                     MonthlyTransaction(
-                        occurred_at=row.occurred_at,
+                        occurred_at=occurred_at,
                         merchant_name=row.merchant_name,
                         merchant_category=row.merchant_category,
                         amount_krw=abs(row.amount_krw),
@@ -216,8 +232,8 @@ async def load_recent_months(
                         issuer_code=row.issuer_code,
                         card_product_code=row.card_product_code,
                     )
-                    for row in events
-                    if start <= row.occurred_at < end
+                    for row, occurred_at in normalized_events
+                    if start <= occurred_at < end
                 ],
             )
         )
