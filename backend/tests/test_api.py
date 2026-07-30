@@ -33,12 +33,22 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
 
     replay_list = await client.get("/api/v1/user/replays", headers=headers)
     assert replay_list.status_code == 200
-    assert len(replay_list.json()["items"]) == 3
+    assert len(replay_list.json()["items"]) == 24
+    assert len(replay_list.json()["available_months"]) == 4
+    previous_month = replay_list.json()["available_months"][1]["value"]
+    previous_replays = await client.get(
+        f"/api/v1/user/replays?ym={previous_month}", headers=headers
+    )
+    assert previous_replays.status_code == 200
+    assert len(previous_replays.json()["items"]) == 24
 
     detail = await client.get(f"/api/v1/user/replays/{payload['first_replay_id']}", headers=headers)
     assert detail.status_code == 200
-    assert detail.json()["candidates"][0]["card_code"] == "KB-NORI2-KBPAY"
-    assert detail.json()["candidates"][0]["missed_benefit_krw"] == 2000
+    assert detail.json()["candidates"][0]["expected_benefit_krw"] > 0
+    assert all(
+        "cap_before_krw" in trace
+        for trace in detail.json()["candidates"][0]["traces"]
+    )
     assert detail.json()["transaction"]["origin_card"]["product_name"] == ("신한카드 Deep Dream")
     assert detail.json()["transaction"]["origin_card"]["benefits_inferred"] is False
 
@@ -48,6 +58,47 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert len(card_items) >= 100
     assert sum(item["calculation_ready"] for item in card_items) == 30
     assert all(item["code"].startswith("KB-") for item in card_items)
+
+    navigator = await client.get("/api/v1/user/navigator", headers=headers)
+    assert navigator.status_code == 200
+    navigator_cards = navigator.json()["cards"]
+    assert len(navigator_cards) == 2
+    assert all(card["previous_month_spend_krw"] >= 0 for card in navigator_cards)
+    assert all(
+        meter["used_krw"] <= meter["cap_krw"]
+        for card in navigator_cards
+        for meter in card["meters"]
+    )
+
+    portfolio = await client.get("/api/v1/user/portfolio/optimization", headers=headers)
+    assert portfolio.status_code == 200
+    portfolio_payload = portfolio.json()
+    assert portfolio_payload["transaction_count"] > 0
+    assert len(portfolio_payload["single_card"]) == 2
+    assert len(portfolio_payload["main_sub"]) == 1
+    assert portfolio_payload["best_plan"]["total_benefit_krw"] >= 0
+    assert portfolio_payload["recommendation"]["kind"] in {
+        "KEEP_CURRENT",
+        "OPTIMIZE_OWNED_CARDS",
+    }
+
+    kb_options = await client.get(
+        "/api/v1/user/portfolio/kb-options",
+        params={"months": 3},
+        headers=headers,
+    )
+    assert kb_options.status_code == 200
+    kb_options_payload = kb_options.json()
+    assert kb_options_payload["requested_months"] == 3
+    assert len(kb_options_payload["replacement_top5"]) == 5
+    assert len(kb_options_payload["add_on_top5"]) == 5
+    assert all(
+        item["total_benefit_krw"] >= 0
+        for item in [
+            *kb_options_payload["replacement_top5"],
+            *kb_options_payload["add_on_top5"],
+        ]
+    )
 
     places = await client.get(
         "/api/v1/user/merchant-map/places",

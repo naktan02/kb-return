@@ -235,11 +235,28 @@ class BenefitEngine:
             tags=card.tags,
         )
 
-    def rank(self, tx: TransactionContext) -> list[CandidateResult]:
+    def rank(
+        self,
+        tx: TransactionContext,
+        cap_used_by_card_rule: dict[str, dict[str, int]] | None = None,
+        previous_month_spend_by_card: dict[str, int] | None = None,
+    ) -> list[CandidateResult]:
         """발급 가능한 KB국민카드만 계산해 고객 가치 순서로 정렬한다."""
 
+        cap_usage = cap_used_by_card_rule or {}
+        performance_spend = previous_month_spend_by_card or {}
         candidates = [
-            self.evaluate_card(card, tx)
+            self.evaluate_card(
+                card,
+                tx.model_copy(
+                    update={
+                        "cap_used_by_rule": cap_usage.get(card.code, {}),
+                        "previous_month_spend_krw": performance_spend.get(
+                            card.code, tx.previous_month_spend_krw
+                        ),
+                    }
+                ),
+            )
             for card in self.catalog.cards
             if card.recommendation_eligible
         ]

@@ -3,11 +3,11 @@
 from app.domain.cohorts import build_benefit_cohorts
 
 
-def test_cohort_benefit_positions_cover_age_gender_and_all_customers() -> None:
-    cohorts = build_benefit_cohorts("20대", "여성", 68)
+def test_cohort_benefit_positions_cover_spend_age_and_all_customers() -> None:
+    cohorts = build_benefit_cohorts("20대", 68, 650_000)
     assert [item["code"] for item in cohorts] == [
+        "SAME_SPEND",
         "SAME_AGE",
-        "SAME_GENDER",
         "ALL_CUSTOMERS",
     ]
     assert all(item["available"] for item in cohorts)
@@ -21,8 +21,8 @@ def test_cohort_benefit_positions_cover_age_gender_and_all_customers() -> None:
 
 
 def test_better_capture_rate_always_improves_estimated_position() -> None:
-    lower = build_benefit_cohorts("40대", "남성", 45)
-    higher = build_benefit_cohorts("40대", "남성", 75)
+    lower = build_benefit_cohorts("40대", 45, 900_000)
+    higher = build_benefit_cohorts("40대", 75, 900_000)
     assert all(
         higher_item["percentile"] < lower_item["percentile"]
         for lower_item, higher_item in zip(lower, higher, strict=True)
@@ -30,8 +30,8 @@ def test_better_capture_rate_always_improves_estimated_position() -> None:
 
 
 def test_unknown_public_benchmark_is_not_invented() -> None:
-    cohorts = build_benefit_cohorts("기타", "비공개", 68)
-    assert cohorts[0]["available"] is False
-    assert cohorts[0]["percentile"] is None
+    cohorts = build_benefit_cohorts("기타", 68, 500_000)
+    assert cohorts[0]["available"] is True
     assert cohorts[1]["available"] is False
+    assert cohorts[1]["percentile"] is None
     assert cohorts[2]["available"] is True

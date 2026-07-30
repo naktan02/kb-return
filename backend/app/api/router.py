@@ -13,6 +13,7 @@ import json
 import math
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import Response, StreamingResponse
@@ -63,10 +64,19 @@ from app.services.naver_static_map import (
     NaverStaticMapUnavailable,
     fetch_naver_static_map,
 )
-from app.services.portfolio import build_briefing, build_navigator_state
+from app.services.portfolio import (
+    build_briefing,
+    build_navigator_state,
+    build_navigator_state_from_ledger,
+)
+from app.services.portfolio_simulation import (
+    simulate_kb_card_options,
+    simulate_owned_portfolio,
+)
 from app.services.synthetic_activity import public_scenarios
 
 router = APIRouter()
+KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
 # ---------------------------------------------------------------------------
@@ -183,10 +193,28 @@ async def payment_events(
 # ---------------------------------------------------------------------------
 @router.get("/user/replays")
 async def replays(
+    ym: str | None = Query(default=None, pattern=r"^\d{4}-\d{2}$"),
     user_id: UUID = Depends(current_user_id),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     rows = await get_replay_rows(session, user_id)
+    available_months = sorted(
+        {
+            transaction.occurred_at.astimezone(KOREA_TIMEZONE).strftime("%Y-%m")
+            for _, transaction in rows
+        },
+        reverse=True,
+    )
+    selected_month = ym or (available_months[0] if available_months else None)
+    if selected_month is None:
+        raise HTTPException(status_code=404, detail="결제 리플레이가 없습니다.")
+    if selected_month not in available_months:
+        raise HTTPException(status_code=404, detail="선택한 달의 결제 리플레이가 없습니다.")
+    rows = [
+        (run, transaction)
+        for run, transaction in rows
+        if transaction.occurred_at.astimezone(KOREA_TIMEZONE).strftime("%Y-%m") == selected_month
+    ]
     demo_session = await session.scalar(
         select(DemoSession)
         .where(DemoSession.user_id == user_id)
@@ -221,6 +249,14 @@ async def replays(
         )
     navigator_state = build_navigator_state(persona, get_catalog())
     return {
+        "selected_month": selected_month,
+        "available_months": [
+            {
+                "value": month,
+                "label": f"{month[:4]}년 {int(month[5:])}월",
+            }
+            for month in available_months
+        ],
         "items": items,
         "summary": {
             "monthly_missed_benefit_krw": sum(item["missed_benefit_krw"] or 0 for item in items),
@@ -291,11 +327,54 @@ async def navigator(
         .order_by(DemoSession.created_at.desc())
     )
     persona = demo_session.persona if demo_session else {}
-    state = build_navigator_state(persona, get_catalog())
+    state = await build_navigator_state_from_ledger(
+        session,
+        user_id=user_id,
+        persona=persona,
+        catalog=get_catalog(),
+    )
     return {
         "as_of": datetime.now(UTC),
         **state,
     }
+
+
+@router.get("/user/portfolio/optimization")
+async def portfolio_optimization(
+    user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    return await simulate_owned_portfolio(
+        session,
+        user_id=user_id,
+        persona=demo_session.persona if demo_session else {},
+        catalog=get_catalog(),
+    )
+
+
+@router.get("/user/portfolio/kb-options")
+async def kb_card_options(
+    months: int = Query(default=3, ge=1, le=3),
+    user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    return await simulate_kb_card_options(
+        session,
+        user_id=user_id,
+        persona=demo_session.persona if demo_session else {},
+        catalog=get_catalog(),
+        months=months,
+    )
 
 
 # 지도에서 공공데이터가 아직 적재되지 않았거나 좌표가 부족한 경우에도 핵심 흐름을
@@ -785,8 +864,8 @@ async def monthly_report(
     missed_benefit_krw = potential_benefit_krw - captured_benefit_krw
     cohorts = build_benefit_cohorts(
         str(persona.get("age_band", "20대")),
-        str(persona.get("gender", "여성")),
         capture_rate,
+        int(persona.get("previous_month_spend_krw", 500_000)),
     )
     primary_cohort = next(item for item in cohorts if item["available"])
     return {

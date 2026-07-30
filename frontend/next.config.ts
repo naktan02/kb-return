@@ -14,8 +14,14 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "motion"],
   },
   async rewrites() {
-    // API_PROXY_TARGET이 없는 환경에서는 Next.js 자체 라우트만 사용한다.
-    const target = process.env.API_PROXY_TARGET;
+    // 로컬 next dev는 Docker gateway를 API 단일 진입점으로 사용한다. 운영
+    // 컨테이너에서는 Nginx가 /api를 직접 중계하므로 별도 대상이 필요 없다.
+    // 필요하면 API_PROXY_TARGET으로 개발 대상만 명시적으로 바꿀 수 있다.
+    const target =
+      process.env.API_PROXY_TARGET ??
+      (process.env.NODE_ENV === "development"
+        ? "http://127.0.0.1:18080"
+        : undefined);
     if (!target) return [];
     return [
       {

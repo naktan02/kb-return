@@ -168,19 +168,7 @@ export default function MapPage() {
     data?.categories.find((item) => item.code === code)?.count ?? 0;
 
   return (
-    <AppShell
-      title="혜택 지도"
-      action={
-        <button
-          className={`mapLocateAction ${locationMode === "gps" ? "active" : ""}`}
-          type="button"
-          onClick={locate}
-          aria-label="현재 위치로 이동"
-        >
-          <LocateFixed size={20} />
-        </button>
-      }
-    >
+    <AppShell>
       {loading && (
         <LoadingState label="KB Re:Turn이 내 주변 혜택을 찾고 있어요" />
       )}
@@ -222,6 +210,14 @@ export default function MapPage() {
                 </button>
               ))}
             </div>
+            <button
+              className={`mapLocateAction ${locationMode === "gps" ? "active" : ""}`}
+              type="button"
+              onClick={locate}
+              aria-label="현재 위치로 이동"
+            >
+              <LocateFixed size={20} />
+            </button>
           </div>
 
           <section className="merchantSheet">

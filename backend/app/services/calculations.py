@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import UTC, datetime
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -34,6 +36,105 @@ from app.infrastructure.models import (
 )
 
 
+KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
+
+
+def month_window(occurred_at: datetime) -> tuple[datetime, datetime]:
+    """결제 시각이 속한 한국 시간 기준 월의 시작과 다음 달 시작을 반환한다."""
+
+    local_time = occurred_at.astimezone(KOREA_TIMEZONE)
+    month_start = local_time.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    if month_start.month == 12:
+        next_month = month_start.replace(year=month_start.year + 1, month=1)
+    else:
+        next_month = month_start.replace(month=month_start.month + 1)
+    return month_start.astimezone(UTC), next_month.astimezone(UTC)
+
+
+def previous_month_window(occurred_at: datetime) -> tuple[datetime, datetime]:
+    """결제 시각 직전 달의 한국 시간 기준 시작과 끝을 반환한다."""
+
+    current_start, _ = month_window(occurred_at)
+    local_start = current_start.astimezone(KOREA_TIMEZONE)
+    if local_start.month == 1:
+        previous_start = local_start.replace(year=local_start.year - 1, month=12)
+    else:
+        previous_start = local_start.replace(month=local_start.month - 1)
+    return previous_start.astimezone(UTC), current_start
+
+
+async def previous_month_spend_by_card_from_ledger(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    occurred_at: datetime,
+    catalog: PolicyCatalog,
+) -> dict[str, int]:
+    """실제 이전 달 결제에서 카드별 실적 제외 업종을 뺀 이용금액을 계산한다."""
+
+    previous_start, current_start = previous_month_window(occurred_at)
+    rows = await session.execute(
+        select(
+            PaymentTransactionEvent.card_product_code,
+            PaymentTransactionEvent.merchant_category,
+            PaymentTransactionEvent.amount_krw,
+        ).where(
+            PaymentTransactionEvent.user_id == user_id,
+            PaymentTransactionEvent.event_type == EventType.APPROVAL.value,
+            PaymentTransactionEvent.card_product_code.in_(list(catalog.by_code)),
+            PaymentTransactionEvent.occurred_at >= previous_start,
+            PaymentTransactionEvent.occurred_at < current_start,
+        )
+    )
+    spend: dict[str, int] = {}
+    for card_code, category, amount_krw in rows.all():
+        code = str(card_code)
+        if str(category) in catalog.by_code[code].performance_exclusions:
+            continue
+        spend[code] = spend.get(code, 0) + abs(int(amount_krw))
+    return spend
+
+
+async def monthly_cap_usage_by_card(
+    session: AsyncSession,
+    *,
+    user_id: UUID,
+    occurred_at: datetime,
+) -> dict[str, dict[str, int]]:
+    """실제로 사용한 카드의 같은 달 혜택 규칙별 적용 금액을 합산한다."""
+
+    month_start, next_month = month_window(occurred_at)
+    rows = await session.execute(
+        select(BenefitCalculationEntry.card_code, BenefitCalculationEntry.traces)
+        .join(BenefitCalculationRun, BenefitCalculationEntry.run_id == BenefitCalculationRun.id)
+        .join(
+            PaymentTransactionEvent,
+            BenefitCalculationRun.transaction_event_id == PaymentTransactionEvent.id,
+        )
+        .where(
+            PaymentTransactionEvent.user_id == user_id,
+            PaymentTransactionEvent.event_type == EventType.APPROVAL.value,
+            PaymentTransactionEvent.card_product_code == BenefitCalculationEntry.card_code,
+            PaymentTransactionEvent.occurred_at >= month_start,
+            PaymentTransactionEvent.occurred_at < occurred_at,
+            PaymentTransactionEvent.occurred_at < next_month,
+        )
+    )
+    usage: dict[str, dict[str, int]] = {}
+    for card_code, traces in rows.all():
+        card_usage = usage.setdefault(str(card_code), {})
+        for trace in traces:
+            if trace.get("outcome") != "APPLIED":
+                continue
+            rule_id = str(trace.get("rule_id") or "")
+            if not rule_id:
+                continue
+            card_usage[rule_id] = card_usage.get(rule_id, 0) + int(
+                trace.get("applied_benefit_krw") or 0
+            )
+    return usage
+
+
 def payload_digest(payload: dict) -> str:
     """키 순서와 날짜 표현을 정규화한 뒤 감사 가능한 SHA-256을 반환한다."""
 
@@ -49,6 +150,7 @@ async def ingest_and_calculate(
     catalog: PolicyCatalog,
     request_id: str,
     previous_month_spend_krw: int = 450_000,
+    previous_month_spend_by_card: dict[str, int] | None = None,
 ) -> tuple[PaymentTransactionEvent, BenefitCalculationRun, list[CandidateResult], bool]:
     """결제 이벤트를 한 번만 업무 처리하고 계산 결과까지 원자적으로 저장한다.
 
@@ -180,7 +282,25 @@ async def ingest_and_calculate(
         previous_month_spend_krw=previous_month_spend_krw,
     )
     engine = BenefitEngine(catalog)
-    candidates = engine.rank(tx_context)
+    cap_usage = await monthly_cap_usage_by_card(
+        session,
+        user_id=event.user_id,
+        occurred_at=event.occurred_at,
+    )
+    ledger_previous_spend = await previous_month_spend_by_card_from_ledger(
+        session,
+        user_id=event.user_id,
+        occurred_at=event.occurred_at,
+        catalog=catalog,
+    )
+    candidates = engine.rank(
+        tx_context,
+        cap_used_by_card_rule=cap_usage,
+        previous_month_spend_by_card={
+            **(previous_month_spend_by_card or {}),
+            **ledger_previous_spend,
+        },
+    )
     if event.event_type != EventType.APPROVAL:
         # 취소·정정은 원거래의 효과를 되돌리는 사건이므로 신규 추천을 만들지 않는다.
         # 후보 형태는 응답 계약을 유지하되 금액을 0으로 만들고 사유를 명시한다.
