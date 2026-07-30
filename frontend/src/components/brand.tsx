@@ -2,7 +2,6 @@
  * KB 브랜드 표식과 스타프렌즈의 허용된 이미지·동작을 제공한다.
  * 캐릭터 원본 자산은 변형하지 않고, 표정 선택과 움직임은 CSS 클래스만 조합한다.
  */
-import Image from "next/image";
 import type { CSSProperties } from "react";
 
 export type StarFriendName = "kiki" | "ager" | "bibi" | "lamu" | "collie";
@@ -13,38 +12,63 @@ const starFriends: Record<
   {
     name: string;
     trait: string;
-    image: string;
+    images: readonly [string, string, string, string];
     motion: StarFriendMotion;
   }
 > = {
   kiki: {
     name: "루나키키",
     trait: "다음 행동을 이끄는 열정 행동대장",
-    image: "/brand/starfriends-kiki.png",
+    images: [
+      "/brand/starfriends-kiki-pose-0.png",
+      "/brand/starfriends-kiki-pose-1.png",
+      "/brand/starfriends-kiki-pose-2.png",
+      "/brand/starfriends-kiki-pose-3.png",
+    ],
     motion: "action",
   },
   ager: {
     name: "포스아거",
     trait: "새 혜택을 탐색하는 호기심 대장",
-    image: "/brand/starfriends-kiki.png",
+    images: [
+      "/brand/starfriends-bibi-pose-0.png",
+      "/brand/starfriends-bibi-pose-1.png",
+      "/brand/starfriends-bibi-pose-2.png",
+      "/brand/starfriends-bibi-pose-3.png",
+    ],
     motion: "curious",
   },
   bibi: {
     name: "심쿵비비",
     trait: "혜택을 다정하게 챙기는 금융습관 코치",
-    image: "/brand/starfriends-lamu.png",
+    images: [
+      "/brand/starfriends-lamu-pose-0.png",
+      "/brand/starfriends-lamu-pose-1.png",
+      "/brand/starfriends-lamu-pose-2.png",
+      "/brand/starfriends-lamu-pose-3.png",
+    ],
     motion: "care",
   },
   lamu: {
     name: "롤로라무",
     trait: "소비계획을 긍정적으로 풀어주는 안내자",
-    image: "/brand/starfriends-collie.png",
+    images: [
+      "/brand/starfriends-collie-pose-0.png",
+      "/brand/starfriends-collie-pose-1.png",
+      "/brand/starfriends-collie-pose-2.png",
+      "/brand/starfriends-collie-pose-3.png",
+    ],
     motion: "groove",
   },
   collie: {
     name: "멜랑콜리",
     trait: "매달의 성장을 차분히 기록하는 코치",
-    image: "/brand/starfriends-mello.png",
+    images: [
+      "/brand/starfriends-mello-pose-0.png",
+      "/brand/starfriends-mello-pose-1.png",
+      "/brand/starfriends-mello-pose-2.png",
+      "/brand/starfriends-mello-pose-3.png",
+    ],
     motion: "grow",
   },
 };
@@ -86,7 +110,7 @@ export function StarFriend({
       style={
         {
           "--pose": pose,
-          "--friend-image": `url("${meta.image}")`,
+          "--friend-image": `url("${meta.images[pose]}")`,
         } as CSSProperties
       }
       role="img"
@@ -116,13 +140,17 @@ export function StarFriendsCrew() {
 
 export function StarFriendsGroup({ className = "" }: { className?: string }) {
   return (
-    <Image
-      className={className}
-      src="/brand/starfriends-lamu.png"
-      alt="KB금융그룹 스타프렌즈"
-      width={762}
-      height={256}
-      priority
-    />
+    <span
+      className={`starFriendsGroup ${className}`}
+      aria-label="KB금융그룹 스타프렌즈"
+    >
+      {(Object.keys(starFriends) as StarFriendName[]).map((friend, index) => (
+        <StarFriend
+          friend={friend}
+          pose={(index % 4) as 0 | 1 | 2 | 3}
+          key={friend}
+        />
+      ))}
+    </span>
   );
 }

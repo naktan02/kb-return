@@ -19,7 +19,7 @@ describe("StarFriends", () => {
     const collie = within(view.container).getByRole("img", { name: /멜랑콜리/ });
     expect(collie).toHaveClass("starFriendMotion--grow");
     expect(collie.style.getPropertyValue("--friend-image")).toBe(
-      'url("/brand/starfriends-mello.png")',
+      'url("/brand/starfriends-mello-pose-1.png")',
     );
     expect(collie.style.getPropertyValue("--pose")).toBe("1");
   });
