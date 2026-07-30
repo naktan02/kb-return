@@ -55,6 +55,29 @@
   box-sizing: border-box;
 }
 
+/*
+ * 네이티브 앱처럼 화면을 드래그해도 문구나 이미지가 선택되지 않게 한다.
+ * 소비 계획을 작성하는 입력 영역은 사용자가 내용을 편집할 수 있도록 선택을 허용한다.
+ */
+body,
+body * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+svg,
+a {
+  -webkit-user-drag: none;
+}
+
 html {
   scroll-behavior: smooth;
   background: var(--kb-ivory);
@@ -107,11 +130,6 @@ button {
 a {
   color: inherit;
   text-decoration: none;
-}
-
-::selection {
-  color: var(--kb-dark);
-  background: var(--kb-yellow);
 }
 
 /* 02. 공통 브랜드·버튼·짧은 레이블 */

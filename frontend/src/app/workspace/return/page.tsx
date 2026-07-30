@@ -210,7 +210,6 @@ export default function ReturnHome() {
                 <div>
                   <span>상위</span>
                   <strong>{cohortPercentile}%</strong>
-                  <small>혜택 순위</small>
                 </div>
               </motion.div>
             </div>
