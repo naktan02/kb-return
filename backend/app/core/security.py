@@ -16,6 +16,7 @@ import jwt
 from fastapi import Header, HTTPException, status
 
 from app.core.config import get_settings
+from app.domain.demo_dataset import SYNTHETIC_DATASET_VERSION
 
 
 def hash_token(value: str) -> str:
@@ -35,6 +36,7 @@ def issue_access_token(user_id: UUID, session_id: UUID) -> tuple[str, datetime]:
             "sid": str(session_id),
             "iss": "kbreturn",
             "aud": "kbreturn-user",
+            "dsv": SYNTHETIC_DATASET_VERSION,
             "iat": datetime.now(UTC),
             "exp": expires_at,
         },
@@ -49,13 +51,24 @@ def decode_access_token(token: str) -> dict[str, object]:
 
     settings = get_settings()
     try:
-        return jwt.decode(
+        claims = jwt.decode(
             token,
             settings.app_secret,
             algorithms=["HS256"],
             issuer="kbreturn",
             audience="kbreturn-user",
         )
+        # 합성 결제 규칙이나 기준일이 바뀐 뒤에도 이전 세션을 계속 사용하면 화면과
+        # 원장이 다른 버전을 보게 된다. 서버가 토큰의 데이터셋 버전을 판정하고
+        # 클라이언트는 401을 받았을 때 새 세션을 한 번만 발급받는다.
+        if claims.get("dsv") != SYNTHETIC_DATASET_VERSION:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="최신 이용정보로 다시 연결합니다.",
+            )
+        return claims
+    except HTTPException:
+        raise
     except jwt.PyJWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

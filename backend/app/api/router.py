@@ -29,6 +29,7 @@ from app.domain.comparison_catalog import (
     get_comparison_catalog,
     unknown_transaction_card,
 )
+from app.domain.demo_dataset import SYNTHETIC_DATASET_VERSION
 from app.domain.engine import BenefitEngine
 from app.domain.merchant_taxonomy import normalize_merchant_category
 from app.domain.product_catalog import get_product_catalog
@@ -60,6 +61,7 @@ from app.services.calculations import (
 from app.services.coach import build_coach_plan, build_coach_refusal
 from app.services.coach_ai import interpret_coach_prompt
 from app.services.demo import create_demo
+from app.services.map_merchant_ledger import nearby_map_merchant_places
 from app.services.naver_static_map import (
     NaverStaticMapUnavailable,
     fetch_naver_static_map,
@@ -73,10 +75,7 @@ from app.services.portfolio_simulation import (
     simulate_kb_card_options,
     simulate_owned_portfolio,
 )
-from app.services.synthetic_activity import (
-    SYNTHETIC_DATASET_VERSION,
-    public_scenarios,
-)
+from app.services.synthetic_activity import public_scenarios
 
 router = APIRouter()
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
@@ -723,8 +722,16 @@ async def merchant_places(
             .limit(500)
         )
     ).all()
-    # 출처가 다른 두 목록을 먼저 같은 내부 모양으로 맞춘다. 이후 필터와 추천을 한
-    # 번만 적용해야 공공 가맹점과 기준 가맹점의 결과 기준이 달라지지 않는다.
+    # 별도 가맹점 DB는 지도 후보 보강에만 사용한다. 외부 원장의 버전 고정 읽기
+    # API를 거치며 Re:Turn의 결제·정책·혜택 원장과 DB 소유권을 공유하지 않는다.
+    ledger_rows = await nearby_map_merchant_places(
+        get_settings(),
+        lat=lat,
+        lng=lng,
+        radius_m=radius_m,
+    )
+    # 출처가 다른 세 목록을 같은 내부 모양으로 맞춘 뒤 필터와 추천을 한 번만
+    # 적용한다. 어느 출처든 업종·거리·보유카드 판정 기준은 동일해야 한다.
     raw_items = [dict(item) for item in PLACES]
     for row in public_rows:
         category_code, category_label = normalize_merchant_category(
@@ -743,6 +750,7 @@ async def merchant_places(
                 "provenance": row.provenance[-1:] if row.provenance else [],
             }
         )
+    raw_items.extend(ledger_rows)
     enriched_items = []
     category_counts: dict[str, dict[str, str | int]] = {}
     for item in raw_items:
@@ -786,7 +794,14 @@ async def merchant_places(
                 "reason": reason,
             }
         )
-    enriched_items.sort(key=lambda item: item["distance_m"])
+    # 상권 중심 좌표는 실제 점포 좌표보다 후순위로 둔다. 가까운 실제 점포를 먼저
+    # 보여주되 별도 원장이 제공한 넓은 지역의 탐색 후보도 잃지 않는다.
+    enriched_items.sort(
+        key=lambda item: (
+            item.get("location_precision") == "AREA_CENTER",
+            item["distance_m"],
+        )
+    )
     return {
         "center": {"lat": lat, "lng": lng},
         "radius_m": radius_m,
@@ -798,6 +813,10 @@ async def merchant_places(
             "source": "한국조폐공사 카드 가맹점 기본정보",
             "integrated_count": len(public_rows),
             "notice": "위치가 확인된 주변 매장만 보여드려요.",
+        },
+        "map_merchant_ledger": {
+            "integrated_count": len(ledger_rows),
+            "connected": bool(ledger_rows),
         },
     }
 

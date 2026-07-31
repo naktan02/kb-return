@@ -17,13 +17,15 @@ import type {
 const TOKEN_KEY = "kbreturn.demo.token";
 const USER_KEY = "kbreturn.demo.user";
 const DATASET_VERSION_KEY = "kbreturn.demo.dataset-version";
-const CURRENT_DATASET_VERSION = "2026-07-31.4";
+const EXPIRES_AT_KEY = "kbreturn.demo.expires-at";
 let sessionBootstrapPromise: Promise<DemoSession> | null = null;
 
 export function getToken(): string | null {
   // 서버 렌더링 중에는 window가 없으므로 비로그인 상태로 취급한다.
   if (typeof window === "undefined") return null;
-  if (window.localStorage.getItem(DATASET_VERSION_KEY) !== CURRENT_DATASET_VERSION) {
+  const expiresAt = window.localStorage.getItem(EXPIRES_AT_KEY);
+  if (expiresAt && Date.parse(expiresAt) <= Date.now() + 10_000) {
+    clearSession();
     return null;
   }
   return window.localStorage.getItem(TOKEN_KEY);
@@ -31,9 +33,6 @@ export function getToken(): string | null {
 
 export function getStoredUser(): DemoSession["user"] | null {
   if (typeof window === "undefined") return null;
-  if (window.localStorage.getItem(DATASET_VERSION_KEY) !== CURRENT_DATASET_VERSION) {
-    return null;
-  }
   const value = window.localStorage.getItem(USER_KEY);
   return value ? (JSON.parse(value) as DemoSession["user"]) : null;
 }
@@ -43,6 +42,7 @@ export function clearSession(): void {
   window.localStorage.removeItem(TOKEN_KEY);
   window.localStorage.removeItem(USER_KEY);
   window.localStorage.removeItem(DATASET_VERSION_KEY);
+  window.localStorage.removeItem(EXPIRES_AT_KEY);
 }
 
 export async function startDemo(
@@ -59,6 +59,7 @@ export async function startDemo(
   window.localStorage.setItem(TOKEN_KEY, payload.access_token);
   window.localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
   window.localStorage.setItem(DATASET_VERSION_KEY, payload.dataset_version);
+  window.localStorage.setItem(EXPIRES_AT_KEY, payload.expires_at);
   return payload;
 }
 
@@ -94,14 +95,28 @@ export async function api<T>(
   options: RequestInit = {},
 ): Promise<T> {
   // 각 화면이 Authorization과 JSON 헤더를 중복 구현하지 않게 이 경계에서 합친다.
+  // 만료됐거나 이전 데이터셋에 속한 토큰은 서버가 401로 판정한다. 이 경우 현재
+  // 요청에서 사용한 토큰만 폐기하고 새 세션으로 정확히 한 번 재시도한다.
   if (!getToken()) await ensureDemoSession();
-  const token = getToken();
-  const headers = new Headers(options.headers);
-  if (token) headers.set("Authorization", `Bearer ${token}`);
-  if (options.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
+  let token = getToken();
+
+  const request = (accessToken: string | null) => {
+    const headers = new Headers(options.headers);
+    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+    if (options.body && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+    return fetch(path, { ...options, headers });
+  };
+
+  let response = await request(token);
+  if (response.status === 401) {
+    // 다른 동시 요청이 이미 새 토큰을 저장했다면 그것까지 지우지 않는다.
+    if (window.localStorage.getItem(TOKEN_KEY) === token) clearSession();
+    await ensureDemoSession();
+    token = getToken();
+    response = await request(token);
   }
-  const response = await fetch(path, { ...options, headers });
   if (!response.ok) throw await apiError(response);
   return (await response.json()) as T;
 }
@@ -144,6 +159,10 @@ export const endpoints = {
         source: string;
         integrated_count: number;
         notice: string;
+      };
+      map_merchant_ledger: {
+        integrated_count: number;
+        connected: boolean;
       };
     }>(
       `/api/v1/user/merchant-map/places${query}`,

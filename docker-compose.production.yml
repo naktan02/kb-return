@@ -6,9 +6,18 @@ services:
       aegis-origin:
         aliases:
           - kbreturn-gateway
+  # 별도 가맹점 DB는 지도 API만 읽는다. 워커·결제·정책 엔진은 이 네트워크에
+  # 참여하지 않아 지도 보강 경로가 핵심 금융 원장으로 번지지 않는다.
+  api:
+    networks:
+      internal:
+      map-merchant-ledger:
 
 networks:
   # 네트워크 생성·Tunnel 관리는 플랫폼 쪽에서 담당하므로 external로 참조만 한다.
   aegis-origin:
     external: true
     name: aegis-origin
+  map-merchant-ledger:
+    external: true
+    name: ${MAP_MERCHANT_LEDGER_NETWORK:-kbreturn-merchant-ledger}

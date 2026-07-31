@@ -19,6 +19,7 @@ flowchart LR
   A --> P[(PostgreSQL + PostGIS)]
   A --> R[(Redis)]
   A --> O[Outbox]
+  A --> M[별도 가맹점 DB<br/>지도 전용 읽기 API]
   O --> K[Worker]
   K --> P
   K --> D[한국조폐공사 API]
@@ -33,6 +34,7 @@ flowchart LR
 | Worker | 처리 임대 기반 Outbox 실행, 합성 결제, 공공데이터 동기화 |
 | PostgreSQL | 이벤트·정책·계산·감사 이력, RLS, 공간질의 |
 | Redis | 짧은 수명 세션과 이벤트 스트림 보조 |
+| 별도 가맹점 DB 연계 | 지도 후보만 버전 고정 읽기 API로 조회하며 결제·정책 원장과 격리 |
 
 ## 3. 승인·취소·정정 흐름
 

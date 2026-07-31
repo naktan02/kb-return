@@ -17,8 +17,8 @@
   <a href="https://kbreturn-aichallenge-demo.825722.xyz/">
     <img alt="Service" src="https://img.shields.io/badge/LIVE_SERVICE-OPEN-8D744A?style=for-the-badge&amp;labelColor=262626" />
   </a>
-  <img alt="Backend tests" src="https://img.shields.io/badge/BACKEND_TESTS-182_PASS-147A56?style=for-the-badge" />
-  <img alt="Frontend tests" src="https://img.shields.io/badge/FRONTEND_TESTS-27_PASS-147A56?style=for-the-badge" />
+  <img alt="Backend tests" src="https://img.shields.io/badge/BACKEND_TESTS-187_PASS-147A56?style=for-the-badge" />
+  <img alt="Frontend tests" src="https://img.shields.io/badge/FRONTEND_TESTS-28_PASS-147A56?style=for-the-badge" />
   <img alt="KB cards" src="https://img.shields.io/badge/KB_CARD_POLICIES-30-60584C?style=for-the-badge" />
   <img alt="License" src="https://img.shields.io/badge/CODE_LICENSE-MIT-8D744A?style=for-the-badge" />
 </p>
@@ -375,7 +375,7 @@ AND
 │  │  ├─ jobs/                # 공공데이터 동기화
 │  │  └─ services/            # 세션, 코치, 계산, Outbox, LLM
 │  ├─ alembic/                # DB 마이그레이션
-│  └─ tests/                  # 182개 백엔드 테스트
+│  └─ tests/                  # 187개 백엔드 테스트
 ├─ frontend/
 │  ├─ public/
 │  │  ├─ brand/               # 허가 범위의 KB·스타프렌즈 웹 자산
@@ -476,6 +476,7 @@ flowchart LR
     DB[("PostgreSQL + PostGIS")]
     Worker["비동기 작업"]
     Public["한국조폐공사 가맹점 데이터"]
+    Merchant["별도 가맹점 DB<br/>지도 전용 읽기 API"]
     Maps["NAVER Maps"]
     LLM["NVIDIA Build · NIM"]
 
@@ -484,6 +485,7 @@ flowchart LR
     API --> Engine --> DB
     Worker --> Engine
     Worker --> Public
+    API --> Merchant
     API -. 의도 구조화 .-> LLM
 ```
 
@@ -625,6 +627,7 @@ flowchart TD
 | --- | --- | --- |
 | 카드 가맹점 기본정보 | 한국조폐공사 `cardFranchisesV3/cardV3` | 제공기관·기준일·법정동별 가맹점 |
 | 검수 기준 가맹점 | KB Re:Turn 버전 관리 시드 | 공공데이터 미수집 구간의 지도·업종·좌표 기준값 |
+| 별도 가맹점 DB | 내부 버전 고정 지도 읽기 API | 지도 후보의 매장·업종·좌표 보강에만 사용 |
 | 지도 | [NAVER Cloud Maps](https://www.ncloud.com/product/applicationService/maps) | GPS 주변 지도와 마커 |
 | GPS 미확인 폴백 | 서울특별시 영등포구 국제금융로8길 26 | KB국민은행 본점 주변 화면 |
 
@@ -765,6 +768,8 @@ npm run dev
 | `REDIS_URL` | 운영 | Redis 연결 |
 | `PUBLIC_APP_URL` | 운영 | CORS와 공개 URL |
 | `KOMSCO_SERVICE_KEY` | 동기화 시 | 한국조폐공사 API 키 |
+| `MAP_MERCHANT_LEDGER_ENABLED` | 선택 | 지도 전용 별도 가맹점 DB 연계 여부 |
+| `MAP_MERCHANT_LEDGER_BASE_URL` | 선택 | 내부 버전 고정 지도 읽기 API 주소 |
 | `NAVER_MAPS_CLIENT_ID` | 지도 | NAVER Maps Client ID |
 | `NAVER_MAPS_CLIENT_SECRET` | 서버 연계 시 | NAVER Maps 비밀값 |
 | `LLM_ENABLED` | 선택 | NVIDIA NIM 기반 코치 연결 여부 |
@@ -802,14 +807,14 @@ npm run build
 | 공개통계 | 연령·성별·전체 그룹, 미지원 집단 숨김 |
 | 카드 사용 진단 | 보유 카드 단독·주/보조 사용과 교체 후보 산출 |
 | 소비 코치 | 다음 혜택 구간과 예정 소비 배분 금액 |
-| 지도 | 위치 폴백, 업종 정규화, 핀 클러스터, 한국조폐공사·검수 기준 가맹점 |
+| 지도 | 위치 폴백, 업종 정규화, 핀 클러스터, 공공·검수 기준·별도 가맹점 DB |
 | 프론트 | 카드 이미지, 포맷, 위치, 지도 로더, 브랜드 |
 | 빌드 | Next.js production build와 TypeScript |
 
 **현재 결과**
 
-- Backend: **182 passed**
-- Frontend: **27 passed**
+- Backend: **187 passed**
+- Frontend: **28 passed**
 - Next.js production build: **passed**
 
 ### 브라우저 인수 기준

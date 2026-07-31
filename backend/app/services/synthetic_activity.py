@@ -20,6 +20,7 @@ from sqlalchemy import select, text
 from app.core.config import Settings, get_settings
 from app.domain.catalog import get_catalog
 from app.domain.comparison_catalog import get_comparison_catalog
+from app.domain.demo_dataset import SYNTHETIC_DATASET_VERSION
 from app.domain.types import EventType, PaymentEventIn
 from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
@@ -27,7 +28,6 @@ from app.services.calculations import ingest_and_calculate, payload_digest
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
-SYNTHETIC_DATASET_VERSION = "2026-08-01.1"
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 

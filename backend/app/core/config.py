@@ -47,6 +47,12 @@ class Settings(BaseSettings):
     komsco_sync_emd_codes: str = "11680108"
     komsco_sync_per_page: int = 500
     komsco_sync_max_pages: int = 20
+    # 지도 탐색에서만 사용하는 별도 가맹점 DB 읽기 API다. 결제·정책 원장이나
+    # 합성 활동 워커는 이 연계를 참조하지 않는다.
+    map_merchant_ledger_enabled: bool = False
+    map_merchant_ledger_base_url: str = "http://merchant-ledger-api:8100"
+    map_merchant_ledger_source_system: str = "SBDC_COMMERCIAL_DISTRICT"
+    map_merchant_ledger_timeout_seconds: float = Field(default=2.5, ge=0.5, le=10)
     naver_maps_client_id: str = ""
     naver_maps_client_secret: SecretStr = SecretStr("")
 
