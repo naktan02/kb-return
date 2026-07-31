@@ -34,6 +34,13 @@ import {
 } from "@/lib/cohort-ranking";
 import { categoryIcon, dateLabel, won } from "@/lib/format";
 
+const PROFILE_FULL_NAMES = {
+  young_professional: "김국민",
+  family_manager: "박준호",
+  global_nomad: "이유진",
+  active_local: "최영수",
+} as const;
+
 export default function ReturnHome() {
   const router = useRouter();
   const { data, loading, error, refresh, refreshSilently } = useResource(
@@ -41,6 +48,9 @@ export default function ReturnHome() {
     [],
   );
   const user = getStoredUser();
+  const customerFullName = user
+    ? PROFILE_FULL_NAMES[user.scenario_code] ?? user.name
+    : "고객";
   const cohortPercentile = normalizeCohortPercentile(
     user?.cohort_percentile,
   );
@@ -173,7 +183,7 @@ export default function ReturnHome() {
           <section className="returnHero">
             <div className="returnHeroTop">
               <div>
-                <p>{user?.name || "고객"}님의 이번 달 혜택</p>
+                <p>{customerFullName}님의 이번 달 혜택</p>
                 <h1>
                   이번 달 받은 혜택
                   <motion.strong
