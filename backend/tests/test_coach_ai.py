@@ -160,3 +160,66 @@ async def test_openai_failure_falls_back_to_local_classifier(monkeypatch) -> Non
     assert interpretation.in_scope is True
     assert interpretation.hint_codes == ("CAFE",)
     assert interpretation.source == "LOCAL_SCOPE_CLASSIFIER"
+
+
+async def test_nvidia_nim_uses_qwen_with_server_validated_json(monkeypatch) -> None:
+    captured: list[tuple[str, dict, dict]] = []
+
+    class FakeResponse:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": """```json
+                            {
+                              "in_scope": true,
+                              "intent": "BENEFIT_LOOKUP",
+                              "hint_codes": ["CAFE"],
+                              "confidence": 0.91,
+                              "refusal_code": "NONE"
+                            }
+                            ```"""
+                        }
+                    }
+                ]
+            }
+
+    class FakeClient:
+        def __init__(self, **_kwargs) -> None:
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args) -> None:
+            return None
+
+        async def post(self, endpoint: str, *, json: dict, headers: dict):
+            captured.append((endpoint, json, headers))
+            return FakeResponse()
+
+    monkeypatch.setattr(coach_ai.httpx, "AsyncClient", FakeClient)
+    interpretation = await interpret_coach_prompt(
+        Settings(
+            llm_enabled=True,
+            llm_base_url="https://integrate.api.nvidia.com/v1",
+            llm_api_key="test-key",
+            llm_model="qwen/qwen3.5-397b-a17b",
+        ),
+        "커피에 10만원 쓰면 어떤 혜택이 있어요?",
+    )
+
+    assert interpretation.in_scope is True
+    assert interpretation.hint_codes == ("CAFE",)
+    assert interpretation.source == "NVIDIA_NIM_STRUCTURED_INTENT"
+    assert len(captured) == 1
+    assert captured[0][0] == (
+        "https://integrate.api.nvidia.com/v1/chat/completions"
+    )
+    assert captured[0][1]["model"] == "qwen/qwen3.5-397b-a17b"
+    assert "response_format" not in captured[0][1]
+    assert "JSON Schema" in captured[0][1]["messages"][0]["content"]
