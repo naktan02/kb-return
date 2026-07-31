@@ -49,9 +49,9 @@ type CoachRefusal = {
 type CoachPlan = CoachRecommendation | CoachRefusal;
 
 const prompts = [
-  "커피에 10만원 쓰면 어떤 혜택이 있어요?",
-  "쿠팡에서 20만원 결제하면 얼마를 아낄 수 있어요?",
-  "여행비 80만원은 어떤 카드로 결제할까요?",
+  "스타벅스에서 커피 사 먹으려는데, 2만원 쓰면 어떤 혜택이 있어요?",
+  "배달의민족에서 저녁 시키려는데, 5만원 쓰면 혜택받는 카드가 있어요?",
+  "쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
 ];
 
 const thinkingStages = [
