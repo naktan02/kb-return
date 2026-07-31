@@ -191,12 +191,12 @@ export function MerchantMap({
         zIndex: selected ? 120 : 80,
         icon: isCluster
           ? {
-              content: `<button class="merchantClusterMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 ${cluster.places.length}곳 모아 보기"><span>${cluster.places.length}</span><small>혜택처</small></button>`,
-              anchor: { x: 27, y: 27 },
+              content: `<button class="merchantClusterMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 ${cluster.places.length}곳 모아 보기"><span>${cluster.places.length}</span></button>`,
+              anchor: { x: 25, y: 50 },
             }
           : {
-              content: `<button class="merchantMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 선택">${categoryGlyph(cluster.places[0].merchant_category)}</button>`,
-              anchor: { x: 21, y: 42 },
+              content: `<button class="merchantMarker${selected ? " selected" : ""}" type="button" aria-label="가맹점 선택"><span aria-hidden="true"></span></button>`,
+              anchor: { x: 20, y: 40 },
             },
       });
       markersRef.current.push(marker);
@@ -266,33 +266,5 @@ export function MerchantMap({
         </div>
       )}
     </div>
-  );
-}
-
-function categoryGlyph(category: string): string {
-  return (
-    {
-      cafe: "☕",
-      convenience: "24",
-      food: "식",
-      grocery: "장",
-      healthcare: "+",
-      bakery: "빵",
-      beauty: "美",
-      gas: "油",
-      automotive: "車",
-      pets: "펫",
-      education: "學",
-      travel: "旅",
-      accommodation: "宿",
-      sports: "動",
-      leisure: "樂",
-      living: "집",
-      telecom: "通",
-      delivery: "배",
-      culture: "文",
-      shopping: "쇼",
-      transit: "T",
-    }[category] || "KB"
   );
 }

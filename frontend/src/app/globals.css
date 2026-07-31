@@ -4849,63 +4849,85 @@ a {
 
 .merchantMarker {
   display: grid;
-  width: 42px;
-  aspect-ratio: 1;
+  width: 40px;
+  height: 40px;
   padding: 0;
   place-items: center;
-  border: 4px solid white;
-  border-radius: 50%;
-  color: var(--kb-charcoal);
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 8px;
   background: var(--kb-yellow);
-  box-shadow: 0 7px 16px rgb(0 0 0 / 25%);
-  font-size: 12px;
-  font-weight: 900;
-  transform: translateY(-2px);
-  transition: transform 160ms ease;
+  box-shadow:
+    0 9px 18px rgb(38 38 38 / 24%),
+    inset 0 0 0 1px rgb(38 38 38 / 8%);
+  transform: rotate(-45deg) scale(1);
+  transform-origin: 50% 50%;
+  transition:
+    background 160ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.merchantMarker > span {
+  width: 15px;
+  height: 15px;
+  border: 4px solid rgb(38 38 38 / 76%);
+  border-radius: 50%;
+  background: white;
+  transform: rotate(45deg);
 }
 
 .merchantMarker.selected {
-  color: white;
   background: var(--kb-charcoal);
-  transform: translateY(-4px) scale(1.18);
+  transform: rotate(-45deg) scale(1.18);
+}
+
+.merchantMarker.selected > span {
+  border-color: white;
+  background: var(--kb-yellow);
 }
 
 .merchantClusterMarker {
   display: grid;
-  width: 54px;
-  height: 54px;
-  padding: 6px 4px 5px;
-  place-content: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  place-items: center;
   border: 4px solid white;
-  border-radius: 50%;
+  border-radius: 50% 50% 50% 9px;
   color: var(--kb-charcoal);
   background:
-    radial-gradient(circle at 34% 24%, #fff2bb 0 14%, transparent 15%),
+    radial-gradient(circle at 35% 25%, #fff2bb 0 12%, transparent 13%),
     var(--kb-yellow);
   box-shadow:
     0 9px 20px rgb(0 0 0 / 24%),
     inset 0 0 0 1px rgb(38 38 38 / 8%);
   line-height: 1;
   text-align: center;
-  transform: scale(1);
-  transition: transform 180ms ease;
+  transform: rotate(-45deg) scale(1);
+  transform-origin: 50% 50%;
+  transition: transform 180ms var(--ease-out);
 }
 
 .merchantClusterMarker span {
-  font-size: 17px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 88%);
+  font-size: 15px;
   font-weight: 900;
-}
-
-.merchantClusterMarker small {
-  margin-top: 2px;
-  font-size: 10px;
-  font-weight: 800;
+  transform: rotate(45deg);
 }
 
 .merchantClusterMarker.selected {
   color: white;
   background: var(--kb-charcoal);
-  transform: scale(1.1);
+  transform: rotate(-45deg) scale(1.12);
+}
+
+.merchantClusterMarker.selected span {
+  color: var(--kb-charcoal);
+  background: var(--kb-yellow);
 }
 
 .mapCenterCharacter {
@@ -5444,9 +5466,7 @@ a {
 }
 
 .selectedMerchant {
-  position: sticky;
-  top: 0;
-  z-index: 5;
+  position: relative;
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
   margin: 12px 0 20px;
