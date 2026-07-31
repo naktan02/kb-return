@@ -5,7 +5,7 @@
  * 아이디·비밀번호를 받지 않으며, 전환 애니메이션 중 중복 클릭을 막은 뒤
  * 서버가 발급한 토큰과 사용자 정보만 브라우저 저장소에 보관한다.
  */
-import { ArrowLeft, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,25 +26,25 @@ const scenarios: Array<{
   {
     code: "young_professional",
     friend: "kiki",
-    title: "국민 · 20대 여성",
+    title: "김국민 · 20대 여성",
     introduction: "출퇴근길 카페와 간편결제, 주말 문화생활을 즐겨요.",
   },
   {
     code: "family_manager",
     friend: "bibi",
-    title: "준호 · 40대 남성",
+    title: "박준호 · 40대 남성",
     introduction: "가족을 위해 마트·교육·주유비를 꼼꼼하게 관리해요.",
   },
   {
     code: "global_nomad",
     friend: "lamu",
-    title: "유진 · 30대 여성",
+    title: "이유진 · 30대 여성",
     introduction: "출장과 여행이 잦고 글로벌 구독 서비스를 꾸준히 이용해요.",
   },
   {
     code: "active_local",
     friend: "collie",
-    title: "영수 · 50대 남성",
+    title: "최영수 · 50대 남성",
     introduction: "동네 상권의 병원·식당을 자주 찾고 차량 이동이 많아요.",
   },
 ];
@@ -115,10 +115,7 @@ export default function LoginPage() {
         </div>
         <span className="loginEyebrow">KB AI Challenge 2026</span>
         <h1>{loading ? "혜택을 연결할게요." : "바로 살펴볼까요?"}</h1>
-        <p>
-          아이디나 비밀번호 없이 바로 시작해요. 개인정보가 없는 소비내역을
-          사용합니다.
-        </p>
+        <p>연령대 · 성별을 고려한 시나리오를 준비했습니다.</p>
         <div className="scenarioSelector" role="radiogroup" aria-label="소비 프로필 선택">
           {scenarios.map((scenario) => (
             <button
@@ -159,13 +156,6 @@ export default function LoginPage() {
             <ArrowRight size={18} />
           </motion.span>
         </button>
-        <div className="loginTrust">
-          <ShieldCheck size={18} />
-          <div>
-            <strong>개인정보 입력 없이 안전하게</strong>
-            <span>카드번호·계좌번호·비밀번호를 입력받지 않습니다.</span>
-          </div>
-        </div>
       </section>
     </motion.main>
   );

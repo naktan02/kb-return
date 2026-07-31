@@ -168,6 +168,22 @@
 
 KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI가 강한 일과 금융 계산기가 반드시 맡아야 하는 일을 분리합니다.
 
+### NVIDIA Build LLM 연동
+
+<p align="center">
+  <a href="https://build.nvidia.com/explore/discover">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/nvidia-brochure/images/nvidia-logo-white.svg">
+      <img src="https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/nvidia-brochure/images/nvidia-logo-black.svg" width="220" alt="NVIDIA">
+    </picture>
+  </a>
+</p>
+
+AI 코치는 [NVIDIA Build 모델 카탈로그](https://build.nvidia.com/explore/discover)에서 제공되는 [`openai/gpt-oss-20b`](https://build.nvidia.com/openai/gpt-oss-20b)를 [NVIDIA NIM의 OpenAI 호환 API](https://docs.nvidia.com/nim/large-language-models/latest/api-reference.html)로 호출합니다. 모델은 예정 소비 질문을 구조화하고 계산 결과를 쉬운 문장으로 설명하며, 카드 정책·실적 구간·혜택 금액은 결정론적 엔진만 확정합니다. 응답 지연, 스키마 오류 또는 허용 범위를 벗어난 답변은 서버의 규칙 기반 해석기로 전환합니다. API 키는 런타임 환경변수로만 주입하며 저장소에 포함하지 않습니다.
+
+> [!NOTE]
+> NVIDIA, the NVIDIA logo, and other NVIDIA marks are trademarks or registered trademarks of NVIDIA Corporation in the United States and other countries. 로고는 NVIDIA 기술 사용을 식별하기 위해 [공식 브랜드 가이드](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/)에 따라 원본 그대로 표시하며, NVIDIA의 제휴·후원·보증을 의미하지 않습니다. 서비스 이용에는 [NVIDIA 이용약관](https://www.nvidia.com/en-us/about-nvidia/terms-of-service/)과 해당 모델 페이지에 명시된 별도 약관이 적용됩니다.
+
 ### 4.1 네 계층의 AI
 
 | 계층 | 기술 | 하는 일 | 금액 변경 권한 |
@@ -175,7 +191,7 @@ KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI
 | 혜택 계산 | 정수 KRW·`Decimal` 규칙 계산기 | 실적, 업종, 한도, 제외조건 적용 | **있음 — 유일한 확정 계층** |
 | 설명 가능한 추천 | 다요인 가중 점수 | 장기 이용가치와 추천 이유 평가 | 없음 |
 | 공개통계 추정 | 공개 소비 바구니 + 혜택 재계산 | 연령·성별·전체 그룹 대비 위치 추정 | 없음 |
-| 생성형 AI | OpenAI 호환 LLM + strict JSON Schema | 질문의 소비 항목 해석, 쉬운 설명, 봇 활동 선택 | 없음 |
+| 생성형 AI | NVIDIA Build · NVIDIA NIM API + strict JSON Schema | 질문의 소비 항목 해석, 쉬운 설명, 봇 활동 선택 | 없음 |
 
 ### 4.2 설명 가능한 AI 추천 점수
 
@@ -298,7 +314,7 @@ AND
 
 [![Explainable AI](https://img.shields.io/badge/Explainable_AI-FFBC00?style=for-the-badge&logo=probot&logoColor=262626)](./docs/ARCHITECTURE.md)
 [![Deterministic Engine](https://img.shields.io/badge/Deterministic_Engine-8D744A?style=for-the-badge&logo=dependabot&logoColor=white)](./docs/ARCHITECTURE.md)
-[![LLM Gateway](https://img.shields.io/badge/LLM_Gateway-412991?style=for-the-badge&logo=openai&logoColor=white)](./docs/ARCHITECTURE.md)
+[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA_NIM-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](https://build.nvidia.com/explore/discover)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/docs/16/)
 [![PostGIS 3.5](https://img.shields.io/badge/PostGIS_3.5-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/documentation/)
 [![Redis](https://img.shields.io/badge/Redis_7-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/docs/latest/)
@@ -325,7 +341,7 @@ AND
 | ORM | SQLAlchemy 2 async, Alembic | 트랜잭션 경계와 확장 가능한 마이그레이션 |
 | Database | PostgreSQL 16, PostGIS 3.5 | 원장성 데이터, 공간 검색, RLS |
 | Queue state | Redis 7.4 | 재처리·스트림 보조 상태 |
-| Integration | HTTPX, Tenacity | 공공데이터·LLM 게이트웨이 연결과 제한된 재시도 |
+| Integration | HTTPX, Tenacity, NVIDIA NIM API | 공공데이터·LLM 게이트웨이 연결과 제한된 재시도 |
 | Observability | Structlog, Prometheus Client | 요청 ID 기반 구조화 로그와 메트릭 |
 | Quality | Pytest, Vitest, Playwright, Ruff, TypeScript | 단위·계약·브라우저·정적 검증 |
 
