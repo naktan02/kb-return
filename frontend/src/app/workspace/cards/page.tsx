@@ -105,7 +105,7 @@ function CardCatalogContent() {
               aria-selected={view === "PERSONAL"}
               onClick={() => setView("PERSONAL")}
             >
-              카드 교체
+              카드 사용 진단
             </button>
             <button
               type="button"
@@ -124,8 +124,14 @@ function CardCatalogContent() {
                   <div>
                     <span><Sparkles size={15} /> 내 소비 기준 추천</span>
                     <h1>
-                      {additionalBenefit > 0 ? "카드 사용을 바꾸면" : "지금 카드 조합도"}
-                      <strong>{additionalBenefit > 0 ? `${won(additionalBenefit)} 더 챙길 수 있어요` : "잘 사용하고 있어요"}</strong>
+                      {additionalBenefit > 0 ? (
+                        <>
+                          카드 사용을 바꾸면
+                          <strong>{`${won(additionalBenefit)} 더 챙길 수 있어요`}</strong>
+                        </>
+                      ) : (
+                        <strong>훌륭하게 사용 중이시군요!</strong>
+                      )}
                     </h1>
                     <p>최근 {simulation.available_periods.join(" · ")} 결제를 기준으로 계산했어요.</p>
                   </div>
@@ -170,7 +176,7 @@ function CardCatalogContent() {
                     <strong>{won(simulation.current_usage.total_benefit_krw)}</strong>
                   </article>
                   <article>
-                    <span>교체 후 예상 혜택</span>
+                    <span>추천 카드 예상 혜택</span>
                     <strong>{won(topOption?.total_benefit_krw ?? simulation.current_usage.total_benefit_krw)}</strong>
                   </article>
                 </section>
@@ -178,7 +184,7 @@ function CardCatalogContent() {
                 <section className="catalogRecommendationResults">
                   <div className="catalogRecommendationHead">
                     <div>
-                      <span>카드 교체</span>
+                      <span>카드 사용 진단</span>
                       <h2>내 소비에 잘 맞는 카드</h2>
                     </div>
                   </div>
@@ -197,12 +203,12 @@ function CardCatalogContent() {
                           accent={featuredCard.accent}
                         />
                         <div>
-                          <span>교체할 주사용 카드</span>
+                          <span>추천 주사용 카드</span>
                           <strong>{featuredCard.name}</strong>
                           <p>
-                            {`${primaryCard?.display_name ?? "현재 사용 카드"}의 월 평균 ${won(primaryMonthlyAmount)} 결제를 이 카드로 교체해 비교했어요.`}
+                            {`${primaryCard?.display_name ?? "현재 사용 카드"}의 월 평균 ${won(primaryMonthlyAmount)} 결제를 이 카드로 이용했을 때를 살펴봤어요.`}
                           </p>
-                          <b>{topOption.additional_benefit_krw > 0 ? `3개월 ${won(topOption.additional_benefit_krw)} 더 받을 수 있어요` : "현재 카드 조합 유지 권장"}</b>
+                          <b>{topOption.additional_benefit_krw > 0 ? `3개월 ${won(topOption.additional_benefit_krw)} 더 받을 수 있어요` : "지금 카드를 그대로 이용해도 좋아요"}</b>
                         </div>
                         <ArrowRight size={18} />
                       </button>
@@ -221,7 +227,7 @@ function CardCatalogContent() {
                           </small>
                         </div>
                         <aside>
-                          <strong>{option.additional_benefit_krw > 0 ? `+${won(option.additional_benefit_krw)}` : "현재 조합 유지"}</strong>
+                          <strong>{option.additional_benefit_krw > 0 ? `+${won(option.additional_benefit_krw)}` : "지금 카드 유지"}</strong>
                         </aside>
                         <ArrowRight size={17} />
                       </button>
