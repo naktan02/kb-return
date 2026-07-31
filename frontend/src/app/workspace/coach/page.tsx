@@ -18,7 +18,8 @@ import { StarFriend } from "@/components/brand";
 import { api } from "@/lib/api";
 import { won } from "@/lib/format";
 
-type CoachPlan = {
+type CoachRecommendation = {
+  in_scope: true;
   interpreted_budget_krw: number;
   total_expected_benefit_krw: number;
   allocations: Array<{
@@ -42,6 +43,16 @@ type CoachPlan = {
   explanation_source: string;
   assumptions: string[];
 };
+
+type CoachRefusal = {
+  in_scope: false;
+  message: string;
+  suggestions: string[];
+  explanation_source: string;
+  refusal_code: string;
+};
+
+type CoachPlan = CoachRecommendation | CoachRefusal;
 
 const prompts = [
   "커피에 10만원 쓰면 어떤 혜택이 있어요?",
@@ -184,7 +195,38 @@ export default function CoachPage() {
 
               {error && <p className="inlineError">{error}</p>}
 
-              {plan && (
+              {plan && !plan.in_scope && (
+                <motion.section
+                  className="coachRefusal"
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="coachRefusalVisual" aria-hidden="true">
+                    <StarFriend friend="bibi" pose={0} motion="care" />
+                  </div>
+                  <div>
+                    <span>이 질문은 여기서 답하기 어려워요</span>
+                    <h2>{plan.message}</h2>
+                    <p>이렇게 물어보면 바로 찾아볼 수 있어요.</p>
+                  </div>
+                  <div className="coachRefusalSuggestions">
+                    {plan.suggestions.map((suggestion) => (
+                      <button
+                        type="button"
+                        key={suggestion}
+                        onClick={() => {
+                          setPrompt(suggestion);
+                          setPlan(null);
+                        }}
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </motion.section>
+              )}
+
+              {plan && plan.in_scope && (
                 <motion.section
                   className="coachPlan"
                   initial={{ opacity: 0, y: 18 }}

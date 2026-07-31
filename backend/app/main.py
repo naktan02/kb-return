@@ -27,6 +27,7 @@ from app.domain.comparison_catalog import get_comparison_catalog
 from app.domain.product_catalog import get_product_catalog
 from app.infrastructure.db import SessionLocal, engine
 from app.infrastructure.models import Base
+from app.services.coach_ai import DEFAULT_COACH_MODEL, is_coach_ai_configured
 from app.services.policies import synchronize_catalog
 from app.services.synthetic_activity import SCENARIOS
 
@@ -175,6 +176,13 @@ async def ready() -> JSONResponse:
                         if settings.llm_enabled and settings.llm_base_url and settings.llm_model
                         else "LOCAL_CONTEXT_MODEL"
                     ),
+                },
+                "coach_ai": {
+                    "enabled": is_coach_ai_configured(settings),
+                    "fallback_active": not is_coach_ai_configured(settings),
+                    "model": settings.llm_model or DEFAULT_COACH_MODEL,
+                    "structured_intent": True,
+                    "deterministic_benefit_engine": True,
                 },
             }
         )

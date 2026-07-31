@@ -5990,6 +5990,72 @@ a {
   color: var(--kb-charcoal);
 }
 
+.coachRefusal {
+  position: relative;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  margin: 12px 0 4px;
+  padding: 22px 18px 18px;
+  gap: 14px;
+  border: 1px solid rgb(255 188 0 / 30%);
+  border-radius: 22px;
+  color: white;
+  background:
+    radial-gradient(circle at 8% 15%, rgb(255 188 0 / 12%), transparent 36%),
+    rgb(255 255 255 / 5%);
+}
+
+.coachRefusalVisual {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 1px solid rgb(255 188 0 / 24%);
+  border-radius: 50%;
+  background: rgb(255 188 0 / 9%);
+}
+
+.coachRefusalVisual .starFriend {
+  width: 48px;
+}
+
+.coachRefusal span {
+  color: var(--kb-yellow);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.coachRefusal h2 {
+  margin: 7px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+}
+
+.coachRefusal p {
+  margin: 8px 0 0;
+  color: rgb(255 255 255 / 58%);
+  font-size: 12px;
+}
+
+.coachRefusalSuggestions {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.coachRefusalSuggestions button {
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 13px;
+  color: rgb(255 255 255 / 88%);
+  background: rgb(255 255 255 / 6%);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: left;
+}
+
 .coachPlanHead {
   position: relative;
   padding: 26px;

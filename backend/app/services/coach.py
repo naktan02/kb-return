@@ -13,6 +13,39 @@ from app.domain.engine import BenefitEngine
 from app.domain.performance import resolve_performance_state
 from app.domain.types import CoachPlanRequest, TransactionContext
 
+CATEGORY_HINT_CODES = {
+    "CAFE": ("커피", "cafe", "스타벅스", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
+    "TRANSIT": ("교통", "transit", "서울교통공사", "K-패스카드", "KB-KPASS-CREDIT"),
+    "ONLINE_SHOPPING": (
+        "쇼핑",
+        "online_shopping",
+        "온라인 쇼핑",
+        "ALL 카드",
+        "KB-ALL",
+    ),
+    "COUPANG": (
+        "쿠팡",
+        "online_shopping",
+        "쿠팡",
+        "쿠팡 와우 카드",
+        "KB-COUPANG-WOW",
+    ),
+    "TRAVEL": ("여행", "travel", "여행사", "WE:SH Travel 카드", "KB-WISH-TRAVEL"),
+    "OVERSEAS": (
+        "해외",
+        "overseas",
+        "해외 가맹점",
+        "NEED Global 카드",
+        "KB-NEED-GLOBAL",
+    ),
+    "DELIVERY": (
+        "배달",
+        "delivery",
+        "배달의민족",
+        "My WE:SH 카드",
+        "KB-MY-WISH",
+    ),
+}
 CATEGORY_HINTS = {
     "커피": ("cafe", "스타벅스", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
     "카페": ("cafe", "스타벅스", "노리2 체크카드(KB Pay)", "KB-NORI2-KBPAY"),
@@ -59,12 +92,24 @@ def _payment_method_for(policy) -> str:
     return "KB_CARD"
 
 
-def build_coach_plan(request: CoachPlanRequest) -> dict:
+def build_coach_plan(
+    request: CoachPlanRequest,
+    *,
+    hint_codes: tuple[str, ...] = (),
+    explanation_source: str = "DETERMINISTIC_FALLBACK",
+    ai_metadata: dict | None = None,
+) -> dict:
     """자연어 질문을 카드별 결제금액과 예상 혜택으로 변환한다."""
 
     prompt = request.prompt.strip()
     selected = []
     seen = set()
+    for hint_code in hint_codes:
+        candidate = CATEGORY_HINT_CODES.get(hint_code)
+        if candidate is None or candidate[-1] in seen:
+            continue
+        selected.append(candidate)
+        seen.add(candidate[-1])
     for keyword, (category, merchant_name, card_name, card_code) in CATEGORY_HINTS.items():
         if keyword in prompt and card_code not in seen:
             selected.append((keyword, category, merchant_name, card_name, card_code))
@@ -181,6 +226,7 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
         else "예정한 소비로 다음 혜택 구간을 준비할 수 있어요."
     )
     return {
+        "in_scope": True,
         "interpreted_budget_krw": budget,
         "total_expected_benefit_krw": sum(
             allocation["expected_benefit_krw"] for allocation in allocations
@@ -188,9 +234,43 @@ def build_coach_plan(request: CoachPlanRequest) -> dict:
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
         "guardrail": guardrail,
-        "explanation_source": "DETERMINISTIC_FALLBACK",
+        "explanation_source": explanation_source,
+        "ai_metadata": ai_metadata or {},
         "assumptions": [
             "지금까지 이용한 금액을 바탕으로 다음 달 혜택을 이어갈 방법을 안내해요.",
             "결제하기 전에 매장과 카드 혜택을 한 번 더 확인해 주세요.",
         ],
+    }
+
+
+def build_coach_refusal(
+    *,
+    explanation_source: str,
+    refusal_code: str,
+    ai_metadata: dict | None = None,
+) -> dict:
+    """서비스 범위를 벗어난 질문에 카드 추천을 만들지 않고 안내만 반환한다."""
+
+    if refusal_code == "SENSITIVE_DATA":
+        message = (
+            "카드번호 같은 개인정보는 입력하지 말아 주세요. "
+            "결제할 곳과 금액만 알려주세요."
+        )
+    elif refusal_code == "UNSAFE_CONTENT":
+        message = "이 질문은 도와드리기 어려워요. 카드 혜택과 결제 계획을 물어봐 주세요."
+    else:
+        message = (
+            "KB국민카드 혜택과 결제 계획에 관한 질문만 도와드릴 수 있어요. "
+            "결제할 곳과 금액을 알려주세요."
+        )
+    return {
+        "in_scope": False,
+        "message": message,
+        "suggestions": [
+            "커피에 10만원 쓰면 어떤 혜택이 있어요?",
+            "쿠팡에서 20만원 결제하면 얼마를 아낄 수 있어요?",
+        ],
+        "explanation_source": explanation_source,
+        "refusal_code": refusal_code,
+        "ai_metadata": ai_metadata or {},
     }

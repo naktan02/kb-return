@@ -58,7 +58,8 @@ from app.services.calculations import (
     ingest_and_calculate,
 )
 from app.services.cardpicker_merchants import nearby_cardpicker_places
-from app.services.coach import build_coach_plan
+from app.services.coach import build_coach_plan, build_coach_refusal
+from app.services.coach_ai import interpret_coach_prompt
 from app.services.demo import create_demo
 from app.services.naver_static_map import (
     NaverStaticMapUnavailable,
@@ -885,8 +886,27 @@ async def coach_plan(
     payload: CoachPlanRequest,
     user_id: UUID = Depends(current_user_id),
 ) -> dict:
+    interpretation = await interpret_coach_prompt(get_settings(), payload.prompt)
+    ai_metadata = {
+        "source": interpretation.source,
+        "model": interpretation.model,
+        "prompt_version": interpretation.prompt_version,
+        "schema_version": interpretation.schema_version,
+        "confidence": interpretation.confidence,
+    }
+    if not interpretation.in_scope:
+        return build_coach_refusal(
+            explanation_source=interpretation.source,
+            refusal_code=interpretation.refusal_code,
+            ai_metadata=ai_metadata,
+        )
     _ = user_id
-    return build_coach_plan(payload)
+    return build_coach_plan(
+        payload,
+        hint_codes=interpretation.hint_codes,
+        explanation_source=interpretation.source,
+        ai_metadata=ai_metadata,
+    )
 
 
 def _report_month_window(year_month: str) -> tuple[datetime, datetime]:

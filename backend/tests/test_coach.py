@@ -1,7 +1,7 @@
 """소비 코치가 입력 예산을 넘지 않고 허용된 KB카드만 배분하는지 검증한다."""
 
 from app.domain.types import CoachPlanRequest
-from app.services.coach import build_coach_plan
+from app.services.coach import build_coach_plan, build_coach_refusal
 
 
 def test_coach_exposes_the_next_performance_gap() -> None:
@@ -31,3 +31,28 @@ def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:
     assert sum(item["planned_amount_krw"] for item in plan["allocations"]) == 800_000
     assert plan["allocations"][0]["expected_benefit_krw"] == 20_000
     assert plan["allocations"][0]["benefit_label"] == "항공·숙박 10% 할인"
+
+
+def test_ai_hint_changes_only_the_allowed_deterministic_category() -> None:
+    plan = build_coach_plan(
+        CoachPlanRequest(prompt="아메리카노 5만원 혜택", budget_krw=50_000),
+        hint_codes=("CAFE",),
+        explanation_source="OPENAI_STRUCTURED_INTENT",
+        ai_metadata={"model": "gpt-4o-mini"},
+    )
+
+    assert plan["in_scope"] is True
+    assert plan["allocations"][0]["card_code"] == "KB-NORI2-KBPAY"
+    assert plan["allocations"][0]["planned_amount_krw"] == 50_000
+    assert plan["explanation_source"] == "OPENAI_STRUCTURED_INTENT"
+
+
+def test_refusal_contains_no_card_or_amount_recommendation() -> None:
+    refusal = build_coach_refusal(
+        explanation_source="LOCAL_SCOPE_CLASSIFIER",
+        refusal_code="OUT_OF_SCOPE",
+    )
+
+    assert refusal["in_scope"] is False
+    assert "결제할 곳과 금액" in refusal["message"]
+    assert "allocations" not in refusal
