@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from app.core.config import Settings
-from app.services import coach_ai
+from app.infrastructure import llm_client
 from app.services.coach_ai import (
     interpret_coach_prompt,
     is_coach_ai_configured,
@@ -110,7 +110,7 @@ async def test_openai_classifier_uses_moderation_and_strict_schema(monkeypatch) 
 
     # FakeClient.post의 json 인자와 표준 모듈 이름이 겹치지 않게 별칭을 둔다.
     json_module = json
-    monkeypatch.setattr(coach_ai.httpx, "AsyncClient", FakeClient)
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", FakeClient)
     interpretation = await interpret_coach_prompt(
         Settings(
             llm_enabled=True,
@@ -144,9 +144,9 @@ async def test_openai_failure_falls_back_to_local_classifier(monkeypatch) -> Non
             return None
 
         async def post(self, *_args, **_kwargs):
-            raise coach_ai.httpx.ConnectError("offline")
+            raise llm_client.httpx.ConnectError("offline")
 
-    monkeypatch.setattr(coach_ai.httpx, "AsyncClient", FailingClient)
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", FailingClient)
     interpretation = await interpret_coach_prompt(
         Settings(
             llm_enabled=True,
@@ -202,7 +202,7 @@ async def test_nvidia_nim_uses_server_validated_json(monkeypatch) -> None:
             captured.append((endpoint, json, headers))
             return FakeResponse()
 
-    monkeypatch.setattr(coach_ai.httpx, "AsyncClient", FakeClient)
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", FakeClient)
     interpretation = await interpret_coach_prompt(
         Settings(
             llm_enabled=True,

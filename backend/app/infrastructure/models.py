@@ -13,6 +13,7 @@ from sqlalchemy import (
     JSON,
     BigInteger,
     Boolean,
+    CheckConstraint,
     DateTime,
     ForeignKey,
     Index,
@@ -52,6 +53,16 @@ class CardProduct(Base):
     """변하지 않는 카드 상품 식별정보와 현재 발급 가능 상태."""
 
     __tablename__ = "card_products"
+    __table_args__ = (
+        CheckConstraint(
+            "card_type IN ('CREDIT', 'CHECK')",
+            name="ck_card_product_type",
+        ),
+        CheckConstraint(
+            "annual_fee_krw >= 0",
+            name="ck_card_product_annual_fee_nonnegative",
+        ),
+    )
 
     code: Mapped[str] = mapped_column(String(50), primary_key=True)
     name: Mapped[str] = mapped_column(String(150), unique=True)
@@ -71,6 +82,10 @@ class CardPolicyVersion(Base):
     __tablename__ = "card_policy_versions"
     __table_args__ = (
         UniqueConstraint("card_code", "policy_version", name="uq_card_policy_version"),
+        CheckConstraint(
+            "effective_to IS NULL OR effective_to > effective_from",
+            name="ck_card_policy_effective_range",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -93,6 +108,22 @@ class PaymentTransactionEvent(Base):
     __table_args__ = (
         UniqueConstraint("source_system", "source_event_id", name="uq_payment_source_event"),
         Index("ix_payment_user_occurred", "user_id", "occurred_at"),
+        CheckConstraint(
+            "event_type IN ('APPROVAL', 'CANCELLATION', 'CORRECTION')",
+            name="ck_payment_event_type",
+        ),
+        CheckConstraint("amount_krw <> 0", name="ck_payment_amount_nonzero"),
+        CheckConstraint(
+            "actual_reward_krw IS NULL OR actual_reward_krw >= 0",
+            name="ck_payment_reward_nonnegative",
+        ),
+        CheckConstraint(
+            """
+            event_type = 'APPROVAL'
+            OR original_approval_id IS NOT NULL
+            """,
+            name="ck_payment_reversal_reference",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -151,6 +182,18 @@ class BenefitCalculationRun(Base):
     """한 거래를 특정 정책 스냅샷으로 계산한 실행 단위."""
 
     __tablename__ = "benefit_calculation_runs"
+    __table_args__ = (
+        UniqueConstraint(
+            "transaction_event_id",
+            "run_number",
+            name="uq_calculation_event_run_number",
+        ),
+        CheckConstraint("run_number > 0", name="ck_calculation_run_number_positive"),
+        CheckConstraint(
+            "top_missed_benefit_krw IS NULL OR top_missed_benefit_krw >= 0",
+            name="ck_calculation_top_missed_nonnegative",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     transaction_event_id: Mapped[UUID] = mapped_column(
@@ -172,7 +215,26 @@ class BenefitCalculationEntry(Base):
     """계산 실행 안에서 카드별 순위·금액·규칙 흔적을 보존하는 행."""
 
     __tablename__ = "benefit_calculation_entries"
-    __table_args__ = (UniqueConstraint("run_id", "card_code", name="uq_calculation_run_card"),)
+    __table_args__ = (
+        UniqueConstraint("run_id", "card_code", name="uq_calculation_run_card"),
+        CheckConstraint("rank > 0", name="ck_calculation_entry_rank_positive"),
+        CheckConstraint(
+            "expected_benefit_krw >= 0",
+            name="ck_calculation_expected_nonnegative",
+        ),
+        CheckConstraint(
+            "actual_reward_krw IS NULL OR actual_reward_krw >= 0",
+            name="ck_calculation_actual_nonnegative",
+        ),
+        CheckConstraint(
+            "missed_benefit_krw IS NULL OR missed_benefit_krw >= 0",
+            name="ck_calculation_missed_nonnegative",
+        ),
+        CheckConstraint(
+            "confidence BETWEEN 0 AND 100",
+            name="ck_calculation_confidence_range",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     run_id: Mapped[UUID] = mapped_column(ForeignKey("benefit_calculation_runs.id"), index=True)
@@ -203,6 +265,20 @@ class OutboxMessage(Base):
     """DB commit 이후 워커가 수행할 후속 작업을 유실 없이 보관한다."""
 
     __tablename__ = "outbox_messages"
+    __table_args__ = (
+        CheckConstraint(
+            """
+            status IN (
+                'PENDING',
+                'PROCESSING',
+                'PUBLISHED',
+                'TERMINAL_FAILED'
+            )
+            """,
+            name="ck_outbox_status",
+        ),
+        CheckConstraint("attempt_count >= 0", name="ck_outbox_attempt_nonnegative"),
+    )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     aggregate_type: Mapped[str] = mapped_column(String(50))

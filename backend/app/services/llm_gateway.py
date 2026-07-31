@@ -12,10 +12,14 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-import httpx
 from pydantic import BaseModel, Field
 
 from app.core.config import Settings
+from app.infrastructure.llm_client import (
+    LlmClientError,
+    request_structured_json,
+    resolve_llm_endpoint,
+)
 
 BOT_PROMPT_VERSION = "synthetic-activity-selector.2026-07-29.1"
 BOT_SCHEMA_VERSION = "activity-choice.1"
@@ -158,57 +162,42 @@ async def choose_synthetic_activity(
             },
         },
     }
-    payload = {
-        "model": settings.llm_model,
-        "temperature": 0,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You select one synthetic consumer activity. "
-                    "Never create an amount, card, merchant, or activity. "
-                    "Return only the supplied JSON schema."
-                ),
-            },
-            {
-                "role": "user",
-                "content": json.dumps(
-                    {
-                        "prompt_version": BOT_PROMPT_VERSION,
-                        "synthetic_persona": persona,
-                        "hour_kst": hour_kst,
-                        "sequence": sequence,
-                        "allowed_activities": activities,
-                    },
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                ),
-            },
-        ],
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "synthetic_activity_choice",
-                "strict": True,
-                "schema": schema,
-            },
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You select one synthetic consumer activity. "
+                "Never create an amount, card, merchant, or activity. "
+                "Return only the supplied JSON schema."
+            ),
         },
-    }
-    headers = {"Content-Type": "application/json"}
-    if settings.llm_api_key:
-        headers["Authorization"] = f"Bearer {settings.llm_api_key}"
-    endpoint = f"{settings.llm_base_url.rstrip('/')}/chat/completions"
+        {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "prompt_version": BOT_PROMPT_VERSION,
+                    "synthetic_persona": persona,
+                    "hour_kst": hour_kst,
+                    "sequence": sequence,
+                    "allowed_activities": activities,
+                },
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ),
+        },
+    ]
+    endpoint = resolve_llm_endpoint(
+        settings,
+        default_model=settings.llm_model,
+    )
     try:
-        async with httpx.AsyncClient(
-            timeout=settings.llm_timeout_seconds,
-            follow_redirects=False,
-        ) as client:
-            response = await client.post(endpoint, json=payload, headers=headers)
-            response.raise_for_status()
-        body = response.json()
-        content = body["choices"][0]["message"]["content"]
-        if isinstance(content, list):
-            content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
+        content = await request_structured_json(
+            settings,
+            endpoint,
+            messages=messages,
+            schema_name="synthetic_activity_choice",
+            schema=schema,
+        )
         choice = ActivityChoice.model_validate_json(content)
         if choice.activity_index >= len(activities):
             return fallback
@@ -216,10 +205,10 @@ async def choose_synthetic_activity(
             activity_index=choice.activity_index,
             confidence=choice.confidence,
             rationale_code=choice.rationale_code,
-            source="LLM_JSON_SCHEMA",
-            model=settings.llm_model,
+            source=f"{endpoint.provider.value}_STRUCTURED_ACTIVITY",
+            model=endpoint.model,
         )
     # 네트워크·응답 구조·스키마 오류는 정상적인 폴백 조건이다. 결제 활동 워커를
     # 중단시키지 않고, 호출자가 source 필드로 어떤 모델이 선택했는지 확인하게 한다.
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError):
+    except (LlmClientError, TypeError, ValueError):
         return fallback

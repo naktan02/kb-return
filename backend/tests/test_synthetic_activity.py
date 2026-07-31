@@ -11,7 +11,7 @@ import pytest
 
 from app.core.config import Settings
 from app.domain.comparison_catalog import get_comparison_catalog
-from app.services import llm_gateway
+from app.infrastructure import llm_client
 from app.services.llm_gateway import choose_synthetic_activity
 from app.services.synthetic_activity import (
     SCENARIOS,
@@ -185,7 +185,7 @@ async def test_ai_selector_accepts_only_schema_valid_allowed_index(monkeypatch) 
             captured.update(endpoint=endpoint, payload=json, headers=headers)
             return FakeResponse()
 
-    monkeypatch.setattr(llm_gateway.httpx, "AsyncClient", FakeClient)
+    monkeypatch.setattr(llm_client.httpx, "AsyncClient", FakeClient)
     decision = await choose_synthetic_activity(
         Settings(
             llm_enabled=True,
@@ -203,7 +203,7 @@ async def test_ai_selector_accepts_only_schema_valid_allowed_index(monkeypatch) 
     )
 
     assert decision.activity_index == 1
-    assert decision.source == "LLM_JSON_SCHEMA"
+    assert decision.source == "OPENAI_STRUCTURED_ACTIVITY"
     assert decision.rationale_code == "MORNING_COMMUTE"
     assert captured["endpoint"].endswith("/chat/completions")
     assert captured["payload"]["response_format"]["json_schema"]["strict"] is True
