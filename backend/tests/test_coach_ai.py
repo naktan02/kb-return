@@ -162,7 +162,7 @@ async def test_openai_failure_falls_back_to_local_classifier(monkeypatch) -> Non
     assert interpretation.source == "LOCAL_SCOPE_CLASSIFIER"
 
 
-async def test_nvidia_nim_uses_qwen_with_server_validated_json(monkeypatch) -> None:
+async def test_nvidia_nim_uses_server_validated_json(monkeypatch) -> None:
     captured: list[tuple[str, dict, dict]] = []
 
     class FakeResponse:
@@ -208,7 +208,7 @@ async def test_nvidia_nim_uses_qwen_with_server_validated_json(monkeypatch) -> N
             llm_enabled=True,
             llm_base_url="https://integrate.api.nvidia.com/v1",
             llm_api_key="test-key",
-            llm_model="qwen/qwen3.5-397b-a17b",
+            llm_model="openai/gpt-oss-20b",
         ),
         "커피에 10만원 쓰면 어떤 혜택이 있어요?",
     )
@@ -220,6 +220,6 @@ async def test_nvidia_nim_uses_qwen_with_server_validated_json(monkeypatch) -> N
     assert captured[0][0] == (
         "https://integrate.api.nvidia.com/v1/chat/completions"
     )
-    assert captured[0][1]["model"] == "qwen/qwen3.5-397b-a17b"
+    assert captured[0][1]["model"] == "openai/gpt-oss-20b"
     assert "response_format" not in captured[0][1]
     assert "JSON Schema" in captured[0][1]["messages"][0]["content"]

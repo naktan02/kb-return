@@ -25,7 +25,7 @@ COACH_LLM_CONCURRENCY = 8
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
 DEFAULT_COACH_MODEL = "gpt-4o-mini"
 NVIDIA_NIM_HOST = "integrate.api.nvidia.com"
-DEFAULT_NVIDIA_MODEL = "qwen/qwen3.5-397b-a17b"
+DEFAULT_NVIDIA_MODEL = "openai/gpt-oss-20b"
 
 CoachIntentCode = Literal[
     "BENEFIT_LOOKUP",
