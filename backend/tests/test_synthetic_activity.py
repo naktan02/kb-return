@@ -130,6 +130,30 @@ def test_current_month_schedule_contains_only_transactions_due_by_current_time()
     assert max(event.occurred_at.astimezone(ZoneInfo("Asia/Seoul")).day for event in events) <= 15
 
 
+def test_month_start_always_has_one_due_transaction_for_demo_entry() -> None:
+    scenario = SCENARIOS["young_professional"]
+    cutoff = datetime(2026, 8, 1, 0, 1, tzinfo=ZoneInfo("Asia/Seoul"))
+
+    events = build_monthly_synthetic_events(
+        scenario,
+        session_id=uuid4(),
+        user_id=uuid4(),
+        year=2026,
+        month=8,
+        through=cutoff,
+    )
+
+    assert len(events) == 1
+    assert events[0].occurred_at.astimezone(ZoneInfo("Asia/Seoul")) == datetime(
+        2026,
+        8,
+        1,
+        0,
+        0,
+        tzinfo=ZoneInfo("Asia/Seoul"),
+    )
+
+
 @pytest.mark.asyncio
 async def test_ai_selector_uses_local_context_model_when_llm_is_disabled() -> None:
     decision = await choose_synthetic_activity(

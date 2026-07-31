@@ -28,7 +28,7 @@ from app.services.cardpicker_merchants import nearby_cardpicker_places
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
-SYNTHETIC_DATASET_VERSION = "2026-07-31.4"
+SYNTHETIC_DATASET_VERSION = "2026-08-01.1"
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
 
 
@@ -439,6 +439,11 @@ def _monthly_plan_rows(
         hour, minute = time_pool[
             _stable_number(scenario.code, year, month, day, "time") % len(time_pool)
         ]
+        # 월초 자정 직후에도 로그인 화면 뒤의 리턴 홈이 비어 있지 않도록 첫날
+        # 한 건은 월 시작 시각에 둔다. 이후 날짜는 프로필별 생활 시간대를 그대로
+        # 사용하므로 하루 한 건·월 합계·고정 업무키라는 원장 성질은 유지된다.
+        if day == 1:
+            hour, minute = 0, 0
         activity = scenario.activities[activity_index]
         amount_index = _stable_number(scenario.code, year, month, day, "amount") % len(
             activity.amounts_krw

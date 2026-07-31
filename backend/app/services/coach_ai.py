@@ -266,7 +266,7 @@ async def interpret_coach_prompt(
     settings: Settings,
     prompt: str,
 ) -> CoachInterpretation:
-    """OpenAI mini 모델을 우선 사용하고 어떤 실패에서도 로컬 판정으로 끝낸다."""
+    """승인된 OpenAI 호환 모델을 사용하고 어떤 실패에서도 로컬 판정으로 끝낸다."""
 
     fallback = local_coach_interpretation(prompt)
     # 명백한 무관 질문과 프롬프트 탈취 시도는 외부 모델을 호출하지 않는다.
