@@ -19,7 +19,6 @@ flowchart LR
   A --> P[(PostgreSQL + PostGIS)]
   A --> R[(Redis)]
   A --> O[Outbox]
-  A --> C[CardPicker 읽기 전용 지도 원장]
   O --> K[Worker]
   K --> P
   K --> D[한국조폐공사 API]
@@ -34,7 +33,6 @@ flowchart LR
 | Worker | 처리 임대 기반 Outbox 실행, 합성 결제, 공공데이터 동기화 |
 | PostgreSQL | 이벤트·정책·계산·감사 이력, RLS, 공간질의 |
 | Redis | 짧은 수명 세션과 이벤트 스트림 보조 |
-| CardPicker 연계 | 버전 고정 지도 타일을 읽기 전용으로 조회하고 원천 장애를 격리 |
 
 ## 3. 승인·취소·정정 흐름
 

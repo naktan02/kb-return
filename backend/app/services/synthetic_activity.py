@@ -24,7 +24,6 @@ from app.domain.types import EventType, PaymentEventIn
 from app.infrastructure.db import SessionLocal
 from app.infrastructure.models import AuditEvent, DemoSession, PaymentTransactionEvent
 from app.services.calculations import ingest_and_calculate, payload_digest
-from app.services.cardpicker_merchants import nearby_cardpicker_places
 
 logger = structlog.get_logger()
 SYNTHETIC_SOURCE_SYSTEM = "SYNTHETIC_ACTIVITY_BOT"
@@ -322,43 +321,6 @@ MONTHLY_ACTIVITY_PATTERNS: dict[str, MonthlyActivityPattern] = {
     ),
 }
 
-MERCHANT_ACTIVITY_DEFAULTS: dict[str, tuple[str, tuple[int, ...]]] = {
-    "cafe": ("5814", (12_800, 19_500)),
-    "convenience": ("5411", (8_900, 16_400)),
-    "food": ("5812", (38_000, 67_000)),
-    "grocery": ("5411", (72_000, 118_000)),
-    "shopping": ("5699", (64_000, 129_000)),
-    "healthcare": ("5912", (28_000, 54_000)),
-    "bakery": ("5462", (13_500, 22_000)),
-    "beauty": ("5977", (32_000, 58_000)),
-    "gas": ("5541", (65_000, 80_000)),
-    "education": ("8299", (92_000, 160_000)),
-    "culture": ("7832", (24_000, 38_000)),
-    "leisure": ("7999", (45_000, 78_000)),
-    "parking": ("7523", (6_000, 12_000)),
-    "local": ("5999", (31_000, 49_000)),
-}
-
-
-def _merchant_activity(place: dict) -> ActivityTemplate | None:
-    """원장 가맹점을 합성 결제의 허용된 활동 후보로 바꾼다."""
-
-    category = str(place.get("merchant_category") or "local")
-    default = MERCHANT_ACTIVITY_DEFAULTS.get(category)
-    merchant_name = str(place.get("name") or "").strip()
-    if default is None or not merchant_name:
-        return None
-    mcc, amounts = default
-    return ActivityTemplate(
-        merchant_name=merchant_name,
-        category=category,
-        mcc=mcc,
-        amounts_krw=amounts,
-        kb_reward_bps=500,
-        other_reward_bps=0,
-    )
-
-
 def get_scenario(code: str | None) -> SyntheticScenario:
     """알 수 없는 코드는 기본 직장인 시나리오로 안전하게 정규화한다."""
 
@@ -642,34 +604,8 @@ async def generate_synthetic_activity_once(
             if not missing_events:
                 continue
 
-            # 오늘 새로 도래한 일정은 같은 업종의 CardPicker 가맹점이 있으면 실제
-            # 가맹점 원장 이름을 사용한다. 날짜·업종·금액·카드는 일정 원장을 유지한다.
-            cardpicker_places = await nearby_cardpicker_places(
-                active_settings,
-                lat=scenario.home_lat,
-                lng=scenario.home_lng,
-                radius_m=5_000,
-            )
-            activities_by_category: dict[str, list[ActivityTemplate]] = {}
-            for place in cardpicker_places[:50]:
-                activity = _merchant_activity(place)
-                if activity is not None:
-                    activities_by_category.setdefault(activity.category, []).append(activity)
-
             for event in missing_events:
                 merchant_reference = "CURATED_ACTIVITY"
-                dynamic_candidates = activities_by_category.get(event.merchant_category, [])
-                if dynamic_candidates:
-                    dynamic_activity = dynamic_candidates[
-                        _stable_number(event.source_event_id, "merchant") % len(dynamic_candidates)
-                    ]
-                    event = event.model_copy(
-                        update={
-                            "merchant_name": dynamic_activity.merchant_name,
-                            "mcc": dynamic_activity.mcc,
-                        }
-                    )
-                    merchant_reference = "CARDPICKER_MERCHANT_LEDGER"
 
                 _, run, _, duplicated = await ingest_and_calculate(
                     session,

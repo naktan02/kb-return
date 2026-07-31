@@ -145,10 +145,6 @@ export const endpoints = {
         integrated_count: number;
         notice: string;
       };
-      merchant_reference: {
-        cardpicker_count: number;
-        cardpicker_connected: boolean;
-      };
     }>(
       `/api/v1/user/merchant-map/places${query}`,
     )

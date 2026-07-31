@@ -57,7 +57,6 @@ from app.services.calculations import (
     get_replay_rows,
     ingest_and_calculate,
 )
-from app.services.cardpicker_merchants import nearby_cardpicker_places
 from app.services.coach import build_coach_plan, build_coach_refusal
 from app.services.coach_ai import interpret_coach_prompt
 from app.services.demo import create_demo
@@ -724,12 +723,6 @@ async def merchant_places(
             .limit(500)
         )
     ).all()
-    cardpicker_rows = await nearby_cardpicker_places(
-        get_settings(),
-        lat=lat,
-        lng=lng,
-        radius_m=radius_m,
-    )
     # 출처가 다른 두 목록을 먼저 같은 내부 모양으로 맞춘다. 이후 필터와 추천을 한
     # 번만 적용해야 공공 가맹점과 기준 가맹점의 결과 기준이 달라지지 않는다.
     raw_items = [dict(item) for item in PLACES]
@@ -750,7 +743,6 @@ async def merchant_places(
                 "provenance": row.provenance[-1:] if row.provenance else [],
             }
         )
-    raw_items.extend(cardpicker_rows)
     enriched_items = []
     category_counts: dict[str, dict[str, str | int]] = {}
     for item in raw_items:
@@ -794,15 +786,7 @@ async def merchant_places(
                 "reason": reason,
             }
         )
-    # 개별 점포의 실제 좌표를 먼저 보여주고, 낮은 축척에서 얻은 상권 중심점은
-    # 탐색 폭을 넓히는 후순위 후보로 둔다. 지도 첫 화면의 위치 정확도를 지키면서
-    # CardPicker 원장의 넓은 상권 범위도 버리지 않는 순서다.
-    enriched_items.sort(
-        key=lambda item: (
-            item.get("location_precision") == "AREA_CENTER",
-            item["distance_m"],
-        )
-    )
+    enriched_items.sort(key=lambda item: item["distance_m"])
     return {
         "center": {"lat": lat, "lng": lng},
         "radius_m": radius_m,
@@ -814,10 +798,6 @@ async def merchant_places(
             "source": "한국조폐공사 카드 가맹점 기본정보",
             "integrated_count": len(public_rows),
             "notice": "위치가 확인된 주변 매장만 보여드려요.",
-        },
-        "merchant_reference": {
-            "cardpicker_count": len(cardpicker_rows),
-            "cardpicker_connected": bool(cardpicker_rows),
         },
     }
 
