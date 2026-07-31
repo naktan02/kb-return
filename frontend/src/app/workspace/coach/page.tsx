@@ -4,7 +4,7 @@
  * 예정 소비 문장을 구조화된 카드별 이용 계획으로 바꾸는 소비 코치 화면이다.
  * 금액·카드 코드는 서버 결과만 사용하고, 프론트는 입력·로딩·결과 표현만 맡는다.
  */
-import { Bot, Check, Send, Sparkles } from "lucide-react";
+import { Bot, Send, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -240,9 +240,8 @@ export default function CoachPage() {
                     <p>{won(plan.interpreted_budget_krw)} 결제 기준이에요.</p>
                   </div>
                   <ol>
-                    {plan.allocations.map((allocation, index) => (
+                    {plan.allocations.map((allocation) => (
                       <li key={`${allocation.card_code}-${allocation.category}`}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
                         <div>
                           <small>{allocation.category}</small>
                           <strong>{allocation.card_name}</strong>
@@ -255,15 +254,6 @@ export default function CoachPage() {
                       </li>
                     ))}
                   </ol>
-                  {plan.additional_spend_krw > 0 && (
-                    <div className="coachGuardrail">
-                      <Check size={17} />
-                      <>
-                        다음 혜택 구간까지 조금만 더{" "}
-                        <strong>{won(plan.additional_spend_krw)}</strong>
-                      </>
-                    </div>
-                  )}
                 </motion.section>
               )}
             </div>

@@ -6121,18 +6121,12 @@ a {
 
 .coachPlan li {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   min-height: 105px;
   padding: 18px;
   gap: 13px;
   border-bottom: 1px solid var(--kb-line);
-}
-
-.coachPlan li > span {
-  color: #a16d00;
-  font-size: 12px;
-  font-weight: 900;
 }
 
 .coachPlan li > div {
@@ -6176,16 +6170,6 @@ a {
   color: #8d6000;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-}
-
-.coachGuardrail {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 15px 18px;
-  color: #15513b;
-  background: #dceee5;
-  font-size: 12px;
 }
 
 /* 월간 리포트 세부 선택자 */
