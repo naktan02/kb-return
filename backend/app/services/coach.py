@@ -223,7 +223,7 @@ def build_coach_plan(
     guardrail = (
         f"가장 가까운 다음 혜택 구간까지 {nearest_gap:,}원 남았어요."
         if nearest_gap
-        else "예정한 소비로 다음 혜택 구간을 준비할 수 있어요."
+        else ""
     )
     return {
         "in_scope": True,

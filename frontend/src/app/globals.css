@@ -6168,21 +6168,6 @@ a {
   font-size: 12px;
 }
 
-.coachApplyButton {
-  display: flex;
-  width: 100%;
-  min-height: 52px;
-  margin-top: 12px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: 15px;
-  background: var(--kb-yellow);
-  font-size: 13px;
-  font-weight: 800;
-}
-
 /* 월간 리포트 세부 선택자 */
 /* 11. 월간 혜택 리포트와 공개 통계 기반 비교 그룹 */
 .reportHero {

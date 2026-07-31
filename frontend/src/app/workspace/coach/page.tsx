@@ -4,13 +4,7 @@
  * 예정 소비 문장을 구조화된 카드별 이용 계획으로 바꾸는 소비 코치 화면이다.
  * 금액·카드 코드는 서버 결과만 사용하고, 프론트는 입력·로딩·결과 표현만 맡는다.
  */
-import {
-  ArrowRight,
-  Bot,
-  Check,
-  Send,
-  Sparkles,
-} from "lucide-react";
+import { Bot, Check, Send, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -261,23 +255,15 @@ export default function CoachPage() {
                       </li>
                     ))}
                   </ol>
-                  <div className="coachGuardrail">
-                    <Check size={17} />
-                    {plan.additional_spend_krw > 0 ? (
+                  {plan.additional_spend_krw > 0 && (
+                    <div className="coachGuardrail">
+                      <Check size={17} />
                       <>
                         다음 혜택 구간까지 조금만 더{" "}
                         <strong>{won(plan.additional_spend_krw)}</strong>
                       </>
-                    ) : (
-                      <strong>
-                        예정한 소비로 다음 혜택 구간을 준비할 수 있어요
-                      </strong>
-                    )}
-                  </div>
-                  <button className="coachApplyButton" type="button">
-                    카드별로 알아보기
-                    <ArrowRight size={18} />
-                  </button>
+                    </div>
+                  )}
                 </motion.section>
               )}
             </div>

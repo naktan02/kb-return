@@ -10,7 +10,7 @@ def test_coach_exposes_the_next_performance_gap() -> None:
     )
     assert plan["additional_spend_krw"] == 0
     assert all(item["performance_gap_krw"] > 0 for item in plan["allocations"])
-    assert "예정한 소비" in plan["guardrail"]
+    assert plan["guardrail"] == ""
     assert plan["allocations"][0]["next_tier_spend_krw"] == 300_000
     assert plan["allocations"][0]["projected_tier_spend_krw"] == 300_000
     assert plan["allocations"][0]["remaining_after_plan_krw"] == 0
