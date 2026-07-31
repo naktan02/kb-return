@@ -294,7 +294,15 @@ a {
 }
 
 .heroCopy h1 .heroTitleAccent {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
+}
+
+.heroCopy h1 .heroTitleMessage {
+  color: rgb(38 38 38 / 76%);
+  font-size: 0.68em;
+  font-weight: 850;
+  line-height: 1.08;
+  letter-spacing: -0.045em;
 }
 
 .heroCopy h1 .heroRiseWord {

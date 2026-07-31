@@ -54,7 +54,11 @@ function RisingLine({
   // 단어를 한꺼번에 투명도 전환하지 않고 순차 진입시켜 첫 화면의 메시지 계층을
   // 만든다. reduced-motion에서는 초기 이동값을 제거해 내용이 즉시 보인다.
   return (
-    <span className={`heroTitleLine ${accent ? "heroTitleAccent" : ""}`}>
+    <span
+      className={`heroTitleLine ${
+        accent ? "heroTitleAccent" : "heroTitleMessage"
+      }`}
+    >
       {text.split(" ").map((word, index) => (
         <motion.span
           className="heroRiseWord"
@@ -270,7 +274,7 @@ export default function LandingPage() {
         <div className="momentHeader">
           <div>
             <span>지난 결제 혜택 비교</span>
-            <strong>이 결제, KB카드였다면 얼마나 더 받았을까요?</strong>
+            <strong>받을 수 있었던 아쉬운 혜택이에요.</strong>
           </div>
           <div className="scenarioControls" aria-label="혜택 장면 순환 제어">
             <button
