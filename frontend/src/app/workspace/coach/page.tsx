@@ -50,15 +50,15 @@ type CoachPlan = CoachRecommendation | CoachRefusal;
 
 const promptExamples = [
   {
-    label: "스타벅스 2만원",
+    label: "스타벅스에서 커피 사 먹으려는데, 2만원 쓰면 어떤 혜택이 있어요?",
     prompt: "스타벅스에서 커피 사 먹으려는데, 2만원 쓰면 어떤 혜택이 있어요?",
   },
   {
-    label: "배달 5만원",
+    label: "배달의민족에서 저녁 시키려는데, 5만원 쓰면 혜택받는 카드가 있어요?",
     prompt: "배달의민족에서 저녁 시키려는데, 5만원 쓰면 혜택받는 카드가 있어요?",
   },
   {
-    label: "쿠팡 20만원",
+    label: "쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
     prompt: "쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
   },
 ];
@@ -121,7 +121,7 @@ export default function CoachPage() {
   }
 
   return (
-    <AppShell title="혜택 코치">
+    <AppShell title="KB Re:Turn 혜택 코치">
       <div className="coachPage">
         <section className={`coachAiDeck ${loading ? "isThinking" : ""}`}>
           <div className="coachStage">
@@ -140,7 +140,9 @@ export default function CoachPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.34, delay: 0.06 }}
               >
-                <h1>어디서 얼마나 쓸까요?</h1>
+                <span>KB Re:Turn AI COACH</span>
+                <h1>어떤 혜택이 있는지 물어보세요.</h1>
+                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
               </motion.div>
             </div>
 
