@@ -221,6 +221,21 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
     assert benefit.json()["allocations"][0]["card_code"] == "KB-NORI2-KBPAY"
     assert benefit.json()["allocations"][0]["expected_benefit_krw"] == 5_000
 
+    tax = await client.post(
+        "/api/v1/user/coach/plans",
+        json={
+            "prompt": "지방세 30만원 납부할 카드 추천해줘",
+            "budget_krw": 300_000,
+        },
+        headers=headers,
+    )
+    assert tax.status_code == 200
+    assert tax.json()["in_scope"] is True
+    assert tax.json()["response_mode"] == "POLICY_CHECK"
+    assert len(tax.json()["policy_checks"]) == 4
+    assert all(not item["benefit_eligible"] for item in tax.json()["policy_checks"])
+    assert all(not item["performance_eligible"] for item in tax.json()["policy_checks"])
+
     unrelated = await client.post(
         "/api/v1/user/coach/plans",
         json={"prompt": "파이썬 정렬 코드를 작성해줘", "budget_krw": 100_000},

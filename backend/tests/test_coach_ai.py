@@ -6,6 +6,7 @@ import json
 
 from app.core.config import Settings
 from app.infrastructure import llm_client
+from app.services import coach_ai
 from app.services.coach_ai import (
     interpret_coach_prompt,
     is_coach_ai_configured,
@@ -49,6 +50,48 @@ def test_local_classifier_maps_card_question_to_approved_hint_codes() -> None:
     assert interpretation.in_scope is True
     assert interpretation.hint_codes == ("CAFE", "TRANSIT")
     assert interpretation.intent == "CARD_COMPARISON"
+
+
+def test_local_classifier_treats_local_tax_as_a_policy_question() -> None:
+    interpretation = local_coach_interpretation(
+        "지방세 30만원 납부할 카드 추천해줘"
+    )
+
+    assert interpretation.in_scope is True
+    assert interpretation.hint_codes == ("TAX",)
+    assert interpretation.refusal_code == "NONE"
+
+
+async def test_explicit_tax_hint_cannot_be_rejected_by_external_model(monkeypatch) -> None:
+    async def moderation_is_safe(*_args, **_kwargs) -> bool:
+        return False
+
+    async def model_rejects(*_args, **_kwargs) -> str:
+        return json.dumps(
+            {
+                "in_scope": False,
+                "intent": "OUT_OF_SCOPE",
+                "hint_codes": [],
+                "confidence": 0.91,
+                "refusal_code": "OUT_OF_SCOPE",
+            }
+        )
+
+    monkeypatch.setattr(coach_ai, "request_moderation", moderation_is_safe)
+    monkeypatch.setattr(coach_ai, "request_structured_json", model_rejects)
+    interpretation = await interpret_coach_prompt(
+        Settings(
+            llm_enabled=True,
+            llm_base_url="https://api.openai.example/v1",
+            llm_api_key="test-key",
+            llm_model="gpt-4o-mini",
+        ),
+        "지방세 30만원 납부할 카드 추천해줘",
+    )
+
+    assert interpretation.in_scope is True
+    assert interpretation.hint_codes == ("TAX",)
+    assert interpretation.source == "LOCAL_SCOPE_CLASSIFIER"
 
 
 def test_openai_connection_requires_feature_flag_and_secret() -> None:

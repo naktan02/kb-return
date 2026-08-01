@@ -884,6 +884,7 @@ async def merchant_recommendation(place_id: str, user_id: UUID = Depends(current
 async def coach_plan(
     payload: CoachPlanRequest,
     user_id: UUID = Depends(current_user_id),
+    session: AsyncSession = Depends(get_session),
 ) -> dict:
     interpretation = await interpret_coach_prompt(get_settings(), payload.prompt)
     ai_metadata = {
@@ -899,10 +900,18 @@ async def coach_plan(
             refusal_code=interpretation.refusal_code,
             ai_metadata=ai_metadata,
         )
-    _ = user_id
+    demo_session = await session.scalar(
+        select(DemoSession)
+        .where(DemoSession.user_id == user_id)
+        .order_by(DemoSession.created_at.desc())
+    )
+    owned_card_codes = tuple(
+        (demo_session.persona if demo_session else {}).get("owned_cards", [])
+    )
     return build_coach_plan(
         payload,
         hint_codes=interpretation.hint_codes,
+        owned_card_codes=owned_card_codes,
         explanation_source=interpretation.source,
         ai_metadata=ai_metadata,
     )

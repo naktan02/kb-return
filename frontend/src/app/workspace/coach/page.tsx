@@ -4,7 +4,7 @@
  * 예정 소비 문장을 구조화된 카드별 이용 계획으로 바꾸는 소비 코치 화면이다.
  * 금액·카드 코드는 서버 결과만 사용하고, 프론트는 입력·로딩·결과 표현만 맡는다.
  */
-import { Send, Sparkles } from "lucide-react";
+import { ExternalLink, Send, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -14,6 +14,9 @@ import { won } from "@/lib/format";
 
 type CoachRecommendation = {
   in_scope: true;
+  response_mode?: "BENEFIT_PLAN" | "POLICY_CHECK";
+  headline?: string;
+  summary?: string;
   interpreted_budget_krw: number;
   total_expected_benefit_krw: number;
   allocations: Array<{
@@ -31,6 +34,18 @@ type CoachRecommendation = {
     projected_tier_spend_krw: number;
     next_tier_benefit_labels: string[];
     reason: string;
+  }>;
+  policy_checks?: Array<{
+    card_code: string;
+    card_name: string;
+    benefit_eligible: boolean;
+    expected_benefit_krw: number;
+    benefit_reason: string;
+    performance_eligible: boolean;
+    performance_reason: string;
+    policy_version: string;
+    source_url: string;
+    source_checked_at: string;
   }>;
   additional_spend_krw: number;
   guardrail: string;
@@ -250,24 +265,57 @@ export default function CoachPage() {
                       motion="groove"
                       className="coachPlanFriend"
                     />
-                    <h2>{won(plan.total_expected_benefit_krw)} 받을 수 있어요</h2>
-                    <p>{won(plan.interpreted_budget_krw)} 결제 기준</p>
+                    <h2>
+                      {plan.response_mode === "POLICY_CHECK"
+                        ? plan.headline
+                        : `${won(plan.total_expected_benefit_krw)} 받을 수 있어요`}
+                    </h2>
+                    <p>
+                      {plan.response_mode === "POLICY_CHECK"
+                        ? plan.summary
+                        : `${won(plan.interpreted_budget_krw)} 결제 기준`}
+                    </p>
                   </div>
-                  <ol>
-                    {plan.allocations.map((allocation) => (
-                      <li key={`${allocation.card_code}-${allocation.category}`}>
-                        <div>
-                          <small>{allocation.category}</small>
-                          <strong>{allocation.card_name}</strong>
-                          <p>{allocation.reason}</p>
-                        </div>
-                        <aside>
-                          <small>예상 혜택</small>
-                          <strong>+{won(allocation.expected_benefit_krw)}</strong>
-                        </aside>
-                      </li>
-                    ))}
-                  </ol>
+                  {plan.response_mode === "POLICY_CHECK" ? (
+                    <ul className="coachPolicyChecks">
+                      {(plan.policy_checks ?? []).map((check) => (
+                        <li key={check.card_code}>
+                          <div className="coachPolicyTitle">
+                            <strong>{check.card_name}</strong>
+                            <span className={check.benefit_eligible ? "isPositive" : ""}>
+                              {check.benefit_eligible ? "혜택 적용" : "혜택 제외"}
+                            </span>
+                            <span
+                              className={check.performance_eligible ? "isPositive" : ""}
+                            >
+                              {check.performance_eligible ? "실적 인정" : "실적 제외"}
+                            </span>
+                          </div>
+                          <p>{check.benefit_reason}</p>
+                          <p>{check.performance_reason}</p>
+                          <a href={check.source_url} target="_blank" rel="noreferrer">
+                            상품 조건 보기 <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ol>
+                      {plan.allocations.map((allocation) => (
+                        <li key={`${allocation.card_code}-${allocation.category}`}>
+                          <div>
+                            <small>{allocation.category}</small>
+                            <strong>{allocation.card_name}</strong>
+                            <p>{allocation.reason}</p>
+                          </div>
+                          <aside>
+                            <small>예상 혜택</small>
+                            <strong>+{won(allocation.expected_benefit_krw)}</strong>
+                          </aside>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </motion.section>
               )}
             </div>

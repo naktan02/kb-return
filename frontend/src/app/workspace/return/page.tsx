@@ -5,22 +5,12 @@
  * 최근 혜택, 누적 흐름, 지도·코치 다음 행동을 연결하되 모든 금액은
  * replays API가 확정한 계산 결과를 그대로 표시한다.
  */
-import {
-  ArrowUpRight,
-  BarChart3,
-  CreditCard,
-  ChevronRight,
-  Scale,
-  Search,
-} from "lucide-react";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import {
   type CSSProperties,
-  type MouseEvent,
-  type PointerEvent,
   useEffect,
-  useRef,
 } from "react";
 import { AppShell } from "@/components/app-shell";
 import { StarFriend } from "@/components/brand";
@@ -58,119 +48,12 @@ export default function ReturnHome() {
     .filter(Boolean)
     .join(" ");
   const cohortMessage = cohortEncouragement(cohortPercentile);
-  const quickRailRef = useRef<HTMLElement | null>(null);
-  const quickRailPausedUntil = useRef(0);
-  const quickRailDrag = useRef({
-    active: false,
-    moved: false,
-    startX: 0,
-    lastX: 0,
-    scrollLeft: 0,
-    timer: null as number | null,
-  });
-  const quickRailReady = Boolean(data);
-
   useEffect(() => {
     // 합성 결제가 백그라운드에서 추가될 수 있어 목록만 조용히 갱신한다.
     // 전체 로딩 화면을 다시 띄우지 않아 읽던 위치와 터치 흐름을 유지한다.
     const timer = window.setInterval(() => void refreshSilently(), 8_000);
     return () => window.clearInterval(timer);
   }, [refreshSilently]);
-
-  useEffect(() => {
-    const rail = quickRailRef.current;
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (!quickRailReady || !rail || reducedMotion) return;
-
-    const timer = window.setInterval(() => {
-      if (document.hidden || Date.now() < quickRailPausedUntil.current) return;
-      const buttons = Array.from(
-        rail.querySelectorAll<HTMLButtonElement>(":scope > button"),
-      );
-      if (buttons.length < 2) return;
-      const paddingLeft = Number.parseFloat(
-        window.getComputedStyle(rail).paddingLeft,
-      );
-      const positions = buttons.map(
-        (button) => button.offsetLeft - rail.offsetLeft - paddingLeft,
-      );
-      const currentIndex = positions.reduce(
-        (nearest, position, index) =>
-          Math.abs(position - rail.scrollLeft) <
-          Math.abs(positions[nearest] - rail.scrollLeft)
-            ? index
-            : nearest,
-        0,
-      );
-      const nextIndex = (currentIndex + 1) % buttons.length;
-      rail.scrollTo({
-        left: nextIndex === 0 ? 0 : positions[nextIndex],
-        behavior: "smooth",
-      });
-    }, 3_600);
-    return () => window.clearInterval(timer);
-  }, [quickRailReady]);
-
-  const pauseQuickRail = () => {
-    quickRailPausedUntil.current = Date.now() + 8_000;
-  };
-
-  const startQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
-    pauseQuickRail();
-    // 터치는 브라우저의 기본 스와이프·탭을 사용한다. 마우스만 직접 드래그를
-    // 처리해 탭이 클릭으로 인식되지 않는 문제를 막는다.
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
-    const rail = event.currentTarget;
-    quickRailDrag.current = {
-      active: false,
-      moved: false,
-      startX: event.clientX,
-      lastX: event.clientX,
-      scrollLeft: rail.scrollLeft,
-      timer: window.setTimeout(() => {
-        const drag = quickRailDrag.current;
-        // 길게 누르는 동안 마우스가 조금 움직여도 시작 순간에 카드가 튀지
-        // 않도록, 드래그가 실제 시작된 좌표를 새 기준점으로 잡는다.
-        drag.active = true;
-        drag.startX = drag.lastX;
-        drag.scrollLeft = rail.scrollLeft;
-        rail.classList.add("isDragging");
-        rail.setPointerCapture(event.pointerId);
-      }, 180),
-    };
-  };
-
-  const moveQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
-    const drag = quickRailDrag.current;
-    drag.lastX = event.clientX;
-    if (!drag.active) return;
-    const distance = event.clientX - drag.startX;
-    if (Math.abs(distance) > 4) drag.moved = true;
-    event.currentTarget.scrollLeft = drag.scrollLeft - distance;
-  };
-
-  const endQuickRailDrag = (event: PointerEvent<HTMLElement>) => {
-    const drag = quickRailDrag.current;
-    if (drag.timer !== null) {
-      window.clearTimeout(drag.timer);
-      drag.timer = null;
-    }
-    if (!drag.active) return;
-    drag.active = false;
-    event.currentTarget.classList.remove("isDragging");
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
-  const preventClickAfterRailDrag = (event: MouseEvent<HTMLElement>) => {
-    if (!quickRailDrag.current.moved) return;
-    event.preventDefault();
-    event.stopPropagation();
-    quickRailDrag.current.moved = false;
-  };
 
   return (
     <AppShell>
@@ -247,49 +130,6 @@ export default function ReturnHome() {
             <i className="benefitShard shardTwo" />
           </section>
 
-          <section
-            ref={quickRailRef}
-            className="returnQuickRail"
-            aria-label="혜택 바로가기"
-            onPointerDown={startQuickRailDrag}
-            onPointerMove={moveQuickRailDrag}
-            onPointerUp={endQuickRailDrag}
-            onPointerCancel={endQuickRailDrag}
-            onClickCapture={preventClickAfterRailDrag}
-            onFocusCapture={pauseQuickRail}
-            onMouseEnter={pauseQuickRail}
-            onWheel={pauseQuickRail}
-          >
-            <button type="button" onClick={() => router.push("/workspace/report/2026-07")}>
-              <span><BarChart3 size={19} /></span>
-              <div>
-                <strong>월간 리포트</strong>
-                <small>혜택 성적 확인</small>
-              </div>
-            </button>
-            <button type="button" onClick={() => router.push("/workspace/cards")}>
-              <span><CreditCard size={19} /></span>
-              <div>
-                <strong>카드 추천</strong>
-                <small>내 소비에 맞는 카드</small>
-              </div>
-            </button>
-            <button type="button" onClick={() => router.push("/workspace/report/2026-07#cohort-comparison")}>
-              <span><Scale size={19} /></span>
-              <div>
-                <strong>지출 규모 비교</strong>
-                <small>비슷한 지출과 비교</small>
-              </div>
-            </button>
-            <button type="button" onClick={() => router.push("/workspace/benefit-guide")}>
-              <span><Search size={19} /></span>
-              <div>
-                <strong>혜택 계산 기준</strong>
-                <small>산정 방식 확인</small>
-              </div>
-            </button>
-          </section>
-
           <section className="todayBriefing">
             <button
               className="todayBriefingPrimary"
@@ -330,7 +170,7 @@ export default function ReturnHome() {
           <section className="returnSection recentBenefits">
             <div className="sectionTitleRow">
               <div>
-                <span>최근 놓친 혜택</span>
+                <span>최근 결제 내역</span>
                 <h2>결제 내역을 확인해 보세요</h2>
               </div>
               <button type="button" onClick={() => router.push("/workspace/replays")}>
@@ -350,10 +190,10 @@ export default function ReturnHome() {
                   <div>
                     <strong>{item.merchant_name}</strong>
                     <small>
-                      {dateLabel(item.occurred_at)} · {won(item.amount_krw)} · {item.top_card_name}
+                      {dateLabel(item.occurred_at)} · {item.top_card_name}
                     </small>
                   </div>
-                  <em>+{won(item.missed_benefit_krw)}</em>
+                  <em className="replayPaymentAmount">{won(item.amount_krw)}</em>
                   {index < Math.min(data.items.length, 4) - 1 && <i />}
                 </button>
               ))}

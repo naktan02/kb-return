@@ -134,6 +134,7 @@ class CardPolicy(BaseModel):
     accent: str
     tags: list[str]
     performance_exclusions: list[str]
+    benefit_exclusions: list[str] = Field(default_factory=list)
     rules: list[BenefitRule]
 
 

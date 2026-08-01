@@ -2875,93 +2875,6 @@ a {
   animation: livePulse 1.7s ease-in-out infinite;
 }
 
-.returnQuickRail {
-  display: grid;
-  grid-auto-columns: clamp(218px, 58vw, 252px);
-  grid-auto-flow: column;
-  margin: 22px calc(-1 * var(--app-gutter)) 34px;
-  padding: 2px var(--app-gutter) 10px;
-  gap: 12px;
-  overflow-x: auto;
-  overscroll-behavior-inline: contain;
-  scroll-padding-inline: var(--app-gutter);
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
-}
-
-.returnQuickRail.isDragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-}
-
-.returnQuickRail::-webkit-scrollbar {
-  display: none;
-}
-
-.returnQuickRail button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  min-width: 0;
-  min-height: 88px;
-  padding: 15px 16px;
-  align-items: center;
-  gap: 12px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  border: 1px solid #e1e7ef;
-  border-radius: 18px;
-  color: var(--kb-charcoal);
-  background: #fff;
-  box-shadow: 0 8px 20px rgb(39 74 109 / 7%);
-  text-align: left;
-  transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
-}
-
-.returnQuickRail button:is(:hover, :focus-visible) {
-  border-color: rgb(255 188 0 / 72%);
-  box-shadow: 0 12px 25px rgb(85 67 17 / 12%);
-  transform: translateY(-2px);
-}
-
-.returnQuickRail button > span {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 17px;
-  color: #456b9a;
-  background: #edf5ff;
-}
-
-.returnQuickRail button > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.returnQuickRail button strong {
-  font-size: 15px;
-  line-height: 1.35;
-  white-space: normal;
-  word-break: keep-all;
-}
-
-.returnQuickRail button small {
-  color: #7b828a;
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: normal;
-  word-break: keep-all;
-}
-
-
 @keyframes livePulse {
   0%,
   100% {
@@ -3202,6 +3115,14 @@ a {
 
 .recentBenefits .replayTimeline {
   margin-top: 14px;
+}
+
+.recentBenefits .replayPaymentAmount {
+  color: var(--kb-charcoal);
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
 }
 
 .sectionTitleRow {
@@ -5610,20 +5531,21 @@ a {
 }
 
 .coachIntro {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
-  align-items: center;
+  position: relative;
+  display: block;
   min-height: 148px;
   padding: 12px 2px 6px;
-  gap: 10px;
 }
 
 .coachIntroCopy {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  width: 100%;
+  align-items: end;
 }
 
 .coachIntroCopy > span {
+  grid-column: 2;
   color: var(--kb-yellow);
   font-size: 13px;
   font-weight: 900;
@@ -5631,17 +5553,20 @@ a {
 }
 
 .coachIntroCopy h1 {
-  max-width: 260px;
-  margin: 7px 0 0;
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 9px 0 0;
   color: white;
-  font-size: 24px;
+  font-size: clamp(18px, 4.65vw, 20px);
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: -0.045em;
+  white-space: nowrap;
 }
 
 .coachIntroCopy p {
-  max-width: 260px;
+  grid-column: 1 / -1;
+  max-width: none;
   margin: 7px 0 0;
   color: rgb(255 255 255 / 66%);
   font-size: 13px;
@@ -5649,15 +5574,17 @@ a {
 }
 
 .coachAvatar {
-  position: relative;
   display: grid;
-  width: 76px;
-  height: 92px;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 62px;
+  height: 58px;
   place-items: center;
 }
 
 .coachAvatar .starCoach {
-  width: 64px;
+  width: 54px;
   filter: drop-shadow(0 7px 8px rgb(0 0 0 / 26%));
 }
 
@@ -6066,6 +5993,67 @@ a {
   color: #8d6000;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+}
+
+.coachPolicyChecks {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--kb-line);
+  border-top: 0;
+  background: white;
+  list-style: none;
+}
+
+.coachPolicyChecks li {
+  display: block;
+  min-height: 0;
+  padding: 16px;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.coachPolicyTitle {
+  display: flex !important;
+  align-items: center;
+  flex-flow: row wrap !important;
+  gap: 6px;
+}
+
+.coachPolicyTitle strong {
+  min-width: 100%;
+  margin: 0 0 3px !important;
+  font-size: 15px !important;
+}
+
+.coachPolicyTitle span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--kb-gray);
+  background: #efede8;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.coachPolicyTitle span.isPositive {
+  color: #145b3f;
+  background: #dceee5;
+}
+
+.coachPolicyChecks li > p {
+  margin: 8px 0 0;
+  color: var(--kb-gray);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.coachPolicyChecks a {
+  display: inline-flex;
+  min-height: 36px;
+  margin-top: 7px;
+  align-items: center;
+  gap: 5px;
+  color: #775100;
+  font-size: 13px;
+  font-weight: 850;
 }
 
 /* 월간 리포트 세부 선택자 */

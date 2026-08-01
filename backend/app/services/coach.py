@@ -57,6 +57,7 @@ CATEGORY_HINTS = {
     "해외": ("overseas", "해외 가맹점", "NEED Global 카드", "KB-NEED-GLOBAL"),
     "배달": ("delivery", "배달의민족", "My WE:SH 카드", "KB-MY-WISH"),
 }
+TAX_TERMS = ("세금", "지방세", "국세", "재산세", "자동차세", "종합소득세", "부가가치세")
 
 COACH_CURRENT_SPEND_KRW = {
     "KB-NORI2-KBPAY": 268_000,
@@ -92,16 +93,142 @@ def _payment_method_for(policy) -> str:
     return "KB_CARD"
 
 
+def _interpreted_budget(prompt: str, budget_limit_krw: int) -> int:
+    """문장에 적힌 만원 단위 금액을 읽되 API가 허용한 예산을 넘지 않는다."""
+
+    amounts = [
+        int(value.replace(",", "")) * 10_000
+        for value in re.findall(r"(\d[\d,]*)\s*만", prompt)
+    ]
+    declared = sum(amounts)
+    return min(budget_limit_krw, declared) if declared else budget_limit_krw
+
+
+def _build_tax_policy_check(
+    request: CoachPlanRequest,
+    *,
+    owned_card_codes: tuple[str, ...],
+    explanation_source: str,
+    ai_metadata: dict | None,
+) -> dict:
+    """지방세 결제의 혜택 제공과 전월실적 산입 여부를 카드별로 분리한다."""
+
+    catalog = get_catalog()
+    prompt = request.prompt.strip()
+    budget = _interpreted_budget(prompt, request.budget_krw)
+    named_codes = tuple(
+        card.code
+        for card in catalog.cards
+        if card.name.casefold() in prompt.casefold() or card.code.casefold() in prompt.casefold()
+    )
+    candidate_codes = named_codes or tuple(
+        code for code in owned_card_codes if code in catalog.by_code
+    )
+    if not candidate_codes:
+        candidate_codes = tuple(card.code for card in catalog.cards[:4])
+
+    engine = BenefitEngine(catalog)
+    checks = []
+    for card_code in dict.fromkeys(candidate_codes):
+        policy = catalog.by_code[card_code]
+        current_spend = COACH_CURRENT_SPEND_KRW.get(card_code, 0)
+        result = engine.evaluate_card(
+            policy,
+            TransactionContext(
+                merchant_name="지방세 납부",
+                merchant_category="tax",
+                amount_krw=budget,
+                actual_reward_krw=None,
+                payment_method=_payment_method_for(policy),
+                previous_month_spend_krw=current_spend,
+            ),
+        )
+        benefit_eligible = result.expected_benefit_krw > 0
+        performance_eligible = "tax" not in policy.performance_exclusions
+        if benefit_eligible:
+            applied = max(
+                (
+                    trace
+                    for trace in result.traces
+                    if trace.outcome == "APPLIED"
+                ),
+                key=lambda trace: trace.applied_benefit_krw,
+            )
+            benefit_reason = (
+                f"{applied.label}으로 {result.expected_benefit_krw:,}원 혜택을 받을 수 있어요."
+            )
+        else:
+            benefit_reason = "지방세 납부는 혜택 제공 대상에서 제외돼요."
+        checks.append(
+            {
+                "card_code": policy.code,
+                "card_name": policy.name,
+                "benefit_eligible": benefit_eligible,
+                "expected_benefit_krw": result.expected_benefit_krw,
+                "benefit_reason": benefit_reason,
+                "performance_eligible": performance_eligible,
+                "performance_reason": (
+                    "다음 달 카드 실적에 포함돼요."
+                    if performance_eligible
+                    else "다음 달 카드 실적에 포함되지 않아요."
+                ),
+                "policy_version": policy.policy_version,
+                "source_url": policy.source_url,
+                "source_checked_at": policy.source_checked_at,
+            }
+        )
+
+    benefit_checks = [check for check in checks if check["benefit_eligible"]]
+    performance_checks = [check for check in checks if check["performance_eligible"]]
+    if benefit_checks:
+        headline = "지방세 혜택을 받을 수 있는 카드를 찾았어요"
+        summary = "카드별 혜택과 다음 달 실적 반영 여부를 함께 확인했어요."
+    elif performance_checks:
+        headline = "혜택은 없지만 실적에 포함되는 카드가 있어요"
+        summary = "지방세 납부 전 카드별 조건을 확인해 보세요."
+    else:
+        headline = "지방세는 혜택과 실적에서 제외돼요"
+        summary = "지금 가진 KB국민카드의 상품 조건을 기준으로 확인했어요."
+
+    return {
+        "in_scope": True,
+        "response_mode": "POLICY_CHECK",
+        "headline": headline,
+        "summary": summary,
+        "interpreted_budget_krw": budget,
+        "total_expected_benefit_krw": sum(
+            int(check["expected_benefit_krw"]) for check in checks
+        ),
+        "allocations": [],
+        "policy_checks": checks,
+        "additional_spend_krw": 0,
+        "guardrail": "",
+        "explanation_source": explanation_source,
+        "ai_metadata": ai_metadata or {},
+        "assumptions": [
+            "혜택 제공과 다음 달 실적 반영 여부를 카드별 상품 조건으로 따로 확인했어요."
+        ],
+    }
+
+
 def build_coach_plan(
     request: CoachPlanRequest,
     *,
     hint_codes: tuple[str, ...] = (),
+    owned_card_codes: tuple[str, ...] = (),
     explanation_source: str = "DETERMINISTIC_FALLBACK",
     ai_metadata: dict | None = None,
 ) -> dict:
     """자연어 질문을 카드별 결제금액과 예상 혜택으로 변환한다."""
 
     prompt = request.prompt.strip()
+    if "TAX" in hint_codes or any(term in prompt for term in TAX_TERMS):
+        return _build_tax_policy_check(
+            request,
+            owned_card_codes=owned_card_codes,
+            explanation_source=explanation_source,
+            ai_metadata=ai_metadata,
+        )
     selected = []
     seen = set()
     for hint_code in hint_codes:
@@ -122,13 +249,9 @@ def build_coach_plan(
             ("나머지", "all", "국내 가맹점", "ALL 카드", "KB-ALL"),
         ]
 
-    amounts = [
-        int(value.replace(",", "")) * 10_000 for value in re.findall(r"(\d[\d,]*)\s*만", prompt)
-    ]
-    declared = sum(amounts)
     # 문장에 적힌 합계가 API budget보다 크면 서버 budget을 상한으로 사용한다.
     # 업종별 금액이 명확하면 그대로 연결하고, 부족한 경우에만 균등 배분한다.
-    budget = min(request.budget_krw, declared) if declared else request.budget_krw
+    budget = _interpreted_budget(prompt, request.budget_krw)
     mentioned_amounts = [
         _mentioned_amount_krw(prompt, keyword) for keyword, *_rest in selected
     ]

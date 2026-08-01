@@ -139,14 +139,15 @@ class BenefitEngine:
     def evaluate_card(self, card: CardPolicy, tx: TransactionContext) -> CandidateResult:
         """거래 한 건에 카드 한 종의 모든 규칙을 적용한다."""
 
-        # 카드 공통 실적 제외업종을 각 혜택 규칙의 제외조건과 합쳐 단일 판정 경로로
-        # 보낸다. 원본 정책 객체는 스냅샷이므로 model_copy로만 확장한다.
+        # 혜택 제공 제외와 다음 달 실적 제외는 서로 다른 약관 조건이다. 혜택 계산은
+        # benefit_exclusions만 사용하고 실적 산입 여부는 호출 계층이 별도로 판정한다.
+        # 원본 정책 객체는 스냅샷이므로 model_copy로만 확장한다.
         evaluations = [
             self._calculate_rule(
                 rule.model_copy(
                     update={
                         "excluded_categories": list(
-                            set(rule.excluded_categories) | set(card.performance_exclusions)
+                            set(rule.excluded_categories) | set(card.benefit_exclusions)
                         )
                     }
                 ),

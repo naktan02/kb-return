@@ -34,6 +34,13 @@ class PolicyCatalog:
         raw_cards = json.loads(path.read_text(encoding="utf-8"))
         cards: list[CardPolicy] = []
         for raw in raw_cards:
+            # 과거 시드는 하나의 제외 목록을 실적·혜택에 함께 사용했다. 명시적인
+            # 혜택 제외가 없는 정책만 기존 값으로 보완하고, 신규 검수 정책은 두
+            # 조건을 독립적으로 기록할 수 있게 한다.
+            raw.setdefault(
+                "benefit_exclusions",
+                list(raw.get("performance_exclusions", [])),
+            )
             canonical = dict(raw)
             canonical.pop("source_sha256", None)
             raw["source_sha256"] = hashlib.sha256(

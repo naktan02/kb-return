@@ -47,6 +47,29 @@ def test_ai_hint_changes_only_the_allowed_deterministic_category() -> None:
     assert plan["explanation_source"] == "OPENAI_STRUCTURED_INTENT"
 
 
+def test_tax_question_returns_card_policy_checks_instead_of_refusal() -> None:
+    plan = build_coach_plan(
+        CoachPlanRequest(
+            prompt="지방세 30만원 납부할 카드 추천해줘",
+            budget_krw=300_000,
+        ),
+        hint_codes=("TAX",),
+        owned_card_codes=("KB-NORI2-KBPAY", "KB-MY-WISH"),
+    )
+
+    assert plan["in_scope"] is True
+    assert plan["response_mode"] == "POLICY_CHECK"
+    assert plan["interpreted_budget_krw"] == 300_000
+    assert plan["allocations"] == []
+    assert [item["card_code"] for item in plan["policy_checks"]] == [
+        "KB-NORI2-KBPAY",
+        "KB-MY-WISH",
+    ]
+    assert all(not item["benefit_eligible"] for item in plan["policy_checks"])
+    assert all(not item["performance_eligible"] for item in plan["policy_checks"])
+    assert all(item["source_url"] for item in plan["policy_checks"])
+
+
 def test_refusal_contains_no_card_or_amount_recommendation() -> None:
     refusal = build_coach_refusal(
         explanation_source="LOCAL_SCOPE_CLASSIFIER",

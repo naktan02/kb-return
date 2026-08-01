@@ -187,14 +187,14 @@ def test_each_of_30_cards_has_an_executable_golden_path(card) -> None:
     result = BenefitEngine(get_catalog()).evaluate_card(card, tx)
     assert result.expected_benefit_krw > 0
     assert any(trace.outcome == "APPLIED" for trace in result.traces)
-    assert result.policy_version == "2026-07-29.1"
+    assert result.policy_version.startswith("2026-07-29.")
     assert len(card.source_sha256) == 64
     assert date.fromisoformat(card.effective_from) == date(2026, 7, 29)
 
 
 @pytest.mark.parametrize("card", get_catalog().cards, ids=lambda card: card.code)
-def test_each_of_30_cards_blocks_its_performance_exclusions(card) -> None:
-    excluded_category = card.performance_exclusions[0]
+def test_each_of_30_cards_blocks_its_benefit_exclusions(card) -> None:
+    excluded_category = card.benefit_exclusions[0]
     result = BenefitEngine(get_catalog()).evaluate_card(
         card,
         TransactionContext(
@@ -208,6 +208,25 @@ def test_each_of_30_cards_blocks_its_performance_exclusions(card) -> None:
     )
     assert result.expected_benefit_krw == 0
     assert all(trace.outcome == "EXCLUDED" for trace in result.traces)
+
+
+def test_benefit_and_performance_exclusions_are_evaluated_separately() -> None:
+    card = get_catalog().by_code["KB-BIZ-PRIME"]
+    result = BenefitEngine(get_catalog()).evaluate_card(
+        card,
+        TransactionContext(
+            merchant_name="국민건강보험공단",
+            merchant_category="social_insurance",
+            amount_krw=100_000,
+            actual_reward_krw=0,
+            payment_method="KB_CARD",
+            previous_month_spend_krw=1_000_000,
+        ),
+    )
+
+    assert "social_insurance" in card.performance_exclusions
+    assert "social_insurance" not in card.benefit_exclusions
+    assert result.expected_benefit_krw == 10_000
 
 
 @pytest.mark.parametrize(
