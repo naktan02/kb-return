@@ -4,7 +4,7 @@
  * 예정 소비 문장을 구조화된 카드별 이용 계획으로 바꾸는 소비 코치 화면이다.
  * 금액·카드 코드는 서버 결과만 사용하고, 프론트는 입력·로딩·결과 표현만 맡는다.
  */
-import { Bot, Send, Sparkles } from "lucide-react";
+import { Send, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
@@ -48,10 +48,19 @@ type CoachRefusal = {
 
 type CoachPlan = CoachRecommendation | CoachRefusal;
 
-const prompts = [
-  "스타벅스에서 커피 사 먹으려는데, 2만원 쓰면 어떤 혜택이 있어요?",
-  "배달의민족에서 저녁 시키려는데, 5만원 쓰면 혜택받는 카드가 있어요?",
-  "쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
+const promptExamples = [
+  {
+    label: "스타벅스 2만원",
+    prompt: "스타벅스에서 커피 사 먹으려는데, 2만원 쓰면 어떤 혜택이 있어요?",
+  },
+  {
+    label: "배달 5만원",
+    prompt: "배달의민족에서 저녁 시키려는데, 5만원 쓰면 혜택받는 카드가 있어요?",
+  },
+  {
+    label: "쿠팡 20만원",
+    prompt: "쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
+  },
 ];
 
 const thinkingStages = [
@@ -66,7 +75,7 @@ const thinkingStages = [
 const MINIMUM_THINKING_MS = 3800;
 
 export default function CoachPage() {
-  const [prompt, setPrompt] = useState(prompts[0]);
+  const [prompt, setPrompt] = useState(promptExamples[0].prompt);
   const [plan, setPlan] = useState<CoachPlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [thinkingStep, setThinkingStep] = useState(0);
@@ -112,37 +121,43 @@ export default function CoachPage() {
   }
 
   return (
-    <AppShell title="KB Re:Turn 혜택 코치" action={<Bot size={20} />}>
+    <AppShell title="혜택 코치">
       <div className="coachPage">
         <section className={`coachAiDeck ${loading ? "isThinking" : ""}`}>
-          <div className="coachDeckGrid" aria-hidden="true" />
           <div className="coachStage">
             <div className="coachIntro">
-              <div className="coachIntroCopy">
-                <span>KB Re:Turn AI COACH</span>
-                <h1>어떤 혜택이 있는지 물어보세요.</h1>
-                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
-              </div>
-              <div className="coachHologramAvatar">
-                <i aria-hidden="true" />
+              <motion.div
+                className="coachAvatar"
+                initial={{ opacity: 0, scale: 0.88, y: 7 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.38, ease: "easeOut" }}
+              >
                 <StarFriend friend="bibi" pose={1} motion="care" />
-                <span aria-hidden="true" />
-              </div>
+              </motion.div>
+              <motion.div
+                className="coachIntroCopy"
+                initial={{ opacity: 0, y: 9 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.34, delay: 0.06 }}
+              >
+                <h1>어디서 얼마나 쓸까요?</h1>
+              </motion.div>
             </div>
 
             <div className="promptChips">
-              {prompts.map((item) => (
+              {promptExamples.map((example) => (
                 <button
                   type="button"
-                  key={item}
+                  key={example.prompt}
+                  aria-label={example.prompt}
                   onClick={() => {
-                    setPrompt(item);
+                    setPrompt(example.prompt);
                     setPlan(null);
                     setError(null);
                   }}
                   disabled={loading}
                 >
-                  {item}
+                  {example.label}
                 </button>
               ))}
             </div>
@@ -162,7 +177,7 @@ export default function CoachPage() {
                       <i />
                     </div>
                     <div className="coachThinkingCopy">
-                      <small>KB Re:Turn AI · ANALYZING</small>
+                      <small>KB Re:Turn이 찾아주고 있어요</small>
                       <AnimatePresence mode="wait">
                         <motion.strong
                           key={thinkingStages[thinkingStep]}
@@ -233,11 +248,8 @@ export default function CoachPage() {
                       motion="groove"
                       className="coachPlanFriend"
                     />
-                    <span>이렇게 결제하면 받을 수 있어요</span>
-                    <h2>
-                      {won(plan.total_expected_benefit_krw)} 혜택을 받을 수 있어요
-                    </h2>
-                    <p>{won(plan.interpreted_budget_krw)} 결제 기준이에요.</p>
+                    <h2>{won(plan.total_expected_benefit_krw)} 받을 수 있어요</h2>
+                    <p>{won(plan.interpreted_budget_krw)} 결제 기준</p>
                   </div>
                   <ol>
                     {plan.allocations.map((allocation) => (
@@ -275,7 +287,6 @@ export default function CoachPage() {
               placeholder="어디에서 얼마를 결제할지 물어보세요."
             />
             <div className="coachComposerActions">
-              <span>{prompt.length}/600</span>
               <button type="submit" disabled={loading}>
                 {loading ? <Sparkles size={19} /> : <Send size={19} />}
                 {loading ? "분석 중" : "알아보기"}
