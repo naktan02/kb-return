@@ -86,6 +86,10 @@ class CardPolicyVersion(Base):
             "effective_to IS NULL OR effective_to > effective_from",
             name="ck_card_policy_effective_range",
         ),
+        CheckConstraint(
+            "retired_at IS NULL OR retired_at > recorded_at",
+            name="ck_card_policy_system_range",
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

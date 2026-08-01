@@ -25,7 +25,10 @@ def test_core_models_publish_named_integrity_constraints() -> None:
         "ck_card_product_type",
         "ck_card_product_annual_fee_nonnegative",
     } <= _constraint_names(CardProduct)
-    assert "ck_card_policy_effective_range" in _constraint_names(CardPolicyVersion)
+    assert {
+        "ck_card_policy_effective_range",
+        "ck_card_policy_system_range",
+    } <= _constraint_names(CardPolicyVersion)
     assert {
         "ck_payment_event_type",
         "ck_payment_amount_nonzero",
