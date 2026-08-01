@@ -5539,7 +5539,7 @@ a {
 
 .coachIntroCopy {
   display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
+  grid-template-columns: 58px minmax(0, 1fr);
   width: 100%;
   align-items: end;
 }
@@ -5555,7 +5555,7 @@ a {
 .coachIntroCopy h1 {
   grid-column: 1 / -1;
   max-width: none;
-  margin: 9px 0 0;
+  margin: 14px 0 0;
   color: white;
   font-size: clamp(18px, 4.65vw, 20px);
   font-weight: 900;
@@ -5574,17 +5574,17 @@ a {
 }
 
 .coachAvatar {
-  display: grid;
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 62px;
-  height: 58px;
+  top: 4px;
+  left: 4px;
+  display: grid;
+  width: 48px;
+  height: 42px;
   place-items: center;
 }
 
 .coachAvatar .starCoach {
-  width: 54px;
+  width: 42px;
   filter: drop-shadow(0 7px 8px rgb(0 0 0 / 26%));
 }
 
