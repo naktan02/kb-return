@@ -9,19 +9,10 @@
 <h1 align="center">KB Re:Turn</h1>
 
 <p align="center">
-  <strong>고객의 잃어버린 혜택도, 흩어진 결제액도 KB로 Re:Turn.</strong><br />
-  고객에게는 잃어버린 혜택을 되찾는 초개인화 경험을 제공하고, KB 생태계에는 타사 결제액의 주거래 전환과 이용 지속 기반을 확보하도록 구성하였습니다.
+  <strong>XAI(설명 가능한 AI) 기반 고객의 금융 소비를 돕는 혜택 에이전트</strong><br />
+  고객에게는 잃어버린 혜택을 되찾는 초개인화 경험을 제공하고, 타사 결제금액의 전환 유도·이용 지속 기반을 확보하도록 구성하였습니다.
 </p>
 
-<p align="center">
-  <a href="https://kbreturn-aichallenge-demo.825722.xyz/">
-    <img alt="Service" src="https://img.shields.io/badge/LIVE_SERVICE-OPEN-8D744A?style=for-the-badge&amp;labelColor=262626" />
-  </a>
-  <img alt="Backend tests" src="https://img.shields.io/badge/BACKEND_TESTS-187_PASS-147A56?style=for-the-badge" />
-  <img alt="Frontend tests" src="https://img.shields.io/badge/FRONTEND_TESTS-28_PASS-147A56?style=for-the-badge" />
-  <img alt="KB cards" src="https://img.shields.io/badge/KB_CARD_POLICIES-30-60584C?style=for-the-badge" />
-  <img alt="License" src="https://img.shields.io/badge/CODE_LICENSE-MIT-8D744A?style=for-the-badge" />
-</p>
 
 <p align="center">
   <a href="https://kbreturn-aichallenge-demo.825722.xyz/"><strong>서비스 열기</strong></a>
