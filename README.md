@@ -529,11 +529,9 @@ KB Re:Turn은 카드 정책, 브랜드 자산, 가맹점 정보, 소비 비교 �
 | 데이터 구분 | 출처 | 활용 범위 |
 | --- | --- | --- |
 | 카드 가맹점 기본정보 | [한국조폐공사 카드 가맹점 기본정보](https://www.data.go.kr/data/15108279/openapi.do) · `cardFranchisesV3/cardV3` | 가맹점명, 주소, 업종과 좌표 |
-| 별도 가맹점 원장 | 버전 고정 지도 타일 읽기 API | 공공데이터가 부족한 지역의 매장·업종·좌표 보강 |
-| 검수 기준 가맹점 | KB Re:Turn 버전 관리 시드 | 외부 데이터가 일시적으로 제공되지 않을 때 지도 탐색 유지 |
 | 지도·마커 | [NAVER Cloud Maps](https://www.ncloud.com/product/applicationService/maps) | 주변 가맹점 지도, 핀 클러스터와 목록 전환 |
 
-가맹점 데이터는 공통 업종 체계로 정리해 지도와 카드 혜택 조건을 연결합니다. 공공데이터 동기화 범위와 기준일을 기록하며, 별도 가맹점 원장은 지도용 읽기 API로만 사용합니다.
+가맹점 데이터는 공통 업종 체계로 정리해 지도와 카드 혜택 조건을 연결합니다. 공공데이터 동기화 범위와 기준일을 기록합니다.
 
 ### 9.3 공공 통계 기반 비교 지수
 
@@ -546,7 +544,7 @@ KB Re:Turn은 카드 정책, 브랜드 자산, 가맹점 정보, 소비 비교 �
 | [여신금융협회 월별 신용카드 이용실적](https://www.crefia.or.kr/portal/infocenter/statistics/creditcardMonthResultUpdateView.xx) | 카드사별 이용금액·회원수·이용매수 | 카드시장 이용 규모 확인 |
 | [한국은행 2025년도 지급결제보고서](https://www.bok.or.kr/portal/bbs/P0000600/view.do?menuNo=200072&nttId=10097493) | 비현금 지급수단과 지급결제 동향 | 결제수단 구성과 시장 추세 확인 |
 
-화면에는 공개 통계에 기반한 예상 위치와 출처 링크를 함께 제공합니다. 각 자료의 기준일과 이용조건을 함께 관리하며, 경기도 카드 소비 데이터는 공공누리 제2유형의 이용조건을 따릅니다.
+각 자료의 기준일과 이용조건을 함께 관리하며, 경기도 카드 소비 데이터는 공공누리 제2유형의 이용조건을 따릅니다.
 
 ---
 
@@ -564,9 +562,7 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 
 ### 10.2 브랜드 자산 활용 고지
 
-프로토타입 UI에 적용된 KB금융그룹 CI, 스타프렌즈, KB국민카드 이미지와 폰트는 **제8회 Future Finance A.I. Challenge 출품 및 시연 목적**으로 활용했습니다. 각 자산의 권리는 원 권리자에게 있으며, 공식 브랜드 정체성을 훼손하지 않는 범위에서 화면에 적용했습니다.
-
-카드 상품의 혜택과 발급 조건은 KB국민카드 공식 채널의 최신 안내를 우선합니다. 출품 범위를 넘어 자산을 재사용하거나 배포할 때에는 해당 권리와 이용조건을 별도로 확인해야 합니다.
+프로토타입 UI에 적용된 KB금융그룹 CI, 스타프렌즈, KB국민카드 이미지와 폰트는 **제8회 Future Finance A.I. Challenge 출품 및 시연 목적**으로 활용했습니다. 각 자산의 권리는 원 권리자에게 있습니다.
 
 ### 10.3 주요 소프트웨어 및 라이선스
 
@@ -590,8 +586,6 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 | Playwright | 브라우저 기반 E2E 검증 | Apache-2.0 | [microsoft/playwright](https://github.com/microsoft/playwright) |
 | Vitest · Pytest | 프론트엔드·백엔드 단위 테스트 | MIT | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) · [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
 | Ruff | Python 정적 분석과 코드 품질 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
-
-표에는 핵심 구성만 담았습니다. 실제 적용 버전과 전체 의존성은 [`frontend/package-lock.json`](frontend/package-lock.json), [`backend/requirements.txt`](backend/requirements.txt), [`backend/requirements-dev.txt`](backend/requirements-dev.txt), [`docker-compose.yml`](docker-compose.yml)을 기준으로 확인합니다.
 
 ---
 
