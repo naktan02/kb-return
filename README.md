@@ -16,7 +16,7 @@
   &nbsp;·&nbsp;
   <a href="https://kbreturn-aichallenge-demo.825722.xyz/api/docs">API 문서</a>
   &nbsp;·&nbsp;
-  <a href="#3-고객-여정-및-ui-시나리오-customer-journey--ux">고객 여정 및 UI 시나리오</a>
+  <a href="#3-고객-여정-customer-journey-및-ui-시연-시나리오">고객 여정 및 UI 시연</a>
   &nbsp;·&nbsp;
   <a href="#7-시스템-설계와-핵심-흐름">시스템 구조</a>
 </p>
@@ -36,7 +36,7 @@
 
 1. [핵심 가치 및 서비스 경계 (Core Value & Scope)](#1-핵심-가치-및-서비스-경계-core-value--scope)
 2. [페인포인트 진단과 해결 전략 (Problem & Solution)](#2-페인포인트-진단과-해결-전략-problem--solution)
-3. [고객 여정 및 UI 시나리오 (Customer Journey & UX)](#3-고객-여정-및-ui-시나리오-customer-journey--ux)
+3. [고객 여정 및 UI 시연](#3-고객-여정-customer-journey-및-ui-시연-시나리오)
 4. [하이브리드 AI 아키텍처 (Hybrid AI Architecture)](#4-하이브리드-ai-아키텍처-hybrid-ai-architecture)
 5. [혜택 연산 및 무결성 원칙](#5-혜택-연산-및-무결성-원칙)
 6. [기술 아키텍처 및 저장소 구조](#6-기술-아키텍처-및-저장소-구조)
@@ -120,21 +120,61 @@
 
 ---
 
-## 3. 고객 여정 및 UI 시나리오 (Customer Journey & UX)
+## 3. 고객 여정 (Customer Journey) 및 UI 시연 시나리오
 
-### 화면 흐름
+본 데모 시연은 단순한 기능 나열이 아닌, 고객이 지출 비효율을 인지하고 **KB 생태계(KB Ecosystem) 중심의 카드 포트폴리오로 재편하기까지의 여정**을 가상 시나리오로 구현한 PoC(개념 증명)입니다. 매 순간 고객에게 명확한 최적의 선택지를 제시하고, KB에는 타사 결제액 전환과 락인(Lock-in) 접점을 만들어내는 과정을 단계별로 확인할 수 있습니다.
 
-| 경로 | 고객이 보는 것 | 핵심 행동 |
-| --- | --- | --- |
-| `/` | 제품 가치, 자동 순환 결제 장면, 지도 혜택 장면 | **살펴보러 가기** |
-| `/login` | 개인정보 없는 소비 흐름과 스타프렌즈 | **로그인 하기** |
-| `/workspace/return` | 이번 달 놓친 혜택, 최근 결제, 지속 소비 흐름 | 최근 혜택 열기 |
-| `/workspace/replay/[id]` | 건별 혜택 차이, AI 적합도, 계산 순서 | 혜택 상세 또는 발급 연결 |
-| `/workspace/navigator` | 다음 달 혜택에 필요한 카드별 이용금액 | 주로 이용할 카드 확인 |
-| `/workspace/map` | GPS 주변 가맹점과 보유카드 추천 | 가맹점 선택 |
-| `/workspace/coach` | 자연어 지출 계획과 카드별 결제 순서 | 계획 적용 |
-| `/workspace/report/[ym]` | 월간 혜택률, 공개통계 추정 위치, 캐릭터 보상 | 리포트 확인 |
-| `/workspace/cards` | 확장 가능한 KB국민카드 카탈로그 | 카드 상세 |
+### Step 1. 온보딩과 기회비용 인지 · Awareness
+
+<p align="center">
+  <img src="./docs/assets/experience/02-login.png" width="36%" alt="KB Re:Turn 프로필 선택 화면 — 사전 정의된 네 가지 소비 시나리오 선택">
+</p>
+<p align="center"><sub>01. 놓치고 있던 혜택 발견 &nbsp;·&nbsp; 02. 사전 정의된 소비 시나리오 선택</sub></p>
+
+> **고객의 순간** — “내가 놓치고 있던 혜택이 정말 있을까?”
+
+**시연 씬:** 첫 화면에서 타사 카드 결제 시뮬레이션 결과를 통해 KB카드 이용 시의 잠재 혜택인 기회비용을 직관적으로 확인합니다. 실제 개인정보 입력이나 외부 금융 API 연동 없이도, 연령·직업·생활 방식이 다르게 설계된 네 가지 모의 소비 페르소나 중 하나를 선택하여 개인화된 가상 고객 경험을 안전하게 체험할 수 있도록 구성했습니다.
+
+### Step 2. 혜택 확인과 근거 검증 · Validation
+
+<p align="center">
+  <img src="./docs/assets/experience/03-return.png" width="32%" alt="KB Re:Turn 홈 화면 — 이번 달 받은 혜택과 다음 행동 확인">
+  &nbsp;&nbsp;
+  <img src="./docs/assets/experience/04-replay.png" width="32%" alt="결제 리플레이 화면 — 실제 결제와 받을 수 있었던 KB 혜택 비교">
+</p>
+<p align="center"><sub>03. 이번 달 혜택 브리핑 &nbsp;·&nbsp; 04. 결제 한 건의 혜택과 이유 확인</sub></p>
+
+> **고객의 순간** — “혜택을 얼마나 받았고, 왜 이 카드를 추천했을까?”
+
+**시연 씬:** 시나리오상 누적된 당월 혜택, 통계 기반 예상 위치, 최근 결제 내역을 대시보드 형태로 제공하여 혜택 관리의 효용성을 체감합니다. 나아가 특정 결제 건의 실제 수혜액과 KB카드로 가상 결제했을 때의 혜택 차이를 원 단위로 대조합니다. 실적·한도 등 다변수 엔진의 연산 과정과 XAI(eXplainable AI) 근거를 투명하게 공개하여, 데모 환경에서도 추천 로직의 결정론적 객관성을 직접 검증할 수 있습니다.
+
+### Step 3. 다음 결제 전환과 AI 코칭 · Action
+
+<p align="center">
+  <img src="./docs/assets/experience/06-map.png" width="32%" alt="혜택 지도 화면 — 현재 위치 주변 가맹점과 핀 클러스터 탐색">
+  &nbsp;&nbsp;
+  <img src="./docs/assets/experience/07-coach.png" width="32%" alt="AI 혜택 코치 화면 — 결제할 곳과 금액을 자연어로 질문">
+</p>
+<p align="center"><sub>05. 주변 매장에서 쓸 카드 찾기 &nbsp;·&nbsp; 06. 결제 전에 혜택 물어보기</sub></p>
+
+> **고객의 순간** — “이번 결제 전에 어떤 카드를 쓰는 게 좋은지 궁금하다.”
+
+**시연 씬:** 현재 위치(LBS)를 기준으로 주변 가맹점과 보유 KB카드 간의 최적 혜택을 매칭하여 오프라인 결제 경험을 미리 확인합니다. 또한 자연어로 예정된 지출을 입력하면 AI 코치가 질문 의도를 구조화하고, 룰 기반 최적화 엔진이 확정한 연산 결과를 바탕으로 카드와 혜택을 안내합니다. 생성형 AI가 혜택 금액이나 상품 조건을 임의로 만들 수 없도록 역할을 분리해 환각(Hallucination) 위험을 통제했습니다.
+
+### Step 4. 실적 관리와 카드 사용 재편 · Retention & Consolidation
+
+<p align="center">
+  <img src="./docs/assets/experience/05-navigator.png" width="28%" alt="혜택 내비게이터 화면 — 보유 카드의 이용금액과 다음 실적 구간 확인">
+  &nbsp;
+  <img src="./docs/assets/experience/08-report.png" width="28%" alt="월간 혜택 리포트 화면 — 혜택 포착률과 공개 통계 기반 예상 위치 확인">
+  &nbsp;
+  <img src="./docs/assets/experience/09-cards.png" width="28%" alt="카드 사용 진단 화면 — 최근 소비에 맞는 KB카드 확인">
+</p>
+<p align="center"><sub>07. 다음 달 혜택 준비 &nbsp;·&nbsp; 08. 한 달의 금융 습관 확인 &nbsp;·&nbsp; 09. 지금 카드 사용 진단</sub></p>
+
+> **고객의 순간** — “한 번의 할인보다, 매달 더 잘 쓰는 방법을 알고 싶다.”
+
+**시연 씬:** 모의 소비 데이터를 바탕으로 보유 카드별 실적 달성 현황을 시각화하여, 남은 예정 지출을 KB카드에 집중하도록 유도하는 내비게이션 기능을 확인합니다. 시나리오상의 월간 지출을 분석해 장기적인 금융 습관 개선 지표를 리포트로 제공하며, 연회비를 반영한 연간 기대 혜택이 유의미하게 높은 경우에만 신규 KB카드 발급을 제한적으로 제안하는 타겟 마케팅 로직으로 시연이 마무리됩니다.
 
 ---
 
