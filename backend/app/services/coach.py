@@ -116,16 +116,21 @@ def _build_tax_policy_check(
     catalog = get_catalog()
     prompt = request.prompt.strip()
     budget = _interpreted_budget(prompt, request.budget_krw)
+    owned_code_set = {
+        code for code in owned_card_codes if code in catalog.by_code
+    }
     named_codes = tuple(
         card.code
         for card in catalog.cards
-        if card.name.casefold() in prompt.casefold() or card.code.casefold() in prompt.casefold()
+        if card.code in owned_code_set
+        and (
+            card.name.casefold() in prompt.casefold()
+            or card.code.casefold() in prompt.casefold()
+        )
     )
     candidate_codes = named_codes or tuple(
         code for code in owned_card_codes if code in catalog.by_code
     )
-    if not candidate_codes:
-        candidate_codes = tuple(card.code for card in catalog.cards[:4])
 
     engine = BenefitEngine(catalog)
     checks = []
@@ -203,6 +208,7 @@ def _build_tax_policy_check(
         "policy_checks": checks,
         "additional_spend_krw": 0,
         "guardrail": "",
+        "owned_card_only": True,
         "explanation_source": explanation_source,
         "ai_metadata": ai_metadata or {},
         "assumptions": [
@@ -219,13 +225,32 @@ def build_coach_plan(
     explanation_source: str = "DETERMINISTIC_FALLBACK",
     ai_metadata: dict | None = None,
 ) -> dict:
-    """자연어 질문을 카드별 결제금액과 예상 혜택으로 변환한다."""
+    """자연어 질문을 보유 카드 안의 결제금액과 예상 혜택으로 변환한다.
+
+    LLM이 전달한 업종 단서는 가맹점 맥락을 정하는 데만 사용한다. 최종 카드는
+    세션에 등록된 보유 카드 각각을 동일한 정책 엔진으로 계산한 뒤 가장 큰 혜택을
+    주는 상품으로 확정한다. 따라서 상품명이 질문이나 모델 응답에 포함되더라도
+    보유하지 않은 카드는 추천 결과에 들어갈 수 없다.
+    """
 
     prompt = request.prompt.strip()
+    catalog = get_catalog()
+    owned_codes = tuple(
+        dict.fromkeys(
+            code for code in owned_card_codes if code in catalog.by_code
+        )
+    )
+    if not owned_codes:
+        return build_coach_refusal(
+            explanation_source=explanation_source,
+            refusal_code="NO_OWNED_CARD",
+            ai_metadata=ai_metadata,
+        )
+
     if "TAX" in hint_codes or any(term in prompt for term in TAX_TERMS):
         return _build_tax_policy_check(
             request,
-            owned_card_codes=owned_card_codes,
+            owned_card_codes=owned_codes,
             explanation_source=explanation_source,
             ai_metadata=ai_metadata,
         )
@@ -271,37 +296,69 @@ def build_coach_plan(
         planned_amounts[0] += budget - sum(planned_amounts)
 
     allocations = []
-    catalog = get_catalog()
     engine = BenefitEngine(catalog)
-    for index, (category_label, category, merchant_name, card_name, card_code) in enumerate(
+    for index, (category_label, category, merchant_name, _card_name, _card_code) in enumerate(
         selected
     ):
         amount = planned_amounts[index]
-        policy = catalog.by_code[card_code]
-        current_spend = COACH_CURRENT_SPEND_KRW.get(card_code, 0)
-        current_state = resolve_performance_state(policy, current_spend)
-        projected_state = resolve_performance_state(policy, current_spend + amount)
-        performance_gap = current_state.remaining_to_next_tier_krw
-        performance_for_benefit = max(
-            current_spend,
-            projected_state.current_tier_spend_krw,
-        )
-        benefit_result = engine.evaluate_card(
+        evaluated_cards = []
+        for owned_order, card_code in enumerate(owned_codes):
+            policy = catalog.by_code[card_code]
+            current_spend = COACH_CURRENT_SPEND_KRW.get(card_code, 0)
+            current_state = resolve_performance_state(policy, current_spend)
+            projected_state = resolve_performance_state(
+                policy,
+                current_spend + amount,
+            )
+            performance_for_benefit = max(
+                current_spend,
+                projected_state.current_tier_spend_krw,
+            )
+            benefit_result = engine.evaluate_card(
+                policy,
+                TransactionContext(
+                    merchant_name=merchant_name,
+                    merchant_category=category,
+                    amount_krw=amount,
+                    actual_reward_krw=None,
+                    payment_method=_payment_method_for(policy),
+                    previous_month_spend_krw=performance_for_benefit,
+                ),
+            )
+            applied_traces = [
+                trace
+                for trace in benefit_result.traces
+                if trace.outcome == "APPLIED" and trace.applied_benefit_krw > 0
+            ]
+            evaluated_cards.append(
+                (
+                    (
+                        benefit_result.expected_benefit_krw,
+                        int(bool(applied_traces)),
+                        -projected_state.remaining_to_next_tier_krw,
+                        -owned_order,
+                    ),
+                    policy,
+                    current_spend,
+                    current_state,
+                    projected_state,
+                    benefit_result,
+                    applied_traces,
+                )
+            )
+
+        (
+            _score,
             policy,
-            TransactionContext(
-                merchant_name=merchant_name,
-                merchant_category=category,
-                amount_krw=amount,
-                actual_reward_krw=None,
-                payment_method=_payment_method_for(policy),
-                previous_month_spend_krw=performance_for_benefit,
-            ),
-        )
-        applied_traces = [
-            trace
-            for trace in benefit_result.traces
-            if trace.outcome == "APPLIED" and trace.applied_benefit_krw > 0
-        ]
+            current_spend,
+            current_state,
+            projected_state,
+            benefit_result,
+            applied_traces,
+        ) = max(evaluated_cards, key=lambda item: item[0])
+        card_code = policy.code
+        card_name = policy.name
+        performance_gap = current_state.remaining_to_next_tier_krw
         if applied_traces:
             benefit_label = applied_traces[0].label
         elif projected_state.next_tier_benefit_labels:
@@ -357,6 +414,7 @@ def build_coach_plan(
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
         "guardrail": guardrail,
+        "owned_card_only": True,
         "explanation_source": explanation_source,
         "ai_metadata": ai_metadata or {},
         "assumptions": [
@@ -381,6 +439,8 @@ def build_coach_refusal(
         )
     elif refusal_code == "UNSAFE_CONTENT":
         message = "이 질문은 도와드리기 어려워요. 카드 혜택과 결제 계획을 물어봐 주세요."
+    elif refusal_code == "NO_OWNED_CARD":
+        message = "먼저 보유한 KB국민카드를 확인해 주세요. 확인된 카드 안에서 혜택을 찾아드릴게요."
     else:
         message = (
             "KB국민카드 혜택과 결제 계획에 관한 질문만 도와드릴 수 있어요. "

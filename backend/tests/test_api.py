@@ -257,6 +257,26 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
     assert benefit.json()["allocations"][0]["card_code"] == "KB-NORI2-KBPAY"
     assert benefit.json()["allocations"][0]["expected_benefit_krw"] == 5_000
 
+    owned_card_codes = set(demo.json()["user"]["owned_cards"])
+    coupang = await client.post(
+        "/api/v1/user/coach/plans",
+        json={
+            "prompt": "쿠팡에서 20만원 쓰려는데 혜택받는 카드가 있어요?",
+            "budget_krw": 200_000,
+        },
+        headers=headers,
+    )
+    assert coupang.status_code == 200
+    assert coupang.json()["owned_card_only"] is True
+    assert all(
+        item["card_code"] in owned_card_codes
+        for item in coupang.json()["allocations"]
+    )
+    assert all(
+        item["card_code"] != "KB-COUPANG-WOW"
+        for item in coupang.json()["allocations"]
+    )
+
     tax = await client.post(
         "/api/v1/user/coach/plans",
         json={
@@ -303,7 +323,7 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
                 )
             )
         ).all()
-    assert len(audit_rows) == 4
+    assert len(audit_rows) == 5
     assert all(len(row.details["prompt_sha256"]) == 64 for row in audit_rows)
     assert all("prompt" not in row.details for row in audit_rows)
     assert all(row.details["prompt_version"] for row in audit_rows)

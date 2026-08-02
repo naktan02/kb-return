@@ -7,9 +7,7 @@
  */
 import {
   ChevronRight,
-  List,
   LocateFixed,
-  Map as MapIcon,
   MapPinned,
   Monitor,
 } from "lucide-react";
@@ -85,8 +83,8 @@ export default function MapPage() {
   const [sheetSnap, setSheetSnap] = useState<SheetSnap>("peek");
   const [sheetOffsets, setSheetOffsets] = useState(DEFAULT_SHEET_OFFSETS);
   const sheetRef = useRef<HTMLElement>(null);
+  const sheetViewportRef = useRef<HTMLDivElement>(null);
   const sheetDragControls = useDragControls();
-  const selectedRecommendation = useRef<HTMLElement>(null);
   const desktopNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -194,7 +192,7 @@ export default function MapPage() {
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [data]);
 
   const settleSheet = useCallback(
     (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -235,14 +233,20 @@ export default function MapPage() {
   }, [category, radiusM, center.lat, center.lng]);
 
   useEffect(() => {
-    // 모바일 바텀시트 아래에서 선택 결과가 가려질 수 있어 카드가 생긴 뒤에만
-    // 자연스럽게 보이는 영역으로 이동한다.
+    // 목록 아래에서 매장을 선택해도 새 추천이 패널 상단의 정상적인 흐름 안에서
+    // 시작하도록 내부 스크롤만 맨 위로 돌린다. scrollIntoView를 사용하면 상위
+    // 앱 화면까지 함께 움직여 헤더가 잘릴 수 있어 이 패널의 스크롤만 제어한다.
     if (!selected) return;
-    selectedRecommendation.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest",
+    sheetViewportRef.current?.scrollTo({
+      top: 0,
+      behavior: "auto",
     });
   }, [selected]);
+
+  useEffect(() => {
+    if (sheetSnap !== "expanded") return;
+    sheetViewportRef.current?.scrollTo({ top: 0 });
+  }, [sheetSnap]);
 
   const categoryCount = (code: string) =>
     data?.categories.find((item) => item.code === code)?.count ?? 0;
@@ -350,25 +354,9 @@ export default function MapPage() {
               >
                 <span className="sheetHandle" />
               </div>
-              <div className="mapViewSwitcher" aria-label="지도와 목록 보기">
-                <button
-                  type="button"
-                  className={sheetSnap === "peek" ? "selected" : ""}
-                  onClick={() => setSheetSnap("peek")}
-                >
-                  <MapIcon size={16} /> 지도
-                </button>
-                <button
-                  type="button"
-                  className={sheetSnap !== "peek" ? "selected" : ""}
-                  onClick={() => setSheetSnap("expanded")}
-                >
-                  <List size={16} /> 목록
-                </button>
-              </div>
             </div>
 
-            <div className="merchantSheetViewport">
+            <div className="merchantSheetViewport" ref={sheetViewportRef}>
               <div className="sheetLead">
                 <div>
                   <span>
@@ -391,10 +379,7 @@ export default function MapPage() {
               </div>
 
               {selected && (
-                <section
-                  className="selectedMerchant"
-                  ref={selectedRecommendation}
-                >
+                <section className="selectedMerchant">
                   <div className="selectedMerchantCard">
                     <CardVisual
                       name={selected.recommended_card}

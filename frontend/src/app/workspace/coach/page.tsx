@@ -91,6 +91,7 @@ const MINIMUM_THINKING_MS = 3800;
 
 export default function CoachPage() {
   const [prompt, setPrompt] = useState(promptExamples[0].prompt);
+  const [submittedPrompt, setSubmittedPrompt] = useState<string | null>(null);
   const [plan, setPlan] = useState<CoachPlan | null>(null);
   const [loading, setLoading] = useState(false);
   const [thinkingStep, setThinkingStep] = useState(0);
@@ -110,15 +111,18 @@ export default function CoachPage() {
   }, [loading]);
 
   async function submit() {
-    if (!prompt.trim() || loading) return;
+    const question = prompt.trim();
+    if (!question || loading) return;
     const startedAt = performance.now();
+    setSubmittedPrompt(question);
+    setPrompt("");
     setLoading(true);
     setPlan(null);
     setError(null);
     try {
       const nextPlan = await api<CoachPlan>("/api/v1/user/coach/plans", {
         method: "POST",
-        body: JSON.stringify({ prompt, budget_krw: 800000 }),
+        body: JSON.stringify({ prompt: question, budget_krw: 800000 }),
       });
       const remaining = Math.max(
         0,
@@ -142,22 +146,21 @@ export default function CoachPage() {
           <div className="coachStage">
             <div className="coachIntro">
               <motion.div
+                className="coachIntroCopy"
+                initial={{ opacity: 0, y: 9 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.34, delay: 0.06 }}
+              >
+                <h1>어떤 혜택이 있는지 물어보세요.</h1>
+                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
+              </motion.div>
+              <motion.div
                 className="coachAvatar"
                 initial={{ opacity: 0, scale: 0.88, y: 7 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.38, ease: "easeOut" }}
               >
                 <StarFriend friend="bibi" pose={1} motion="care" />
-              </motion.div>
-              <motion.div
-                className="coachIntroCopy"
-                initial={{ opacity: 0, y: 9 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.34, delay: 0.06 }}
-              >
-                <span>KB Re:Turn AI COACH</span>
-                <h1>어떤 혜택이 있는지 물어보세요.</h1>
-                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
               </motion.div>
             </div>
 
@@ -178,6 +181,7 @@ export default function CoachPage() {
                   aria-pressed={prompt === example.prompt}
                   onClick={() => {
                     setPrompt(example.prompt);
+                    setSubmittedPrompt(null);
                     setPlan(null);
                     setError(null);
                   }}
@@ -195,6 +199,22 @@ export default function CoachPage() {
             </motion.div>
 
             <div className="coachResponseViewport" aria-live="polite">
+              <AnimatePresence mode="wait">
+                {submittedPrompt && (
+                  <motion.div
+                    key={submittedPrompt}
+                    className="coachQuestionBubble"
+                    initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3, ease: "easeOut" }}
+                  >
+                    <span>나</span>
+                    <p>{submittedPrompt}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <AnimatePresence>
                 {loading && (
                   <motion.div
@@ -257,6 +277,7 @@ export default function CoachPage() {
                         key={suggestion}
                         onClick={() => {
                           setPrompt(suggestion);
+                          setSubmittedPrompt(null);
                           setPlan(null);
                         }}
                       >

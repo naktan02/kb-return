@@ -6,7 +6,8 @@ from app.services.coach import build_coach_plan, build_coach_refusal
 
 def test_coach_exposes_the_next_performance_gap() -> None:
     plan = build_coach_plan(
-        CoachPlanRequest(prompt="커피 10만원, 교통 8만원 어떻게 나눠 써?", budget_krw=180_000)
+        CoachPlanRequest(prompt="커피 10만원, 교통 8만원 어떻게 나눠 써?", budget_krw=180_000),
+        owned_card_codes=("KB-NORI2-KBPAY", "KB-KPASS-CREDIT"),
     )
     assert plan["additional_spend_krw"] == 0
     assert all(item["performance_gap_krw"] > 0 for item in plan["allocations"])
@@ -26,7 +27,8 @@ def test_coach_exposes_the_next_performance_gap() -> None:
 
 def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:
     plan = build_coach_plan(
-        CoachPlanRequest(prompt="여행 80만원 카드 추천해줘", budget_krw=800_000)
+        CoachPlanRequest(prompt="여행 80만원 카드 추천해줘", budget_krw=800_000),
+        owned_card_codes=("KB-WISH-TRAVEL",),
     )
     assert sum(item["planned_amount_krw"] for item in plan["allocations"]) == 800_000
     assert plan["allocations"][0]["expected_benefit_krw"] == 20_000
@@ -37,6 +39,7 @@ def test_ai_hint_changes_only_the_allowed_deterministic_category() -> None:
     plan = build_coach_plan(
         CoachPlanRequest(prompt="아메리카노 5만원 혜택", budget_krw=50_000),
         hint_codes=("CAFE",),
+        owned_card_codes=("KB-NORI2-KBPAY",),
         explanation_source="OPENAI_STRUCTURED_INTENT",
         ai_metadata={"model": "gpt-4o-mini"},
     )
@@ -79,3 +82,26 @@ def test_refusal_contains_no_card_or_amount_recommendation() -> None:
     assert refusal["in_scope"] is False
     assert "결제할 곳과 금액" in refusal["message"]
     assert "allocations" not in refusal
+
+
+def test_coach_recommends_only_cards_owned_by_the_customer() -> None:
+    owned_cards = (
+        "KB-NORI2-KBPAY",
+        "KB-MY-WISH",
+        "KB-KPASS-CHECK",
+        "KB-NORI2-PLAY",
+    )
+
+    plan = build_coach_plan(
+        CoachPlanRequest(
+            prompt="쿠팡에서 20만원 쓰려는데, 혜택받을 수 있는 카드가 있어요?",
+            budget_krw=200_000,
+        ),
+        hint_codes=("COUPANG",),
+        owned_card_codes=owned_cards,
+    )
+
+    assert plan["in_scope"] is True
+    assert plan["owned_card_only"] is True
+    assert all(item["card_code"] in owned_cards for item in plan["allocations"])
+    assert all(item["card_code"] != "KB-COUPANG-WOW" for item in plan["allocations"])

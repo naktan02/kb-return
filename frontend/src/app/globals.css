@@ -4780,10 +4780,16 @@ a {
  */
 .mapPage {
   position: relative;
-  height: calc(100svh - 136px - var(--safe-bottom));
-  min-height: 560px;
+  height: 100%;
+  min-height: 0;
   overflow: hidden;
   background: #e6e2d7;
+}
+
+.appMain:has(.mapPage) {
+  height: calc(100svh - 136px - var(--safe-bottom));
+  min-height: 0;
+  overflow: hidden;
 }
 
 .mapCanvas {
@@ -5108,14 +5114,14 @@ a {
 }
 
 .merchantSheet {
-  position: fixed;
+  position: absolute;
   right: 0;
-  bottom: calc(68px + var(--safe-bottom));
+  bottom: 0;
   left: 0;
   z-index: 45;
   width: min(100%, var(--app-shell-width));
-  height: calc(100svh - 136px - var(--safe-bottom));
-  min-height: 560px;
+  height: 100%;
+  min-height: 0;
   margin: 0 auto;
   overflow: hidden;
   border-radius: 28px 28px 0 0;
@@ -5127,8 +5133,7 @@ a {
 .sheetControlBar {
   position: relative;
   display: flex;
-  height: 52px;
-  padding: 0 14px;
+  height: 36px;
   align-items: center;
   border-bottom: 1px solid rgb(222 219 210 / 68%);
   background: rgb(255 255 255 / 96%);
@@ -5141,9 +5146,9 @@ a {
   z-index: 1;
   display: grid;
   width: 112px;
-  height: 52px;
+  height: 36px;
   place-items: start center;
-  padding-top: 10px;
+  padding-top: 9px;
   outline: 0;
   touch-action: none;
   transform: translateX(-50%);
@@ -5159,42 +5164,10 @@ a {
   background: var(--kb-charcoal);
 }
 
-.mapViewSwitcher {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  margin-left: auto;
-  padding: 3px;
-  gap: 2px;
-  border-radius: 999px;
-  background: #f0eee8;
-}
-
-.mapViewSwitcher button {
-  display: inline-flex;
-  min-width: 68px;
-  height: 34px;
-  padding: 0 10px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  border: 0;
-  border-radius: 999px;
-  color: var(--kb-gray);
-  background: transparent;
-  font-size: 12px;
-  font-weight: 900;
-}
-
-.mapViewSwitcher button.selected {
-  color: var(--kb-charcoal);
-  background: white;
-  box-shadow: 0 3px 10px rgb(38 38 38 / 8%);
-}
-
 .merchantSheetViewport {
-  height: calc(100% - 52px);
+  height: calc(100% - 36px);
   padding: 12px var(--app-gutter) 30px;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -5588,29 +5561,16 @@ a {
   position: relative;
   display: block;
   min-height: 0;
-  padding: 14px 3px 17px;
+  padding: 14px 56px 17px 3px;
 }
 
 .coachIntroCopy {
-  display: grid;
-  grid-template-columns: 55px minmax(0, 1fr);
   width: 100%;
-  align-items: center;
-}
-
-.coachIntroCopy > span {
-  grid-column: 2;
-  color: #9a6800;
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.25;
-  letter-spacing: 0.055em;
 }
 
 .coachIntroCopy h1 {
-  grid-column: 1 / -1;
   max-width: none;
-  margin: 12px 0 0;
+  margin: 0;
   color: var(--kb-charcoal);
   font-size: clamp(20px, 4.7vw, 22px);
   font-weight: 900;
@@ -5620,7 +5580,6 @@ a {
 }
 
 .coachIntroCopy p {
-  grid-column: 1 / -1;
   max-width: none;
   margin: 8px 0 0;
   color: var(--kb-gray);
@@ -5630,12 +5589,13 @@ a {
 
 .coachAvatar {
   position: absolute;
-  top: 7px;
-  left: 3px;
+  top: 8px;
+  right: 3px;
   display: grid;
   width: 46px;
   height: 46px;
   place-items: center;
+  pointer-events: none;
 }
 
 .coachAvatar .starCoach {
@@ -5790,6 +5750,34 @@ a {
   margin: 12px 0;
   color: #9a3027;
   background: #fff0ed;
+}
+
+.coachQuestionBubble {
+  width: fit-content;
+  max-width: min(88%, 360px);
+  margin: 4px 2px 10px auto;
+  padding: 10px 13px 11px;
+  border: 1px solid rgb(255 188 0 / 58%);
+  border-radius: 17px 17px 4px;
+  color: var(--kb-charcoal);
+  background: var(--kb-yellow-pale);
+  box-shadow: 0 7px 18px rgb(95 72 10 / 8%);
+}
+
+.coachQuestionBubble span {
+  display: block;
+  margin-bottom: 3px;
+  color: #8d6000;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.coachQuestionBubble p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.45;
+  letter-spacing: -0.018em;
 }
 
 .coachNeonOrb {
@@ -6120,11 +6108,8 @@ a {
 
   .coachIntro {
     padding-top: 12px;
+    padding-right: 52px;
     padding-bottom: 15px;
-  }
-
-  .coachIntroCopy {
-    grid-template-columns: 52px minmax(0, 1fr);
   }
 
   .coachIntroCopy h1 {
@@ -6133,7 +6118,7 @@ a {
 
   .coachAvatar {
     top: 6px;
-    left: 1px;
+    right: 1px;
   }
 
   .promptChips {
@@ -8213,10 +8198,16 @@ a {
   }
 
   .merchantSheet {
-    bottom: 68px;
+    bottom: 0;
     width: 100%;
-    height: calc(100% - 132px);
+    height: 100%;
     min-height: 0;
+  }
+
+  .appMain:has(.mapPage) {
+    height: auto;
+    min-height: 0;
+    flex: 1;
   }
 
   .reasonSheet {
