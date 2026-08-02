@@ -35,6 +35,24 @@ def test_coach_never_allocates_more_than_the_interpreted_budget() -> None:
     assert plan["allocations"][0]["benefit_label"] == "항공·숙박 10% 할인"
 
 
+def test_coach_displays_mileage_as_mileage_instead_of_won() -> None:
+    plan = build_coach_plan(
+        CoachPlanRequest(
+            prompt="배달의민족에서 저녁 시키려는데, 5만원 쓰면 어떤 혜택이 있어요?",
+            budget_krw=50_000,
+        ),
+        hint_codes=("DELIVERY",),
+        owned_card_codes=("KB-SKYPASS-PLATINUM",),
+    )
+
+    allocation = plan["allocations"][0]
+    assert allocation["benefit_unit"] == "MILEAGE"
+    assert allocation["expected_benefit_value"] == 33
+    assert allocation["expected_benefit_display"] == "33마일리지"
+    assert "33마일리지를 받을 수 있어요" in allocation["reason"]
+    assert plan["total_expected_benefit_display"] == "33마일리지"
+
+
 def test_ai_hint_changes_only_the_allowed_deterministic_category() -> None:
     plan = build_coach_plan(
         CoachPlanRequest(prompt="아메리카노 5만원 혜택", budget_krw=50_000),

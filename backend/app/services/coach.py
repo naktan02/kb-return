@@ -176,6 +176,27 @@ def _guide_condition(rule: BenefitRule) -> str:
     return "혜택 조건: " + " · ".join(conditions)
 
 
+def _benefit_display(rule: BenefitRule, amount_krw: int, benefit_krw: int) -> dict:
+    """현금성 혜택과 마일리지를 서로 다른 단위로 표시한다.
+
+    규칙 엔진의 원화 값은 카드 간 우선순위를 정하는 데만 사용한다. 고객에게는
+    정책에 명시된 결제 단위별 적립량을 계산해 원화처럼 보이지 않도록 반환한다.
+    """
+
+    if rule.reward_type == "MILEAGE":
+        value = amount_krw // rule.earning_amount_krw * rule.earning_units
+        return {
+            "benefit_unit": "MILEAGE",
+            "expected_benefit_value": value,
+            "expected_benefit_display": f"{value:,}마일리지",
+        }
+    return {
+        "benefit_unit": "KRW",
+        "expected_benefit_value": benefit_krw,
+        "expected_benefit_display": f"{benefit_krw:,}원",
+    }
+
+
 def _build_benefit_guide(
     *,
     selected_contexts: list[tuple[str, str, str, str, str]],
@@ -480,14 +501,30 @@ def build_coach_plan(
         card_name = policy.name
         performance_gap = current_state.remaining_to_next_tier_krw
         if applied_traces:
-            benefit_label = applied_traces[0].label
+            applied_trace = applied_traces[0]
+            benefit_label = applied_trace.label
+            display_rule = next(rule for rule in policy.rules if rule.id == applied_trace.rule_id)
         elif projected_state.next_tier_benefit_labels:
             benefit_label = projected_state.next_tier_benefit_labels[0]
+            display_rule = next(
+                (rule for rule in policy.rules if rule.label == benefit_label),
+                policy.rules[0],
+            )
         else:
             benefit_label = policy.rules[0].label
+            display_rule = policy.rules[0]
+        benefit_display = _benefit_display(
+            display_rule,
+            amount,
+            benefit_result.expected_benefit_krw,
+        )
+        benefit_sentence = (
+            f"{benefit_display['expected_benefit_display']}를 받을 수 있어요."
+            if benefit_display["benefit_unit"] == "MILEAGE"
+            else f"{benefit_display['expected_benefit_display']} 혜택을 받을 수 있어요."
+        )
         reason = (
-            f"{card_name}로 {amount:,}원 결제하면 {benefit_label}으로 "
-            f"{benefit_result.expected_benefit_krw:,}원 혜택을 받을 수 있어요."
+            f"{card_name}로 {amount:,}원 결제하면 {benefit_label}으로 {benefit_sentence}"
         )
         allocations.append(
             {
@@ -496,6 +533,7 @@ def build_coach_plan(
                 "card_name": card_name,
                 "card_code": card_code,
                 "expected_benefit_krw": benefit_result.expected_benefit_krw,
+                **benefit_display,
                 "benefit_label": benefit_label,
                 "performance_gap_krw": performance_gap,
                 "remaining_after_plan_krw": (projected_state.remaining_to_next_tier_krw),
@@ -517,12 +555,24 @@ def build_coach_plan(
         default=0,
     )
     guardrail = f"가장 가까운 다음 혜택 구간까지 {nearest_gap:,}원 남았어요." if nearest_gap else ""
+    units = {allocation["benefit_unit"] for allocation in allocations}
+    if units == {"MILEAGE"}:
+        total_expected_benefit_display = (
+            f"{sum(allocation['expected_benefit_value'] for allocation in allocations):,}마일리지"
+        )
+    elif units == {"KRW"}:
+        total_expected_benefit_display = (
+            f"{sum(allocation['expected_benefit_value'] for allocation in allocations):,}원"
+        )
+    else:
+        total_expected_benefit_display = "카드별 혜택"
     return {
         "in_scope": True,
         "interpreted_budget_krw": budget,
         "total_expected_benefit_krw": sum(
             allocation["expected_benefit_krw"] for allocation in allocations
         ),
+        "total_expected_benefit_display": total_expected_benefit_display,
         "allocations": allocations,
         "additional_spend_krw": nearest_gap,
         "guardrail": guardrail,

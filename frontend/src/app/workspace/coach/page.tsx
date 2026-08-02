@@ -19,12 +19,16 @@ type CoachRecommendation = {
   summary?: string;
   interpreted_budget_krw?: number;
   total_expected_benefit_krw?: number;
+  total_expected_benefit_display?: string;
   allocations?: Array<{
     category: string;
     planned_amount_krw: number;
     card_name: string;
     card_code: string;
     expected_benefit_krw: number;
+    benefit_unit: "KRW" | "MILEAGE";
+    expected_benefit_value: number;
+    expected_benefit_display: string;
     benefit_label: string;
     performance_gap_krw: number;
     remaining_after_plan_krw: number;
@@ -327,7 +331,7 @@ export default function CoachPage() {
                       {plan.response_mode === "POLICY_CHECK" ||
                       plan.response_mode === "BENEFIT_GUIDE"
                         ? plan.headline
-                        : `${won(plan.total_expected_benefit_krw ?? 0)} 받을 수 있어요`}
+                        : `${plan.total_expected_benefit_display ?? won(plan.total_expected_benefit_krw ?? 0)} 받을 수 있어요`}
                     </h2>
                     <p>
                       {plan.response_mode === "POLICY_CHECK" ||
@@ -384,7 +388,7 @@ export default function CoachPage() {
                           </div>
                           <aside>
                             <small>예상 혜택</small>
-                            <strong>+{won(allocation.expected_benefit_krw)}</strong>
+                            <strong>+{allocation.expected_benefit_display}</strong>
                           </aside>
                         </li>
                       ))}

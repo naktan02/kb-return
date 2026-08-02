@@ -22,6 +22,7 @@ import { AppShell } from "@/components/app-shell";
 import { CardVisual } from "@/components/card-visual";
 import { ErrorState, LoadingState } from "@/components/loading";
 import { MerchantMap } from "@/components/merchant-map";
+import { useHorizontalDragScroll } from "@/hooks/use-horizontal-drag-scroll";
 import { useResource } from "@/hooks/use-resource";
 import { endpoints } from "@/lib/api";
 import {
@@ -85,6 +86,7 @@ export default function MapPage() {
   const sheetRef = useRef<HTMLElement>(null);
   const sheetViewportRef = useRef<HTMLDivElement>(null);
   const sheetDragControls = useDragControls();
+  const categoryRail = useHorizontalDragScroll<HTMLDivElement>();
   const desktopNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(
     null,
   );
@@ -407,7 +409,14 @@ export default function MapPage() {
                 </section>
               )}
 
-            <div className="mapCategoryRail" aria-label="가맹점 업종 필터">
+            <div
+              ref={categoryRail.ref}
+              className={`mapCategoryRail ${categoryRail.isDragging ? "isDragging" : ""}`}
+              aria-label="가맹점 업종 필터"
+              role="toolbar"
+              tabIndex={0}
+              {...categoryRail.dragHandlers}
+            >
               {availableCategoryOptions.map(([code, label]) => (
                 <button
                   type="button"

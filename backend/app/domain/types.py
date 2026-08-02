@@ -115,6 +115,19 @@ class BenefitRule(BaseModel):
     maximum_previous_spend_krw: int | None = None
     requires_kbpay: bool = False
     excluded_categories: list[str] = Field(default_factory=list)
+    reward_type: Literal["KRW", "MILEAGE"] = "KRW"
+    earning_amount_krw: int = 0
+    earning_units: int = 0
+
+    @model_validator(mode="after")
+    def validate_reward_unit(self) -> BenefitRule:
+        """마일리지 규칙은 원화 환산값과 별개의 실제 적립 기준을 반드시 가진다."""
+
+        if self.reward_type == "MILEAGE" and (
+            self.earning_amount_krw <= 0 or self.earning_units <= 0
+        ):
+            raise ValueError("마일리지 규칙에는 결제 기준금액과 적립 마일리지가 필요합니다.")
+        return self
 
 
 class CardPolicy(BaseModel):

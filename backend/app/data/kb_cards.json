@@ -326,8 +326,8 @@
     "tags": ["스카이패스", "프리미엄", "라운지"],
     "performance_exclusions": ["tax", "tuition", "gift_card", "transit"],
     "rules": [
-      {"id": "heritage-mileage", "label": "1,500원당 1마일 상당 적립", "categories": ["all"], "rate_bps": 100, "minimum_previous_spend_krw": 500000},
-      {"id": "heritage-special", "label": "해외·항공 1,500원당 2마일 상당", "categories": ["overseas", "travel"], "rate_bps": 200, "minimum_previous_spend_krw": 500000}
+      {"id": "heritage-mileage", "label": "1,500원당 1마일리지 적립", "categories": ["all"], "rate_bps": 100, "minimum_previous_spend_krw": 500000, "reward_type": "MILEAGE", "earning_amount_krw": 1500, "earning_units": 1},
+      {"id": "heritage-special", "label": "해외·항공 1,500원당 2마일리지 적립", "categories": ["overseas", "travel"], "rate_bps": 200, "minimum_previous_spend_krw": 500000, "reward_type": "MILEAGE", "earning_amount_krw": 1500, "earning_units": 2}
     ]
   },
   {
@@ -406,8 +406,7 @@
     "tags": ["대한항공", "마일리지", "여행"],
     "performance_exclusions": ["tax", "tuition", "gift_card", "apartment_fee"],
     "rules": [
-      {"id": "skypass-base", "label": "1,500원당 1마일 상당 적립", "categories": ["all"], "rate_bps": 100},
-      {"id": "skypass-air", "label": "대한항공·해외 추가 적립", "categories": ["travel", "overseas"], "rate_bps": 150}
+      {"id": "skypass-base", "label": "1,500원당 1마일리지 적립", "categories": ["all"], "rate_bps": 100, "reward_type": "MILEAGE", "earning_amount_krw": 1500, "earning_units": 1}
     ]
   },
   {
