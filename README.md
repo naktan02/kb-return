@@ -50,10 +50,8 @@
 8. [데이터 모델과 API](#8-데이터-모델과-api)
 9. [공공데이터와 외부 출처](#9-공공데이터와-외부-출처)
 10. [보안과 금융 정합성](#10-보안과-금융-정합성)
-11. [로컬 실행과 개발](#11-로컬-실행과-개발)
-12. [테스트와 품질 기준](#12-테스트와-품질-기준)
-13. [오픈소스·폰트·브랜드 권리](#13-오픈소스폰트브랜드-권리)
-14. [프로젝트 문서](#14-프로젝트-문서)
+11. [오픈소스·폰트·브랜드 권리](#11-오픈소스폰트브랜드-권리)
+12. [프로젝트 문서](#12-프로젝트-문서)
 
 ---
 
@@ -698,132 +696,7 @@ Consumer: idempotency key로 같은 업무 결과 한 번만 반영
 
 ---
 
-## 11. 로컬 실행과 개발
-
-### 요구사항
-
-- Docker Engine + Docker Compose v2
-- 또는 Python 3.12, Node.js 22, PostgreSQL 16, Redis 7
-
-### Docker Compose 실행
-
-```bash
-cp .env.example .env
-
-# 반드시 서로 다른 난수로 교체
-# APP_SECRET=
-# EVENT_HMAC_SECRET=
-# POSTGRES_PASSWORD=
-# REDIS_PASSWORD=
-
-docker compose up -d --build
-```
-
-브라우저에서 [http://localhost:18080](http://localhost:18080)을 엽니다.
-
-```bash
-curl http://localhost:18080/health/live
-curl http://localhost:18080/health/ready
-```
-
-### 백엔드만 실행
-
-```bash
-cd backend
-python -m venv .venv
-
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload --port 8000
-```
-
-개발 기본값에는 SQLite를 사용하였습니다. PostgreSQL 동작과 RLS는 Compose 환경에서 검증하도록 구성하였습니다.
-
-### 프론트엔드만 실행
-
-```bash
-cd frontend
-npm ci
-
-# .env.local
-# API_PROXY_TARGET=http://127.0.0.1:8000
-
-npm run dev
-```
-
-### 환경변수
-
-| 변수 | 필수 | 설명 |
-| --- | --- | --- |
-| `APP_SECRET` | 운영 | 체험 세션 토큰 서명 |
-| `EVENT_HMAC_SECRET` | 운영 | 내부 결제 이벤트 서명 |
-| `DATABASE_URL` | 운영 | PostgreSQL async URL |
-| `REDIS_URL` | 운영 | Redis 연결 |
-| `PUBLIC_APP_URL` | 운영 | CORS와 공개 URL |
-| `KOMSCO_SERVICE_KEY` | 동기화 시 | 한국조폐공사 API 키 |
-| `MAP_MERCHANT_LEDGER_ENABLED` | 선택 | 지도 전용 별도 가맹점 DB 연계 여부 |
-| `MAP_MERCHANT_LEDGER_BASE_URL` | 선택 | 내부 버전 고정 지도 읽기 API 주소 |
-| `NAVER_MAPS_CLIENT_ID` | 지도 | NAVER Maps Client ID |
-| `NAVER_MAPS_CLIENT_SECRET` | 서버 연계 시 | NAVER Maps 비밀값 |
-| `LLM_ENABLED` | 선택 | NVIDIA NIM 기반 코치 연결 여부 |
-| `LLM_BASE_URL` | 선택 | NVIDIA NIM OpenAI 호환 API URL |
-| `LLM_API_KEY` | 선택 | 런타임 비밀값 |
-| `LLM_MODEL` | 선택 | 운영 승인 모델명 |
-실제 값은 [`.env.example`](.env.example)의 형식을 따르되 저장소에 commit하지 않도록 구성하였습니다.
-
----
-
-## 12. 테스트와 품질 기준
-
-### 실행 명령
-
-```bash
-cd backend
-ruff check app tests
-pytest -q
-
-cd ../frontend
-npm run lint
-npm test -- --run
-npm run build
-```
-
-### 현재 검증 범위
-
-| 영역 | 검증 |
-| --- | --- |
-| 카드 정책 | 검수된 각 정책의 정상 경로, 다구간 실적과 실적 제외 경로 |
-| 월 한도 | 한도 소진 후 혜택 0원, 1년 혜택 상한 적용 |
-| 정합성 | 중복 이벤트, 취소, 정정, 원승인 참조 |
-| 재현성 | 같은 입력·버전의 계산 해시 일치 |
-| AI | 적합도 가중치 100%, AI 조회 전후 금액 불변 |
-| 공개통계 | 연령·성별·전체 그룹, 미지원 집단 숨김 |
-| 카드 사용 진단 | 보유 카드 단독·주/보조 사용과 교체 후보 산출 |
-| 소비 코치 | 다음 혜택 구간과 예정 소비 배분 금액 |
-| 지도 | 위치 폴백, 업종 정규화, 핀 클러스터, 공공·검수 기준·별도 가맹점 DB |
-| 프론트 | 카드 이미지, 포맷, 위치, 지도 로더, 브랜드 |
-| 빌드 | Next.js production build와 TypeScript |
-
-**현재 결과**
-
-- Backend: **202 passed**
-- Frontend: **29 passed**
-- Next.js production build: **passed**
-
-### 브라우저 인수 기준
-
-- 390×844, 430×932, 768px, 데스크톱 확인
-- 로그인부터 혜택 상세·지도·월간 보고서 흐름 확인
-- 키보드 탐색과 스크린리더 레이블
-- 숫자 대비와 최소 터치 영역
-- `prefers-reduced-motion`에서 의미 없는 반복 모션 제거
-- 브라우저 콘솔 오류 0건
-
----
-
-## 13. 오픈소스·폰트·브랜드 권리
+## 11. 오픈소스·폰트·브랜드 권리
 
 ### 프로젝트 코드 라이선스
 
@@ -873,7 +746,7 @@ KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 
 
 ---
 
-## 14. 프로젝트 문서
+## 12. 프로젝트 문서
 
 - [시스템 설계](docs/ARCHITECTURE.md)
 - [데이터와 출처](docs/DATA_SOURCES.md)
