@@ -605,6 +605,6 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 ---
 
 <p align="center">
-  <strong>KB AI Challenge 2026</strong><br/>
-  XAI(설명 가능한 AI) 기반 고객의 금융 소비를 돕는 혜택 에이전트
+  <strong>KB Re:Turn</strong><br/>
+  KB AI Challenge 2026
 </p>
