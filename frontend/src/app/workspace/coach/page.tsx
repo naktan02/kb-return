@@ -164,7 +164,7 @@ export default function CoachPage() {
                 transition={{ duration: 0.34, delay: 0.06 }}
               >
                 <h1>어떤 혜택이 있는지 물어보세요.</h1>
-                <p>결제할 곳과 금액을 알려주면 받을 혜택을 찾아볼게요.</p>
+                <p>결제할 곳과 금액을 알려주시면 최고의 혜택을 추천해드릴게요.</p>
               </motion.div>
               <motion.div
                 className="coachAvatar"
