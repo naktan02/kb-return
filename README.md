@@ -19,8 +19,6 @@
   <a href="#3-고객-여정-및-ui-시나리오-customer-journey--ux">고객 여정 및 UI 시나리오</a>
   &nbsp;·&nbsp;
   <a href="#7-시스템-설계와-핵심-흐름">시스템 구조</a>
-  &nbsp;·&nbsp;
-  <a href="docs/ARCHITECTURE.md">프로젝트 문서</a>
 </p>
 
 **KB Re:Turn**은 고객의 결제내역과 실제 받은 혜택을 확인해, 같은 결제를 KB국민카드로 했다면 받을 수 있었던 혜택을 계산하는 모바일 금융습관 서비스입니다. 한 번의 큰 할인만 보여주지 않습니다. 전월 이용실적, 월 한도, 연회비, 평소 소비와의 적합도를 함께 살펴 **다음에도 꾸준히 쓰기 좋은 카드**를 안내합니다.
@@ -46,7 +44,6 @@
 8. [데이터 모델과 API](#8-데이터-모델과-api)
 9. [데이터 출처 및 컴플라이언스](#9-데이터-출처-및-컴플라이언스-data-sources--compliance)
 10. [라이선스 및 지적재산권](#10-라이선스-및-지적재산권-license--ip-rights)
-11. [프로젝트 문서](#11-프로젝트-문서)
 
 ---
 
@@ -226,7 +223,7 @@ KB Re:Turn은 금융의 핵심인 **무결성**을 지키기 위해 모든 판�
 │  │  ├─ app/, components/    # App Router 화면·공통 UI
 │  │  └─ hooks/, lib/         # API 훅·클라이언트 유틸리티
 │  └─ public/                 # KB·스타프렌즈 웹 자산과 카드 이미지 폴백
-└─ docs/                      # 아키텍처·데이터·운영 문서
+└─ docs/                      # ADR과 README 이미지 자산
 ```
 
 ---
@@ -522,15 +519,6 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 | Playwright | 브라우저 기반 E2E 검증 | Apache-2.0 | [microsoft/playwright](https://github.com/microsoft/playwright) |
 | Vitest · Pytest | 프론트엔드·백엔드 단위 테스트 | MIT | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) · [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
 | Ruff | Python 정적 분석과 코드 품질 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
-
----
-
-## 11. 프로젝트 문서
-
-- [시스템 설계](docs/ARCHITECTURE.md)
-- [데이터와 출처](docs/DATA_SOURCES.md)
-- [서비스 확인과 운영 원칙](docs/OPERATIONS.md)
-- [제품 명세와 발표 근거](docs/SUBMISSION.md)
 
 ---
 
