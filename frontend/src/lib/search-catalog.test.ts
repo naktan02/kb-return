@@ -84,6 +84,11 @@ describe("search catalog", () => {
         (card) => card.code,
       ),
     ).toEqual(["cafe-industry"]);
+
+    expect(
+      findCardCandidates([industryOnlyCard, ...cards], "스타벅스 강남R점")[0]
+        .code,
+    ).toBe("coffee");
   });
 
   it("builds related searches without repeating the current query", () => {

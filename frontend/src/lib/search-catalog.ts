@@ -47,10 +47,19 @@ function compactSearchTerm(value: string): string {
 function expandedSearchTerms(query: string): string[] {
   const normalized = normalizeSearchTerm(query);
   const compact = compactSearchTerm(query);
-  const aliases = Object.entries(MERCHANT_SEARCH_ALIASES)
-    .filter(([merchant]) => merchant.includes(compact) || compact.includes(merchant))
-    .flatMap(([, terms]) => terms);
-  return [...new Set([normalized, compact, ...aliases.map(normalizeSearchTerm)])].filter(Boolean);
+  const matchedMerchants = Object.entries(MERCHANT_SEARCH_ALIASES).filter(
+    ([merchant]) => merchant.includes(compact) || compact.includes(merchant),
+  );
+  const merchantNames = matchedMerchants.map(([merchant]) => merchant);
+  const aliases = matchedMerchants.flatMap(([, terms]) => terms);
+  return [
+    ...new Set([
+      normalized,
+      compact,
+      ...merchantNames.map(normalizeSearchTerm),
+      ...aliases.map(normalizeSearchTerm),
+    ]),
+  ].filter(Boolean);
 }
 
 export function findCardCandidates(
