@@ -127,9 +127,9 @@
 ### Step 1. 온보딩과 기회비용 인지 · Awareness
 
 <p align="center">
-  <img src="./docs/assets/experience/02-login.png" width="36%" alt="KB Re:Turn 프로필 선택 화면 — 사전 정의된 네 가지 소비 시나리오 선택">
+  <img src="./docs/assets/experience/01-login.png" width="36%" alt="KB Re:Turn 프로필 선택 화면 — 사전 정의된 네 가지 소비 시나리오 선택">
 </p>
-<p align="center"><sub>01. 놓치고 있던 혜택 발견 &nbsp;·&nbsp; 02. 사전 정의된 소비 시나리오 선택</sub></p>
+<p align="center"><sub>01. 사전 정의된 소비 시나리오 선택</sub></p>
 
 > **고객의 순간** — “내가 놓치고 있던 혜택이 정말 있을까?”
 
@@ -138,11 +138,11 @@
 ### Step 2. 혜택 확인과 근거 검증 · Validation
 
 <p align="center">
-  <img src="./docs/assets/experience/03-return.png" width="32%" alt="KB Re:Turn 홈 화면 — 이번 달 받은 혜택과 다음 행동 확인">
+  <img src="./docs/assets/experience/02-return.png" width="32%" alt="KB Re:Turn 홈 화면 — 이번 달 받은 혜택과 다음 행동 확인">
   &nbsp;&nbsp;
-  <img src="./docs/assets/experience/04-replay.png" width="32%" alt="결제 리플레이 화면 — 실제 결제와 받을 수 있었던 KB 혜택 비교">
+  <img src="./docs/assets/experience/03-replay.png" width="32%" alt="결제 리플레이 화면 — 실제 결제와 받을 수 있었던 KB 혜택 비교">
 </p>
-<p align="center"><sub>03. 이번 달 혜택 브리핑 &nbsp;·&nbsp; 04. 결제 한 건의 혜택과 이유 확인</sub></p>
+<p align="center"><sub>02. 이번 달 혜택 브리핑 &nbsp;·&nbsp; 03. 결제 한 건의 혜택과 이유 확인</sub></p>
 
 > **고객의 순간** — “혜택을 얼마나 받았고, 왜 이 카드를 추천했을까?”
 
@@ -151,11 +151,11 @@
 ### Step 3. 다음 결제 전환과 AI 코칭 · Action
 
 <p align="center">
-  <img src="./docs/assets/experience/06-map.png" width="32%" alt="혜택 지도 화면 — 현재 위치 주변 가맹점과 핀 클러스터 탐색">
+  <img src="./docs/assets/experience/04-map.png" width="32%" alt="혜택 지도 화면 — 현재 위치 주변 가맹점과 핀 클러스터 탐색">
   &nbsp;&nbsp;
-  <img src="./docs/assets/experience/07-coach.png" width="32%" alt="AI 혜택 코치 화면 — 결제할 곳과 금액을 자연어로 질문">
+  <img src="./docs/assets/experience/05-coach.png" width="32%" alt="AI 혜택 코치 화면 — 결제할 곳과 금액을 자연어로 질문">
 </p>
-<p align="center"><sub>05. 주변 매장에서 쓸 카드 찾기 &nbsp;·&nbsp; 06. 결제 전에 혜택 물어보기</sub></p>
+<p align="center"><sub>04. 주변 매장에서 쓸 카드 찾기 &nbsp;·&nbsp; 05. 결제 전에 혜택 물어보기</sub></p>
 
 > **고객의 순간** — “이번 결제 전에 어떤 카드를 쓰는 게 좋은지 궁금하다.”
 
@@ -164,13 +164,13 @@
 ### Step 4. 실적 관리와 카드 사용 재편 · Retention & Consolidation
 
 <p align="center">
-  <img src="./docs/assets/experience/05-navigator.png" width="28%" alt="혜택 내비게이터 화면 — 보유 카드의 이용금액과 다음 실적 구간 확인">
+  <img src="./docs/assets/experience/06-navigator.png" width="28%" alt="혜택 내비게이터 화면 — 보유 카드의 이용금액과 다음 실적 구간 확인">
   &nbsp;
-  <img src="./docs/assets/experience/08-report.png" width="28%" alt="월간 혜택 리포트 화면 — 혜택 포착률과 공개 통계 기반 예상 위치 확인">
+  <img src="./docs/assets/experience/07-report.png" width="28%" alt="월간 혜택 리포트 화면 — 혜택 포착률과 공개 통계 기반 예상 위치 확인">
   &nbsp;
-  <img src="./docs/assets/experience/09-cards.png" width="28%" alt="카드 사용 진단 화면 — 최근 소비에 맞는 KB카드 확인">
+  <img src="./docs/assets/experience/08-cards.png" width="28%" alt="카드 사용 진단 화면 — 최근 소비에 맞는 KB카드 확인">
 </p>
-<p align="center"><sub>07. 다음 달 혜택 준비 &nbsp;·&nbsp; 08. 한 달의 금융 습관 확인 &nbsp;·&nbsp; 09. 지금 카드 사용 진단</sub></p>
+<p align="center"><sub>06. 다음 달 혜택 준비 &nbsp;·&nbsp; 07. 한 달의 금융 습관 확인 &nbsp;·&nbsp; 08. 지금 카드 사용 진단</sub></p>
 
 > **고객의 순간** — “한 번의 할인보다, 매달 더 잘 쓰는 방법을 알고 싶다.”
 
