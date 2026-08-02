@@ -38,6 +38,17 @@ def _previous_month_key(year: int, month: int) -> tuple[int, int]:
     return year, month - 1
 
 
+def _recent_month_keys(year: int, month: int, count: int = 4) -> list[tuple[int, int]]:
+    """현재 달을 포함한 최근 월 키를 과거부터 현재 순서로 반환한다."""
+
+    keys: list[tuple[int, int]] = []
+    cursor = (year, month)
+    for _ in range(count):
+        keys.append(cursor)
+        cursor = _previous_month_key(*cursor)
+    return list(reversed(keys))
+
+
 async def create_demo(
     session: AsyncSession,
     catalog: PolicyCatalog,
@@ -68,16 +79,20 @@ async def create_demo(
     await session.refresh(demo_session)
 
     local_now = now.astimezone(KOREA_TIMEZONE)
-    # 첫 화면과 월간 리포트가 사용하는 이번 달 1일부터 현재 시각까지의 일정만
-    # 로그인 전에 준비한다. 사용하지 않는 과거 월을 매 방문마다 복제하지 않는다.
-    events = build_monthly_synthetic_events(
-        scenario,
-        session_id=demo_session.id,
-        user_id=user_id,
-        year=local_now.year,
-        month=local_now.month,
-        through=now,
-    )
+    # 월 선택 화면에서 바로 최근 흐름을 살펴볼 수 있도록 지난 세 달과 이번 달의
+    # 결제 일정을 한 번에 준비한다. 현재 달은 로그인 시각 이후 일정이 포함되지 않는다.
+    events = [
+        event
+        for year, month in _recent_month_keys(local_now.year, local_now.month)
+        for event in build_monthly_synthetic_events(
+            scenario,
+            session_id=demo_session.id,
+            user_id=user_id,
+            year=year,
+            month=month,
+            through=now,
+        )
+    ]
 
     first_replay_id: UUID | None = None
     latest_occurred_at = max(event.occurred_at for event in events)

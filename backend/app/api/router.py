@@ -1106,7 +1106,7 @@ async def card_detail(
         return {
             **product.public_view(),
             "rules": [],
-            "application_url": product.source_url,
+            "application_url": product.application_url,
             "annual_projection": None,
             "break_even": None,
             "application_bridge": {
@@ -1176,7 +1176,7 @@ async def card_detail(
     return {
         **product.public_view(),
         **card.model_dump(mode="json"),
-        "application_url": card.source_url,
+        "application_url": product.application_url,
         "calculation_ready": True,
         "annual_projection": annual_projection,
         "break_even": break_even,

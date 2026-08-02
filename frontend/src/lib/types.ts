@@ -255,8 +255,10 @@ export type CardSummary = {
   description: string;
   accent: string;
   tags: string[];
+  search_terms: string[];
   policy_version: string | null;
   source_url: string;
+  application_url: string;
   source_checked_at: string;
   source_sha256: string | null;
   image_url: string | null;

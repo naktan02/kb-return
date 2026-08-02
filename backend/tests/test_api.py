@@ -36,7 +36,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     replay_list = await client.get("/api/v1/user/replays", headers=headers)
     assert replay_list.status_code == 200
     assert 1 <= len(replay_list.json()["items"]) <= 31
-    assert len(replay_list.json()["available_months"]) == 1
+    assert len(replay_list.json()["available_months"]) == 4
 
     detail = await client.get(f"/api/v1/user/replays/{payload['first_replay_id']}", headers=headers)
     assert detail.status_code == 200
@@ -76,6 +76,33 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert len(card_items) >= 100
     assert sum(item["calculation_ready"] for item in card_items) == 30
     assert all(item["code"].startswith("KB-") for item in card_items)
+    assert all(item["search_terms"] for item in card_items)
+    assert any(
+        "스타벅스" in item["search_terms"]
+        for item in card_items
+        if item["calculation_ready"]
+    )
+    assert all(
+        item["official_product_code"] is not None
+        and "cooperationcode=" in item["application_url"]
+        for item in card_items
+        if item["calculation_ready"]
+    )
+
+    individually_linked_card = next(
+        item
+        for item in card_items
+        if item["calculation_ready"] and item["official_product_code"] is not None
+    )
+    card_detail = await client.get(
+        f"/api/v1/user/cards/{individually_linked_card['code']}",
+        headers=headers,
+    )
+    assert card_detail.status_code == 200
+    assert (
+        f"cooperationcode={individually_linked_card['official_product_code']}"
+        in card_detail.json()["application_url"]
+    )
 
     navigator = await client.get("/api/v1/user/navigator", headers=headers)
     assert navigator.status_code == 200

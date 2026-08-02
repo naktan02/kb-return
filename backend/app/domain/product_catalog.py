@@ -37,6 +37,27 @@ def _normalized_name(value: str) -> str:
     return re.sub(r"[^0-9a-z가-힣℃+]", "", value.casefold())
 
 
+def _policy_search_terms(policy) -> tuple[str, ...]:
+    """검수된 혜택명과 가맹점명을 상품 검색용 색인으로 펼친다."""
+
+    terms = [*policy.tags]
+    for rule in policy.rules:
+        terms.extend((rule.label, *rule.merchant_names, *rule.categories))
+    return tuple(dict.fromkeys(term for term in terms if term))
+
+
+def _cooperation_code(source_url: str) -> str | None:
+    match = re.search(r"[?&]cooperationcode=([0-9]+)", source_url, re.IGNORECASE)
+    return match.group(1) if match is not None else None
+
+
+def _product_detail_url(official_code: str) -> str:
+    return (
+        "https://card.kbcard.com/CRD/DVIEW/"
+        f"HCAMCXPRICAC0076?mainCC=a&cooperationcode={official_code}"
+    )
+
+
 @dataclass(frozen=True)
 class CardProductProfile:
     """사용자 탐색에 공개할 상품 프로필과 계산 가능 상태."""
@@ -49,7 +70,9 @@ class CardProductProfile:
     description: str
     accent: str
     tags: tuple[str, ...]
+    search_terms: tuple[str, ...]
     source_url: str
+    application_url: str
     source_checked_at: str
     image_url: str | None
     calculation_ready: bool
@@ -61,6 +84,7 @@ class CardProductProfile:
         return {
             **asdict(self),
             "tags": list(self.tags),
+            "search_terms": list(self.search_terms),
         }
 
 
@@ -95,10 +119,7 @@ class ProductCatalog:
             if policy is not None:
                 matched_policy_codes.add(policy.code)
             profile_code = policy.code if policy is not None else f"KB-PRODUCT-{official_code}"
-            detail_url = (
-                "https://card.kbcard.com/CRD/DVIEW/"
-                f"HCAMCXPRICAC0076?mainCC=a&cooperationcode={official_code}"
-            )
+            detail_url = _product_detail_url(official_code)
             profiles.append(
                 CardProductProfile(
                     code=profile_code,
@@ -121,7 +142,13 @@ class ProductCatalog:
                         if policy is not None
                         else ("KB국민카드", "체크" if card_type == "CHECK" else "신용")
                     ),
+                    search_terms=(
+                        _policy_search_terms(policy)
+                        if policy is not None
+                        else tuple(term for term in (name, benefit_summary) if term)
+                    ),
                     source_url=policy.source_url if policy is not None else detail_url,
+                    application_url=detail_url,
                     source_checked_at=checked_at,
                     image_url=image_url,
                     calculation_ready=policy is not None,
@@ -138,17 +165,24 @@ class ProductCatalog:
         for policy in active_policies.cards:
             if policy.code in matched_policy_codes:
                 continue
+            official_code = _cooperation_code(policy.source_url)
             profiles.append(
                 CardProductProfile(
                     code=policy.code,
-                    official_product_code=None,
+                    official_product_code=official_code,
                     name=policy.name,
                     card_type=policy.card_type,
                     annual_fee_krw=policy.annual_fee_krw,
                     description=policy.description,
                     accent=policy.accent,
                     tags=tuple(policy.tags),
+                    search_terms=_policy_search_terms(policy),
                     source_url=policy.source_url,
+                    application_url=(
+                        _product_detail_url(official_code)
+                        if official_code is not None
+                        else policy.source_url
+                    ),
                     source_checked_at=policy.source_checked_at,
                     image_url=None,
                     calculation_ready=True,

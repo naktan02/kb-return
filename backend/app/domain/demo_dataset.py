@@ -4,4 +4,4 @@
 섞이지 않는다. 화면은 이 값을 복제하지 않고 서버가 발급한 세션을 신뢰한다.
 """
 
-SYNTHETIC_DATASET_VERSION = "2026-08-01.1"
+SYNTHETIC_DATASET_VERSION = "2026-08-02.1"
