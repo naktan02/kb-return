@@ -34,6 +34,7 @@ import type { CardSummary } from "@/lib/types";
 import { KBBrand, StarFriend } from "./brand";
 import { CardVisual } from "./card-visual";
 import { ErrorState, LoadingState } from "./loading";
+import { SimulationFrame } from "./simulation-frame";
 
 // 브라우저 저장소를 사용하지 않고 현재 문서가 살아 있는 동안만 닫힘을 기억한다.
 // 전체 새로고침으로 모듈이 다시 로드되면 안내도 다시 나타난다.
@@ -280,21 +281,24 @@ export function AppShell({
     // 인증 확인 전에 헤더·하단바를 먼저 그리면 레이아웃이 순간 이동하므로
     // 공통 로딩 상태 뒤 셸 전체를 한 번에 표시한다.
     return (
-      <main className="standaloneLoading">
-        {authError ? (
-          <ErrorState
-            message={authError}
-            retry={() => window.location.reload()}
-          />
-        ) : (
-          <LoadingState label="KB Re:Turn에 안전하게 연결하고 있어요" />
-        )}
-      </main>
+      <SimulationFrame>
+        <main className="standaloneLoading">
+          {authError ? (
+            <ErrorState
+              message={authError}
+              retry={() => window.location.reload()}
+            />
+          ) : (
+            <LoadingState label="KB Re:Turn에 안전하게 연결하고 있어요" />
+          )}
+        </main>
+      </SimulationFrame>
     );
   }
 
   return (
-    <div className="appCanvas">
+    <SimulationFrame>
+      <div className="appCanvas">
       <header className="appHeader">
         <div className="appHeaderInner">
           <button
@@ -717,7 +721,7 @@ export function AppShell({
         )}
       </AnimatePresence>
 
-      <nav className="bottomNav" aria-label="주요 메뉴">
+        <nav className="bottomNav" aria-label="주요 메뉴">
         {nav.map((item) => {
           const Icon = item.icon;
           const active =
@@ -738,7 +742,8 @@ export function AppShell({
             </button>
           );
         })}
-      </nav>
-    </div>
+        </nav>
+      </div>
+    </SimulationFrame>
   );
 }

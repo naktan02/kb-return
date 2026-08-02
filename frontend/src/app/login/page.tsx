@@ -16,6 +16,7 @@ import {
 } from "@/components/brand";
 import { startDemo } from "@/lib/api";
 import type { ScenarioCode } from "@/lib/types";
+import { SimulationFrame } from "@/components/simulation-frame";
 
 const scenarios: Array<{
   code: ScenarioCode;
@@ -77,15 +78,16 @@ export default function LoginPage() {
   }
 
   return (
-    <motion.main
-      className={`loginPage ${loading ? "isAuthenticating" : ""}`}
-      animate={
-        leaving && !reduced
-          ? { x: "-24vw", opacity: 0, filter: "blur(12px)" }
-          : { x: 0, opacity: 1, filter: "blur(0px)" }
-      }
-      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-    >
+    <SimulationFrame>
+      <motion.main
+        className={`loginPage ${loading ? "isAuthenticating" : ""}`}
+        animate={
+          leaving && !reduced
+            ? { x: "-24vw", opacity: 0, filter: "blur(12px)" }
+            : { x: 0, opacity: 1, filter: "blur(0px)" }
+        }
+        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+      >
       {leaving && (
         <motion.div
           className="loginTransitionSweep"
@@ -157,6 +159,7 @@ export default function LoginPage() {
           </motion.span>
         </button>
       </section>
-    </motion.main>
+      </motion.main>
+    </SimulationFrame>
   );
 }
