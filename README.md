@@ -2,50 +2,48 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero.svg" />
-    <img src="docs/assets/readme-hero.svg" width="100%" alt="KB Re:Turn — 고객의 잃어버린 혜택도, 흩어진 결제액도 KB로 Re:Turn." />
+    <img src="docs/assets/readme-hero.svg" width="100%" alt="KB Re:Turn — 놓친 혜택을 확인하고 다음 결제부터 더 챙겨요." />
   </picture>
 </p>
 
 <h1 align="center">KB Re:Turn</h1>
 
 <p align="center">
-  <strong>XAI(설명 가능한 AI) 기반 고객의 금융 소비를 돕는 혜택 에이전트</strong><br />
-  고객에게는 잃어버린 혜택을 되찾는 초개인화 경험을 제공하고,<br/>
-  타사 결제금액의 전환 유도·이용 지속 기반을 확보하도록 구성하였습니다.
+  <strong>놓친 혜택은 정확히 확인하고, 다음 결제는 더 알맞은 KB국민카드로.</strong><br />
+  지난 결제부터 다음 달 카드 이용금액, 주변 가맹점, 월간 금융습관까지 하나의 흐름으로 이어집니다.
 </p>
 
-
 <p align="center">
-  <a href="https://kbreturn-aichallenge-demo.825722.xyz/"><strong>KB Re:Turn 프로토타입 시연</strong></a>
+  <a href="https://kbreturn-aichallenge-demo.825722.xyz/"><strong>서비스 열기</strong></a>
   &nbsp;·&nbsp;
   <a href="https://kbreturn-aichallenge-demo.825722.xyz/api/docs">API 문서</a>
   &nbsp;·&nbsp;
-  <a href="#3-고객-여정-customer-journey-및-ui-시연-시나리오">고객 여정(CX)</a>
+  <a href="#3-고객-경험">고객 경험</a>
   &nbsp;·&nbsp;
-  <a href="#7-시스템-설계와-핵심-흐름">시스템 설계</a>
+  <a href="#7-시스템-설계와-핵심-흐름">시스템 구조</a>
   &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">프로젝트 문서</a>
 </p>
 
-**KB Re:Turn**은 타사 카드에 분산된 고객의 과거 결제를 거래시점의 KB 카드 정책으로 다시 계산하는 결제 혜택 분석 서비스입니다. 다변수 조건 최적화 엔진이 전월 이용실적·업종·월 한도·제외조건·실제 수혜액을 함께 판정하고, 설명 가능한 AI가 확정 금액의 근거를 전달하도록 역할을 분리하였습니다. 고객에게는 놓친 혜택을 다음 결제의 더 나은 선택으로 연결하는 경험을 제공하며, KB 생태계에는 타사 결제액을 KB 중심의 카드 이용으로 전환할 접점을 마련합니다.
+**KB Re:Turn**은 고객의 결제내역과 실제 받은 혜택을 확인해, 같은 결제를 KB국민카드로 했다면 받을 수 있었던 혜택을 계산하는 모바일 금융습관 서비스입니다. 한 번의 큰 할인만 보여주지 않습니다. 전월 이용실적, 월 한도, 연회비, 평소 소비와의 적합도를 함께 살펴 **다음에도 꾸준히 쓰기 좋은 카드**를 안내합니다.
 
 - **서비스 체험**: [https://kbreturn-aichallenge-demo.825722.xyz/](https://kbreturn-aichallenge-demo.825722.xyz/)
 - **API 문서**: [https://kbreturn-aichallenge-demo.825722.xyz/api/docs](https://kbreturn-aichallenge-demo.825722.xyz/api/docs)
-- **상태 확인**: [`/health/live`](https://kbreturn-aichallenge-demo.825722.xyz/health/live)
+- **상태 확인**: [`/health/live`](https://kbreturn-aichallenge-demo.825722.xyz/health/live) · [`/health/ready`](https://kbreturn-aichallenge-demo.825722.xyz/health/ready)
 
 > [!IMPORTANT]
-> 프로토타입 시연 화면은 성별과 연령층을 고려한 가상의 시나리오 기반 모의 데이터로 구동 됩니다.
+> 이 저장소는 **KB AI Challenge 2026 서비스 체험용 합성 소비내역**을 사용합니다. 실제 카드번호·계좌번호·CVC·비밀번호를 수집하지 않으며 실제 카드 발급이나 결제 승인을 처리하지 않습니다.
 
 ---
 
 ## 목차
 
-1. [개요](#1-개요)
+1. [한눈에 이해하기](#1-한눈에-이해하기)
 2. [문제와 해결 방식](#2-문제와-해결-방식)
-3. [고객 여정 및 UI 시연](#3-고객-여정-customer-journey-및-ui-시연-시나리오)
-4. [AI 아키텍처](#4-ai-아키텍처-ai-architecture)
+3. [고객 경험](#3-고객-경험)
+4. [AI가 하는 일](#4-ai가-하는-일)
 5. [혜택 계산 원칙](#5-혜택-계산-원칙)
-6. [기술 구성](#6-기술-구성)
+6. [기술 아키텍처](#6-기술-아키텍처-tech-stack--architecture)
 7. [시스템 설계와 핵심 흐름](#7-시스템-설계와-핵심-흐름)
 8. [데이터 모델과 API](#8-데이터-모델과-api)
 9. [공공데이터와 외부 출처](#9-공공데이터와-외부-출처)
@@ -60,139 +58,92 @@
   <img src="./docs/assets/readme-part-01.svg" width="100%" alt="PART 01 제품과 고객 가치 — 문제 정의, 핵심 기능, 기대 효과">
 </picture>
 
-## 1. 개요
+## 1. 한눈에 이해하기
 
-### To. Customer — 잃어버린 혜택을 찾아주는 초개인화 지출 리모델링
+### 고객에게 제공하는 가치
 
-| 고객의 질문 (Pain Point) | KB Re:Turn의 솔루션 (Solution) |
+| 고객의 질문 | KB Re:Turn의 답 |
 | --- | --- |
-| 지난 결제에서 혜택을 얼마나 놓쳤나요? | 타사 카드 사용 시의 실제 수혜액과 당행(KB) 카드 결제 시의 잠재 혜택 차이를 원 단위로 산출하여, 팩트 기반의 기회비용을 제시합니다. |
-| 왜 이 카드가 추천됐나요? | 단순히 상품을 나열하는 것이 아니라, 전월 실적, 통합 할인 한도, 제외 조건 등 엔진의 결정론적 계산 근거를 투명하게 공개합니다. (설명 가능한 AI, XAI) |
-| 다음에는 어떤 카드를 써야 하나요? | 보유 중인 KB카드 포트폴리오 내에서 해당 가맹점 결제 시 가장 유리한 카드를 우선 배치하여, 스마트한 소비 방향성을 유도합니다. |
-| 다음 달 혜택을 받으려면 얼마나 더 이용해야 하나요? | 실적 구간 도달까지 필요한 추가 결제 금액을 내비게이션 형태로 시각화하여, 계획적인 지출 관리를 돕습니다. |
-| 내 혜택 이용 수준은 어느 정도인가요? | 연령·성별 소비 통계 데이터를 기반으로 동일 그룹 내 고객의 혜택 활용 수준(백분위)을 객관적으로 진단합니다. |
-| 새 카드를 발급할 가치가 있나요? | 연회비와 월 한도를 상계하고도 연간 기대 혜택이 압도적으로 높은 경우에만 타겟팅 발급을 제안하여 마케팅 피로도를 낮춥니다. |
+| 지난 결제에서 혜택을 얼마나 놓쳤나요? | 실제 받은 혜택과 당시 적용 가능한 KB 혜택의 차이를 원 단위로 보여줍니다. |
+| 왜 이 카드가 추천됐나요? | 적용된 조건, 적용되지 않은 이유, 월 한도 전후값을 순서대로 설명합니다. |
+| 다음에는 어떤 카드를 써야 하나요? | 보유 KB카드 중 해당 가맹점에서 혜택이 가장 큰 카드를 지도에서 알려줍니다. |
+| 다음 달 혜택을 받으려면 얼마나 더 이용해야 하나요? | 카드별 이번 달 이용금액과 필요한 금액을 보여줍니다. |
+| 내 혜택 이용 수준은 어느 정도인가요? | 공개 카드 소비 통계로 구성한 연령·성별·전체 그룹과 비교해 추정 위치를 보여줍니다. |
+| 새 카드를 발급할 가치가 있나요? | 월 한도와 연회비를 반영한 1년 고객 혜택이 충분할 때만 발급 연결을 보여줍니다. |
 
-### To. KB 생태계 (KB Ecosystem) — 타사 결제액을 전환 유치하는 강력한 플랫폼 락인(Lock-in)
+### 회사에 제공하는 가치
 
-| KB 생태계 효과 | 프로토타입 내 핵심 연결점 |
+| 목표 | 제품 안의 연결점 |
 | --- | --- |
-| 타사 결제액 전환 유치 | 타사 카드를 결제한 바로 그 맥락(What-If)을 역이용하여, 전환 확률이 가장 높은 단 하나의 KB카드만을 핀셋 제안해 발급 전환율 극대화 |
-| KB 중심의 지출 단권화 | 실적 달성 내비게이터와 위치 기반 혜택 가맹점 매칭을 통해, 고객의 다음 결제가 자연스럽게 KB 생태계 내에서 이루어지도록 유도 |
-| 장기적 락인(Lock-in) 확보 | 일회성 혜택 체리피킹을 방지하고, 연간 단위의 혜택 시뮬레이션을 통해 고객의 지출 포트폴리오를 당행 중심으로 재편 |
-| 초개인화 마케팅 고도화 | 고객의 열람, 수락, 발급 클릭 등 단계별 전환 퍼널(Funnel) 데이터를 분리 측정하여 아웃바운드 마케팅 비용 및 타겟팅 최적화 |
-| 브랜드 신뢰도 제고 | 투명한 혜택 계산 로직과 팩트 기반의 XAI 컨설팅을 통해, '평생 금융 파트너'라는 KB의 브랜드 가치 실현 |
+| KB국민카드 신규 가입 확대 | 실제 결제 맥락에서 가장 설명력 높은 카드 한 종만 발급 연결 |
+| 주 사용카드 전환 | 다음 달 혜택 조건과 가맹점별 보유카드 우선순위 안내 |
+| 이용 지속률 개선 | 단건 할인보다 1년 고객 혜택과 카드별 이용 여유를 함께 평가 |
+| 추천 피로도 감소 | 노출·열람·숨김·수락·발급 연결 이벤트를 분리 측정 |
+| 신뢰 확보 | 공식 혜택 출처, 계산 순서, 적용·제외 이유 공개 |
 
 ### 서비스 경계
 
-**구현 범위**
+**포함**
 
-- KB국민카드 공식 상품 DB 탐색 및 버전 관리형 혜택 계산 알고리즘
-- 타사 카드 결제 건 대비 실제 수혜액 비교 시뮬레이터 (What-If)
-- 위치 기반(LBS) 가맹점 지도, 실적 내비게이터, 자연어 기반 사전 혜택 질의응답
-- 공개 통계 기반 혜택 수준 진단 및 XAI 기반 카드 발급 연결 로직
+- KB국민 신용·체크카드 30종의 버전 관리형 혜택 계산
+- 타사 카드 결제의 실제 수혜액 비교
+- 가맹점 지도, 실적 내비게이터, 자연어 소비 코치
+- 공개 통계 기반 혜택 위치 추정
+- 설명 가능한 AI 추천 점수와 발급 연결
 
-**제외 범위**
+**포함하지 않음**
 
-- 실제 마이데이터 API 및 금융망 직접 연동 (사전 정의된 시나리오 기반 모의 테스트 데이터로 구동)
-- 민감 금융 정보 저장 (PAN, CVC, 계좌번호 등 수집 및 저장 불가)
-- 실제 금융 거래 (실제 카드 신청서 작성 및 여신 심사 프로세스 단계는 구현 제외)
-- 타사 상품 정보의 임의 추정 (타사 카드 혜택의 불확실한 추정 배제)
-- 생성형 AI의 혜택 수치 개입 (할루시네이션 방지를 위해, LLM이 임의로 창작한 혜택 금액이나 조건 안내 원천 차단)
-
----
-
-## 2. 문제와 해결 방식 (Problem & Solution)
-
-### 문제 1 — 혜택의 사후 인지와 파편화된 정보 비대칭
-
-복잡한 결제 조건(실적, 한도, 가맹점, 간편결제 등)의 실시간 교차 연산이 불가하여, 고객은 항상 결제 사후에야 혜택의 파편화를 체감하며 합리적인 의사결정을 내리지 못했습니다.
-
-**판단과 구현: [What-If 시뮬레이션 기반 기회비용 산출]**
-
-타사 카드 결제 시점의 맥락을 당행(KB) 카드 정책에 대입하는 역산(Back-calculation) 로직을 구축했습니다. 실제 수혜액과 KB 카드를 사용했을 때의 잠재 혜택 차이를 원 단위로 증명하여, 고객에게는 명확한 기회비용을 인지시키고 당행에는 결제 전환의 강력한 명분을 제공합니다.
-
-### 문제 2 — AI 추천의 환각(Hallucination) 위험과 신뢰도 하락
-
-단순 유사도 기반 추천이나 생성형 AI 단독 추론은 개인별 복잡한 제약조건(실적/한도/제외항목)을 정확히 연산하지 못해, 금융 서비스의 치명적인 신뢰도 하락을 초래할 수 있습니다.
-
-**판단과 구현: [결정론적 룰 엔진과 XAI의 구조적 분리]**
-
-금융 금액 및 상품 조건의 산출은 '다변수 최적화 엔진'이 100% 결정론적으로 확정합니다. LLM은 엔진이 도출한 팩트 데이터를 바탕으로 추천 사유(장기 혜택, 적합도 등)만을 해설하는 XAI(설명 가능한 AI)의 역할만 수행하도록 구조를 철저히 분리하여, 금융 서비스의 무결성을 확보했습니다.
-
-### 문제 3 — 단건 혜택 마케팅과 장기 이용 가치(LTV)의 괴리
-
-결제 한 건의 혜택만으로 발급을 유도하는 맹목적인 마케팅은 일시적 체리피킹(단기 이탈)만을 유발할 뿐, 지속적인 플랫폼 락인(Lock-in)과 주거래 전환으로 이어지지 않습니다.
-
-**판단과 구현: [고객 생애 가치(LTV) 중심의 타겟팅 발급 연결]**
-
-연회비와 월 통합 할인 한도를 상계한 '1년 누적 기대 혜택'을 선제적으로 산출합니다. 장기적 포트폴리오 관점에서 고객과 KB 생태계 양측 모두에 실질적 이익이 보장되는 최적의 임계점에서만 '발급 연결'을 제안하여, 고효율의 우량 고객 유치를 이끌어냅니다.
-
-### 문제 4 — PoC 모의 데이터와 실회원 통계의 컴플라이언스 경계
-
-테스트 환경의 모의 데이터만으로 '실제 회원 중 상위 N%'라고 단정하는 것은 금융 서비스의 객관성을 훼손하고 규제 준수(Compliance) 요건에 위배될 우려가 있습니다.
-
-**판단과 구현: [공신력 기반의 공개 소비 지수 모델링]**
-
-여신금융협회, 한국은행 지급결제보고서 및 지자체 공공 소비 데이터를 교차 결합하여 객관적인 비교 표준군을 구축했습니다. 화면상에 '공개 통계 기반 추정 위치'임을 투명하게 명시하여, 내부 민감 데이터 접근 없이도 완성도 높은 UI/UX 경험과 객관적 신뢰성을 동시에 충족시켰습니다.
+- 실제 마이데이터 또는 카드망 직접 연결
+- PAN·CVC·계좌번호 저장
+- 실제 카드 신청서 작성 또는 심사
+- 타사 카드 혜택의 임의 추정
+- 생성형 AI가 만든 카드 조건이나 혜택 금액
 
 ---
 
-## 3. 고객 여정 (Customer Journey) 및 UI 시연 시나리오
+## 2. 문제와 해결 방식
 
-본 데모 시연은 단순한 기능 나열이 아닌, 고객이 지출 비효율을 인지하고 **KB 생태계(KB Ecosystem) 중심의 카드 포트폴리오로 재편하기까지의 여정**을 가상 시나리오로 구현한 PoC(개념 증명)입니다. 매 순간 고객에게 명확한 최적의 선택지를 제시하고, KB에는 타사 결제액 전환과 락인(Lock-in) 접점을 만들어내는 과정을 단계별로 확인할 수 있습니다.
+### 문제 1 — 혜택은 결제 후에야 놓친 것을 알게 됩니다
 
-### Step 1. 온보딩과 기회비용 인지 · Awareness
+카드 혜택은 업종, 가맹점, 간편결제 여부, 전월 이용실적, 건당 최소금액, 월 할인한도가 동시에 작동합니다. 고객이 상품설명서를 외우고 매번 계산하기는 어렵습니다.
 
-<p align="center">
-  <img src="./docs/assets/experience/02-login.png" width="36%" alt="KB Re:Turn 프로필 선택 화면 — 사전 정의된 네 가지 소비 시나리오 선택">
-</p>
-<p align="center"><sub>01. 놓치고 있던 혜택 발견 &nbsp;·&nbsp; 02. 사전 정의된 소비 시나리오 선택</sub></p>
+**해결:** 결제 이벤트가 들어오면 거래 당시 유효한 KB국민카드 혜택을 같은 조건으로 계산하고, 실제 받은 혜택과의 차이를 보여줍니다.
 
-> **고객의 순간** — “내가 놓치고 있던 혜택이 정말 있을까?”
+### 문제 2 — “추천”은 많지만 금액 근거가 불분명합니다
 
-**시연 씬:** 첫 화면에서 타사 카드 결제 시뮬레이션 결과를 통해 KB카드 이용 시의 잠재 혜택인 기회비용을 직관적으로 확인합니다. 실제 개인정보 입력이나 외부 금융 API 연동 없이도, 연령·직업·생활 방식이 다르게 설계된 네 가지 모의 소비 페르소나 중 하나를 선택하여 개인화된 가상 고객 경험을 안전하게 체험할 수 있도록 구성했습니다.
+유사 고객이나 인기 순위만으로 카드를 추천하면 해당 고객의 월 한도와 이용실적을 반영하지 못합니다.
 
-### Step 2. 혜택 확인과 근거 검증 · Validation
+**해결:** 추천 금액은 규칙 계산기가 확정합니다. AI 추천 적합도는 결과를 바꾸지 않고 1년 혜택, 이번 결제 적합도, 카드별 혜택 여유, 계산 신뢰도를 설명합니다.
 
-<p align="center">
-  <img src="./docs/assets/experience/03-return.png" width="32%" alt="KB Re:Turn 홈 화면 — 이번 달 받은 혜택과 다음 행동 확인">
-  &nbsp;&nbsp;
-  <img src="./docs/assets/experience/04-replay.png" width="32%" alt="결제 리플레이 화면 — 실제 결제와 받을 수 있었던 KB 혜택 비교">
-</p>
-<p align="center"><sub>03. 이번 달 혜택 브리핑 &nbsp;·&nbsp; 04. 결제 한 건의 혜택과 이유 확인</sub></p>
+### 문제 3 — 큰 할인 한 번이 좋은 카드 발급으로 이어지지는 않습니다
 
-> **고객의 순간** — “혜택을 얼마나 받았고, 왜 이 카드를 추천했을까?”
+한 건의 할인만 보고 발급하면 연회비, 월 한도, 평소 사용 빈도 때문에 실제 장기 혜택이 작을 수 있습니다.
 
-**시연 씬:** 시나리오상 누적된 당월 혜택, 통계 기반 예상 위치, 최근 결제 내역을 대시보드 형태로 제공하여 혜택 관리의 효용성을 체감합니다. 나아가 특정 결제 건의 실제 수혜액과 KB카드로 가상 결제했을 때의 혜택 차이를 원 단위로 대조합니다. 실적·한도 등 다변수 엔진의 연산 과정과 XAI(eXplainable AI) 근거를 투명하게 공개하여, 데모 환경에서도 추천 로직의 결정론적 객관성을 직접 검증할 수 있습니다.
+**해결:** 월 한도를 넘겨 1년 혜택을 확대하지 않고, 연회비를 뺀 고객 혜택과 AI 적합도가 기준을 넘을 때만 **발급하러 가기**를 제공합니다.
 
-### Step 3. 다음 결제 전환과 AI 코칭 · Action
+### 문제 4 — 서비스 체험에는 실제 회원 통계가 없습니다
 
-<p align="center">
-  <img src="./docs/assets/experience/06-map.png" width="32%" alt="혜택 지도 화면 — 현재 위치 주변 가맹점과 핀 클러스터 탐색">
-  &nbsp;&nbsp;
-  <img src="./docs/assets/experience/07-coach.png" width="32%" alt="AI 혜택 코치 화면 — 결제할 곳과 금액을 자연어로 질문">
-</p>
-<p align="center"><sub>05. 주변 매장에서 쓸 카드 찾기 &nbsp;·&nbsp; 06. 결제 전에 혜택 물어보기</sub></p>
+합성 데이터로 “실제 회원 중 상위 N%”라고 표현하면 근거가 맞지 않습니다.
 
-> **고객의 순간** — “이번 결제 전에 어떤 카드를 쓰는 게 좋은지 궁금하다.”
+**해결:** 경기도·인천광역시의 성별·연령별 카드 소비 공개데이터, 여신금융협회 이용실적, 한국은행 지급결제보고서를 조합해 비교 그룹을 만들고 **공개 통계 기반 추정 위치**라고 명시합니다.
 
-**시연 씬:** 현재 위치(LBS)를 기준으로 주변 가맹점과 보유 KB카드 간의 최적 혜택을 매칭하여 오프라인 결제 경험을 미리 확인합니다. 또한 자연어로 예정된 지출을 입력하면 AI 코치가 질문 의도를 구조화하고, 룰 기반 최적화 엔진이 확정한 연산 결과를 바탕으로 카드와 혜택을 안내합니다. 생성형 AI가 혜택 금액이나 상품 조건을 임의로 만들 수 없도록 역할을 분리해 환각(Hallucination) 위험을 통제했습니다.
+---
 
-### Step 4. 실적 관리와 카드 사용 재편 · Retention & Consolidation
+## 3. 고객 경험
 
-<p align="center">
-  <img src="./docs/assets/experience/05-navigator.png" width="28%" alt="혜택 내비게이터 화면 — 보유 카드의 이용금액과 다음 실적 구간 확인">
-  &nbsp;
-  <img src="./docs/assets/experience/08-report.png" width="28%" alt="월간 혜택 리포트 화면 — 혜택 포착률과 공개 통계 기반 예상 위치 확인">
-  &nbsp;
-  <img src="./docs/assets/experience/09-cards.png" width="28%" alt="카드 사용 진단 화면 — 최근 소비에 맞는 KB카드 확인">
-</p>
-<p align="center"><sub>07. 다음 달 혜택 준비 &nbsp;·&nbsp; 08. 한 달의 금융 습관 확인 &nbsp;·&nbsp; 09. 지금 카드 사용 진단</sub></p>
+### 화면 흐름
 
-> **고객의 순간** — “한 번의 할인보다, 매달 더 잘 쓰는 방법을 알고 싶다.”
-
-**시연 씬:** 모의 소비 데이터를 바탕으로 보유 카드별 실적 달성 현황을 시각화하여, 남은 예정 지출을 KB카드에 집중하도록 유도하는 내비게이션 기능을 확인합니다. 시나리오상의 월간 지출을 분석해 장기적인 금융 습관 개선 지표를 리포트로 제공하며, 연회비를 반영한 연간 기대 혜택이 유의미하게 높은 경우에만 신규 KB카드 발급을 제한적으로 제안하는 타겟 마케팅 로직으로 시연이 마무리됩니다.
+| 경로 | 고객이 보는 것 | 핵심 행동 |
+| --- | --- | --- |
+| `/` | 제품 가치, 자동 순환 결제 장면, 지도 혜택 장면 | **살펴보러 가기** |
+| `/login` | 개인정보 없는 소비 흐름과 스타프렌즈 | **로그인 하기** |
+| `/workspace/return` | 이번 달 놓친 혜택, 최근 결제, 지속 소비 흐름 | 최근 혜택 열기 |
+| `/workspace/replay/[id]` | 건별 혜택 차이, AI 적합도, 계산 순서 | 혜택 상세 또는 발급 연결 |
+| `/workspace/navigator` | 다음 달 혜택에 필요한 카드별 이용금액 | 주로 이용할 카드 확인 |
+| `/workspace/map` | GPS 주변 가맹점과 보유카드 추천 | 가맹점 선택 |
+| `/workspace/coach` | 자연어 지출 계획과 카드별 결제 순서 | 계획 적용 |
+| `/workspace/report/[ym]` | 월간 혜택률, 공개통계 추정 위치, 캐릭터 보상 | 리포트 확인 |
+| `/workspace/cards` | 확장 가능한 KB국민카드 카탈로그 | 카드 상세 |
 
 ---
 
@@ -201,174 +152,160 @@
   <img src="./docs/assets/readme-part-02.svg" width="100%" alt="PART 02 AI 추천과 판단 구조 — 추천 알고리즘, 공개통계, 생성형 AI">
 </picture>
 
-## 4. AI 아키텍처 (AI Architecture)
+## 4. AI가 하는 일
 
-KB Re:Turn은 금융 데이터의 핵심인 **무결성**을 지키기 위해 생성형 AI에 혜택 금액을 계산할 권한을 주지 않았습니다. 자체 구축한 다변수 최적화 엔진이 금액과 조건을 일관된 기준으로 확정하고, 설명 가능한 AI(XAI)와 대형 언어 모델(LLM)은 결과를 해석해 고객에게 안내하는 역할만 수행하도록 분리했습니다.
+KB Re:Turn은 “모든 것을 LLM에 맡기는 서비스”가 아닙니다. AI가 강한 일과 금융 계산기가 반드시 맡아야 하는 일을 분리합니다.
 
-> **AI는 고객의 질문을 이해하고 추천 이유를 설명하지만, 확정된 혜택 금액은 변경할 수 없습니다.**
+### 4.1 네 계층의 AI
 
-### 4.1 네 계층의 AI 권한 분리 구조
+| 계층 | 기술 | 하는 일 | 금액 변경 권한 |
+| --- | --- | --- | --- |
+| 혜택 계산 | 정수 KRW·`Decimal` 규칙 계산기 | 실적, 업종, 한도, 제외조건 적용 | **있음 — 유일한 확정 계층** |
+| 설명 가능한 추천 | 다요인 가중 점수 | 장기 이용가치와 추천 이유 평가 | 없음 |
+| 공개통계 추정 | 공개 소비 바구니 + 혜택 재계산 | 연령·성별·전체 그룹 대비 위치 추정 | 없음 |
+| 생성형 AI | OpenAI 호환 LLM + strict JSON Schema | 질문의 소비 항목 해석, 쉬운 설명, 봇 활동 선택 | 없음 |
 
-| 계층 | 기술 스택 | 수행 역할 | 금액 변경 권한 |
-| --- | --- | --- | ---: |
-| **혜택 계산 엔진** | 정형 룰 엔진 | 실적·업종·한도·제외조건을 반영한 혜택 계산 | **있음 — 유일한 확정 계층** |
-| **설명 가능한 추천(XAI)** | 다요인 가중 점수 | 장기 이용가치와 추천 사유 평가 | 없음 |
-| **공개통계 추정** | 공공 소비 데이터 | 연령·성별·전체 그룹 대비 혜택 포착 위치 진단 | 없음 |
-| **생성형 AI(LLM)** | NVIDIA Build `gpt-oss-20b` | 자연어 질문의 의도 파악과 안전한 답변 구조화 | 없음 |
+### 4.2 설명 가능한 AI 추천 점수
 
-이 구조를 통해 자연어 응답의 편리함은 살리면서도, 카드 정책과 금융 금액은 검수된 기준 안에서만 결정되도록 통제합니다.
+알고리즘 버전: `benefit-fit-2026.07.29.1`
 
-### 4.2 블랙박스를 없앤 XAI 추천 로직
+> **AI 적합도** = `0.35L + 0.30T + 0.20H + 0.15C`
 
-결과만 제시하고 이유를 숨기는 블랙박스 방식 대신, 고객과 심사위원이 직접 확인할 수 있는 네 가지 지표로 추천 적합도를 산출합니다.
+| 기호 | 신호 | 가중치 | 고객에게 보여주는 근거 |
+| --- | --- | ---: | --- |
+| `L` | 1년 고객 혜택 | 35% | 월 한도와 연회비를 반영한 예상 혜택 |
+| `T` | 이번 결제 적합도 | 30% | 이 거래에서 실제 적용 가능한 혜택 |
+| `H` | 카드별 혜택 여유 | 20% | 해당 혜택의 월 한도 안에서 남은 이용 여유 |
+| `C` | 계산 신뢰도 | 15% | 공식 혜택 조건과 입력 정보의 완결성 |
 
-> **AI 적합도 = `0.35L + 0.30T + 0.20H + 0.15C`**
+**발급 연결 기준**
 
-| 기호 | 지표명·반영 비중 | 고객 화면에 제시하는 근거 |
-| --- | --- | --- |
-| `L` | **1년 고객 혜택·35%** | 월 한도와 연회비를 반영한 1년 예상 혜택 |
-| `T` | **이번 결제 적합도·30%** | 현재 거래에서 실제 적용 가능한 혜택 |
-| `H` | **혜택 잔여 여유분·20%** | 해당 혜택의 월 한도 잔여 비율 |
-| `C` | **계산 근거 완결성·15%** | 확인된 정책·실적·한도·제외조건과 부족한 근거 |
+```text
+AI 적합도 ≥ 70점
+AND
+1년 고객 혜택 ≥ max(30,000원, 연회비 × 2)
+```
 
-**타겟팅 발급 기준:** `AI 적합도 70점 이상`이면서 `1년 고객 혜택이 30,000원과 연회비 2배 가운데 더 큰 금액 이상`인 조건을 모두 충족할 때만 신규 카드 발급을 제안합니다. 이를 통해 무분별한 상품 권유를 줄이고 고객과 KB 모두에게 장기적인 이익이 기대되는 구간에서만 마케팅이 이어지도록 설계했습니다.
+점수는 발급 연결 여부와 설명에 사용되며 계산된 혜택 금액을 수정하지 않습니다.
 
-### 4.3 컴플라이언스를 준수한 통계 벤치마크
+### 4.3 공개 통계 기반 추정 위치
 
-실회원의 민감한 금융정보에 접근하지 않고도 비교 경험을 제공하기 위해, **지자체 카드 소비 통계 10,825개 집계행과 한국은행 지급결제보고서 등 공신력 있는 공개자료**를 활용해 비교 기준을 구축했습니다.
+알고리즘 버전: `public-benchmark-2026.07.29.3`
 
-KB카드 혜택 정책을 공공 소비 통계의 업종별 비중에 적용하여 체험 고객의 혜택 수준을 **연령 그룹·성별 그룹·전체 그룹**과 비교합니다. 인천광역시 금융통계와 여신금융협회 이용실적으로 소비 구조와 전체 규모를 함께 확인하여 한 자료에만 의존하지 않도록 구성했습니다.
+1. 공개데이터에서 성별·연령별·업종별 카드 소비 비중을 읽습니다.
+2. 경기도가 공표한 10,825개 집계행을 관측 기반으로 사용합니다.
+3. 인천광역시 금융통계, 여신금융협회 이용실적, 한국은행 지급결제보고서로 소비 구조와 전체 규모를 교차확인합니다.
+4. 버전이 고정된 KB국민카드 30종 혜택을 공식 집계의 업종별 소비 비중에 적용합니다.
+5. 체험 프로필의 혜택 포착률을 공인 통계로 보정한 비교 분포와 비교합니다.
+6. **20대 그룹**, **여성 그룹**, **전체 그룹**의 추정 위치를 보여줍니다.
 
-집계행을 가상의 회원 수로 부풀리거나 특정 개인의 소비내역을 복원하지 않습니다. 화면에는 **공개 통계 기반 추정 위치**, **실회원 순위가 아님**, **활용한 공공데이터 출처**를 함께 표시하여 통계의 의미와 한계를 투명하게 전달합니다.
+집계행 수를 가상의 사용자 수로 확대하지 않습니다. 특정 개인의 소비내역을 복원하거나 저장하지 않으며, 그룹별 분포 요약값만 사용합니다.
 
-### 4.4 생성형 AI 가드레일
+화면에는 다음을 반드시 함께 표시합니다.
 
-자연어 소비 코치는 NVIDIA Build의 `openai/gpt-oss-20b` 모델을 기반으로 동작하며, 금융 서비스에 필요한 네 가지 안전장치를 적용했습니다.
+- `공개 통계 기반`
+- `공식 통계 집계행 10,825개 활용`
+- `추정 위치`
+- `실회원 순위가 아님`
+- 사용한 공개데이터 링크
 
-- **환각 위험 통제:** LLM 응답은 사전에 정의한 안전한 형식(JSON Schema)과 서버 허용 목록을 모두 통과한 경우에만 사용합니다. 존재하지 않는 카드나 가맹점 혜택을 임의로 안내하지 못하도록 제한했습니다.
-- **금액 결정권 분리:** 혜택 금액·월 한도·실적 구간은 룰 엔진만 확정하며, LLM은 이를 생성하거나 수정할 수 없습니다.
-- **서비스 연속성 확보:** 외부 AI 응답이 지연되거나 오류가 발생하면 서버 내부의 규칙 기반 해석기가 같은 질문을 이어서 처리합니다.
-- **고객 프라이버시 보호:** 질문 원문은 저장하지 않고 SHA-256 입력 해시와 분석된 의도, 안전성 확인 결과 등 서비스 운영에 필요한 최소 정보만 보존합니다.
+### 4.4 생성형 AI 안전경계
 
-<p align="center">
-  <a href="https://build.nvidia.com/explore/discover">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/nvidia-brochure/images/nvidia-logo-white.svg">
-      <img src="https://www.nvidia.com/content/dam/en-zz/Solutions/about-nvidia/nvidia-brochure/images/nvidia-logo-black.svg" width="190" alt="NVIDIA">
-    </picture>
-  </a>
-</p>
-
-> [!NOTE]
-> NVIDIA NIM API 인증 키는 소스코드나 저장소에 남기지 않고 서버 실행 환경에서만 주입합니다. NVIDIA 로고는 기술 사용을 식별하기 위해 [공식 브랜드 가이드](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/)에 따라 원본 그대로 표시하며, NVIDIA의 제휴·후원·보증을 의미하지 않습니다. 서비스 이용에는 [NVIDIA 이용약관](https://www.nvidia.com/en-us/about-nvidia/terms-of-service/)과 해당 모델 페이지의 별도 약관이 적용됩니다.
+- 응답은 JSON Schema를 통과해야 합니다.
+- 서버가 제공하지 않은 카드 코드와 가맹점을 선택할 수 없습니다.
+- 혜택 금액, 월 한도, 실적 구간을 만들거나 수정할 수 없습니다.
+- 시간 초과·스키마 오류·허용 범위 밖 응답은 로컬 해석기로 전환합니다.
+- 모델명, 프롬프트 버전, 스키마 버전, 신뢰도, 전환 여부를 실행 이력에 기록합니다.
 
 ---
 
 ## 5. 혜택 계산 원칙
 
-KB Re:Turn은 가장 큰 숫자를 보여주는 것보다, **거래 당시 확인할 수 있는 사실과 검수된 카드 정책만으로 혜택을 계산하는 것**을 우선합니다.
+### 거래 한 건의 계산
 
-### 5.1 팩트 기반의 혜택 산출 로직
+```text
+놓친 혜택 = max(0, KB카드 적용 혜택 - 실제 받은 혜택)
+```
 
-> **단건 기회비용 = `max(0, KB카드 적용 혜택 - 실제 수혜액)`**
+- 실제 받은 혜택이 없으면 `0원`으로 추정하지 않고 **비교할 수 없음**으로 처리합니다.
+- 타사 카드는 고객의 원 결제수단을 설명하기 위한 비교 정보로만 사용합니다.
+- 추천 후보는 `recommendation_eligible=true`인 KB국민카드만 허용합니다.
+- 금액은 KRW 최소단위 정수 또는 `Decimal`만 사용합니다.
+- 같은 혜택 그룹의 중복 적용을 막고 가장 큰 하나만 적용합니다.
+- 취소·정정은 원승인을 참조하는 반대 이벤트로 기록합니다.
 
-타사 결제정보는 원 결제수단과 실제 수혜액을 확인하는 비교 기준으로만 사용합니다. 실제 수혜액이 제공되지 않은 거래를 임의로 `0원` 처리하지 않으며, 해당 거래의 단건 기회비용은 **비교 불가**로 표시합니다. 이를 통해 확인되지 않은 혜택이 놓친 혜택으로 부풀려지는 일을 방지합니다.
+### 1년 고객 혜택
 
-KB카드 적용 혜택은 거래시점의 전월 실적·업종·결제수단·월 한도·제외조건을 모두 확인한 뒤 계산합니다. 동일 혜택 그룹 안에서는 금액이 가장 큰 규칙 하나만 선택하며, 상품 정책에서 별도 추가 혜택으로 정의한 그룹만 함께 적용할 수 있습니다.
+기존의 `이번 혜택 × 월 이용횟수 × 12` 방식은 월 할인한도를 넘길 수 있습니다. Re:Turn은 각 혜택별 월 예상값을 먼저 한도로 제한합니다.
 
-> **연간 기대 혜택 = `max(0, (월 한도 반영 후 월 예상 혜택 × 12) - 연회비)`**
+```text
+혜택별 월 예상값 = min(건당 혜택 × 월 이용빈도, 월 할인한도)
+1년 고객 혜택 = max(0, 혜택별 월 예상값 합계 × 12 - 연회비)
+```
 
-한 번의 혜택을 단순히 이용횟수와 12개월로 곱하면 월 할인한도를 넘어 고객 가치를 과대평가할 수 있습니다. 엔진은 카테고리별 예상 이용빈도를 적용하되 각 혜택의 월 한도 안에서 월 예상값을 제한한 뒤 연회비를 차감합니다. 이 값은 신규 카드의 장기 이용가치를 비교하기 위한 예상치이며 실제 수혜를 보장하는 금액으로 사용하지 않습니다.
+### 혜택 조건 버전
 
-### 5.2 카드 정책 데이터의 안전한 변경 관리
+각 카드에는 다음 정보가 함께 저장됩니다.
 
-**실시간 웹 수집 배제:** 계산 엔진은 실행 중인 웹 크롤링 결과를 정책으로 사용하지 않습니다. 공식 출처를 확인해 저장소의 정책 기준값을 수정하고, 정상·실적 미달·한도 소진·제외조건·정책 경계 사례를 자동 테스트한 뒤 배포된 값만 계산에 반영합니다. 각 정책에는 적용일·출처 확인일과 내용 해시를 함께 관리해 어떤 기준으로 계산했는지 확인할 수 있습니다.
+- 기준 버전과 적용 시작일
+- 신용·체크 구분과 연회비
+- 전월 이용실적 구간
+- 업종·가맹점·결제수단 조건
+- 건당 최소금액
+- 할인·적립률, 월 한도
+- 실적·혜택 제외조건
+- 공식 상품 URL, 확인일, 원문 해시
 
-**상품 카탈로그와 계산 정책 분리:** 고객이 둘러보는 공식 상품 카탈로그와 혜택 엔진이 사용하는 검수 정책의 역할을 분리했습니다. 카탈로그에 상품이 존재하더라도 계산 정책과 연결되지 않은 상품은 연회비와 혜택을 임의로 채우지 않으며, 금액 계산·추천 순위·발급 판단에서 제외합니다. 실제 코드와 자동 테스트에서도 이 경계를 `calculation_ready` 상태로 검증합니다.
+런타임 웹 수집으로 카드 조건을 자동 변경하지 않습니다. 출처 확인 → 시드 수정 → Golden Test → 이중검수 → 새 정책 버전 반영 순서로만 변경합니다.
 
 ---
 
-## 6. 기술 구성
+## 6. 기술 아키텍처 (Tech Stack & Architecture)
 
-### 전체 기술 스택
+KB Re:Turn은 금융 서비스가 요구하는 **데이터 무결성**과 고객 중심의 **개인화 경험**을 함께 구현하기 위해, 사용자 화면·금융 계산·AI·데이터·외부 연동의 책임을 분리한 모듈형 웹 아키텍처를 채택했습니다. 기술의 수보다 각 계층이 어디까지 책임지고 무엇을 변경할 수 없는지를 명확히 하는 데 초점을 맞췄습니다.
 
-#### Client Experience · 사용자 경험
+### 6.1 핵심 기술 스택 및 채택 사유
 
-[![Next.js 16](https://img.shields.io/badge/Next.js_16-60584C?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/docs)
-[![React 19](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript 5.9](https://img.shields.io/badge/TypeScript_5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/docs/)
-[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS_4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/docs)
-[![Motion 12](https://img.shields.io/badge/Motion_12-FFBC00?style=for-the-badge&logo=framer&logoColor=262626)](https://motion.dev/docs/react)
-[![Lucide](https://img.shields.io/badge/Lucide-F56565?style=for-the-badge&logo=lucide&logoColor=white)](https://lucide.dev/)
-
-#### Financial Core · 금융 계산
-
-[![Python 3.12](https://img.shields.io/badge/Python_3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://docs.python.org/3.12/)
-[![FastAPI](https://img.shields.io/badge/FastAPI_0.116-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Pydantic](https://img.shields.io/badge/Pydantic_2.11-E92063?style=for-the-badge&logo=pydantic&logoColor=white)](https://docs.pydantic.dev/)
-[![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy_2-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://docs.sqlalchemy.org/)
-[![Alembic](https://img.shields.io/badge/Alembic-60584C?style=for-the-badge&logo=alembic&logoColor=white)](https://alembic.sqlalchemy.org/)
-[![Decimal Rules](https://img.shields.io/badge/Decimal_Rules-8D744A?style=for-the-badge&logo=python&logoColor=white)](./docs/ARCHITECTURE.md)
-
-#### AI & Data · 추천·통계·공공데이터
-
-[![Explainable AI](https://img.shields.io/badge/Explainable_AI-FFBC00?style=for-the-badge&logo=probot&logoColor=262626)](./docs/ARCHITECTURE.md)
-[![Deterministic Engine](https://img.shields.io/badge/Deterministic_Engine-8D744A?style=for-the-badge&logo=dependabot&logoColor=white)](./docs/ARCHITECTURE.md)
-[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA_NIM-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](https://build.nvidia.com/explore/discover)
-[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/docs/16/)
-[![PostGIS 3.5](https://img.shields.io/badge/PostGIS_3.5-336791?style=for-the-badge&logo=postgresql&logoColor=white)](https://postgis.net/documentation/)
-[![Redis](https://img.shields.io/badge/Redis_7-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/docs/latest/)
-[![NAVER Maps](https://img.shields.io/badge/NAVER_Maps-03C75A?style=for-the-badge&logo=naver&logoColor=white)](https://www.ncloud.com/product/applicationService/maps)
-[![KOMSCO Public Data](https://img.shields.io/badge/KOMSCO_Public_Data-005BAC?style=for-the-badge&logo=databricks&logoColor=white)](./docs/DATA_SOURCES.md)
-
-#### Quality Engineering · 품질 검증
-
-[![Pytest](https://img.shields.io/badge/Pytest-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
-[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white)](https://playwright.dev/)
-[![Ruff](https://img.shields.io/badge/Ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=262626)](https://docs.astral.sh/ruff/)
-
-각 배지는 공식 문서 또는 이 저장소의 해당 설계 문서로 연결하였습니다. 아래 표에는 기술 이름보다 중요한 **선택 이유와 실제 책임 경계**를 정리하였습니다.
-
-| 분류 | 기술 | 선택 이유 |
+| 분류 | 적용 기술 | 채택 사유와 실제 역할 |
 | --- | --- | --- |
-| Web | Next.js 16, React 19, TypeScript 5.9 | 서버 렌더링, 타입 안정성, 모바일 웹 성능 |
-| Motion | Motion 12 | reduced-motion을 지원하는 화면 전환·차트 애니메이션 |
-| UI | CSS Design Tokens, Lucide React | KB 색상 체계와 접근 가능한 아이콘 |
-| 지도 | NAVER Maps JavaScript API v3 + Static Map API | GPS 주변 탐색과 도메인·SDK 장애 시 지도 이미지 폴백 |
-| API | FastAPI 0.116, Pydantic 2.11 | OpenAPI, strict schema, 비동기 처리 |
-| Domain | Python 3.12, `Decimal`, 순수 함수 | 재현 가능한 금융 계산 |
-| ORM | SQLAlchemy 2 async, Alembic | 트랜잭션 경계와 확장 가능한 마이그레이션 |
-| Database | PostgreSQL 16, PostGIS 3.5 | 원장성 데이터, 공간 검색, RLS |
-| Runtime state | Redis 7.4 | 짧은 수명 세션과 이벤트 스트림 보조 |
-| Integration | HTTPX, Tenacity, NVIDIA NIM API | 공공데이터·LLM 게이트웨이 연결과 제한된 재시도 |
-| Observability | Structlog, Prometheus Client | 요청 ID 기반 구조화 로그와 메트릭 |
-| Quality | Pytest, Vitest, Playwright, Ruff, TypeScript | 단위·계약·브라우저·정적 검증 |
+| **Frontend** | Next.js 16, React 19, TypeScript 5.9 | App Router 기반의 모바일 화면 흐름과 공통 셸을 구성하고, API 응답과 금융 화면의 타입 불일치를 개발 단계에서 차단 |
+| **UI·UX** | Tailwind CSS 4, CSS Design Tokens, Motion 12 | KB 브랜드 색상·간격·타이포그래피를 일관되게 적용하고, `reduced-motion`을 고려한 화면 전환과 데이터 모션 구현 |
+| **LBS·지도** | NAVER Maps JavaScript API v3, Static Map API, 버전 고정 가맹점 타일 원장 | GPS 주변 가맹점을 지도·목록으로 탐색하고, SDK 인증 실패 시 서버 정적 지도로 화면을 유지 |
+| **금융 계산** | Python 3.12, 정형 룰 엔진 | 전월 실적·업종·한도·제외조건을 원 단위 정수로 계산하고 동일 입력에 같은 결과 제공 |
+| **Backend API** | FastAPI 0.116, Pydantic 2.11 | 비동기 API 처리와 요청·응답 스키마 검증, OpenAPI 계약 제공 |
+| **Data** | PostgreSQL 16, SQLAlchemy 2, Alembic | 결제·정책·계산 결과를 트랜잭션으로 보존하고 스키마 변경 이력과 사용자 데이터 분리 관리 |
+| **AI·Integration** | NVIDIA NIM API, HTTPX, KOMSCO Open API | 자연어 의도 분석과 공공 가맹점 데이터 연계, 타임아웃·응답 형식·허용 범위를 서버에서 재검증 |
+| **Event Processing** | Transactional Outbox, 독립 Worker | 결제 수신과 후속 계산 작업을 같은 DB 트랜잭션에 기록하고 실패 작업을 제한적으로 다시 처리 |
+| **Runtime** | Docker Compose, Nginx | Web·API·Worker·DB를 분리 실행하고 단일 Gateway를 통해 동일 출처로 서비스 제공 |
+| **Quality** | Pytest, Vitest, Playwright, Ruff, TypeScript | 금융 규칙·API 계약·UI 흐름·정적 타입을 계층별로 검증 |
 
-### 저장소 구조
+### 6.2 저장소 디렉터리 구조
+
+헥사고날 아키텍처의 책임 분리 원칙을 필요한 범위에서 적용했습니다. 금융 규칙은 `domain`에 두고, DB·외부 API 같은 기술 의존성은 `infrastructure`와 `services`에서 연결하여 핵심 계산이 특정 프레임워크에 종속되지 않도록 구성했습니다.
 
 ```text
 .
 ├─ backend/
 │  ├─ app/
-│  │  ├─ api/                 # HTTP 계약과 인증 의존성
-│  │  ├─ core/                # 설정·보안
-│  │  ├─ domain/              # 카드 정책, 혜택 계산, AI 점수, 공개통계 추정
-│  │  ├─ infrastructure/      # SQLAlchemy, KOMSCO 연계
-│  │  ├─ jobs/                # 공공데이터 동기화
-│  │  └─ services/            # 세션, 코치, 계산, Outbox, LLM
-│  ├─ alembic/                # DB 마이그레이션
-│  └─ tests/                  # 202개 백엔드 테스트
+│  │  ├─ api/                 # HTTP 계약, 인증·세션 의존성
+│  │  ├─ core/                # 실행 설정과 보안 정책
+│  │  ├─ data/                # 검수된 카드 정책과 공식 상품 스냅샷
+│  │  ├─ domain/              # 혜택 룰 엔진, XAI 점수, 공개통계 추정
+│  │  ├─ infrastructure/      # DB 모델과 공공데이터·외부 API 어댑터
+│  │  ├─ jobs/                # 공공 가맹점 데이터 동기화 작업
+│  │  └─ services/            # 계산, AI 코치, 카드 진단, Outbox 조율
+│  ├─ alembic/                # 데이터베이스 스키마 변경 이력
+│  └─ tests/                  # 도메인·API·정합성 자동화 테스트
 ├─ frontend/
 │  ├─ public/
-│  │  ├─ brand/               # 허가 범위의 KB·스타프렌즈 웹 자산
-│  │  └─ cards/               # 대표 카드 이미지 폴백
+│  │  ├─ brand/               # 허가된 KB·스타프렌즈 웹 자산
+│  │  └─ cards/               # 카드 이미지 폴백 자산
 │  └─ src/
-│     ├─ app/                 # App Router 화면
+│     ├─ app/                 # Next.js App Router 화면
 │     ├─ components/          # 브랜드·카드·지도·공통 셸
-│     ├─ hooks/               # API 리소스 훅
-│     └─ lib/                 # 타입·API·지도·위치·포맷
-└─ docs/                      # 아키텍처·데이터·품질·서비스 안내
+│     ├─ hooks/               # API 리소스와 화면 상태 훅
+│     └─ lib/                 # 타입·API·지도·위치·금액 포맷
+└─ docs/                      # 아키텍처·데이터 출처·운영·제출 문서
 ```
 
 ---
@@ -380,7 +317,7 @@ KB카드 적용 혜택은 거래시점의 전월 실적·업종·결제수단·�
 
 ## 7. 시스템 설계와 핵심 흐름
 
-거래 수신부터 혜택 계산, 추천, 화면 반영까지 하나의 흐름으로 연결하였습니다. 금융 금액을 확정하는 규칙 계산과 추천 근거를 전달하는 AI의 책임은 명확히 분리하였습니다.
+거래 수신부터 혜택 계산, 추천, 화면 반영까지 하나의 흐름으로 이어지며, 금액을 확정하는 규칙 계산과 추천을 설명하는 AI의 책임을 분리합니다.
 
 ### 7.1 핵심 도메인 모델
 
@@ -428,16 +365,7 @@ classDiagram
       +score: int
       +grade: str
       +ready_for_application: bool
-      +algorithm_version: str
-      +score_formula: str
       +signals: RecommendationSignal[]
-    }
-    class RecommendationSignal {
-      +score: int
-      +weight: int
-      +weighted_points: int
-      +evidence: str
-      +normalization: str
     }
     class RuleTrace {
       +outcome: str
@@ -453,10 +381,9 @@ classDiagram
     BenefitEngine --> CandidateResult : 생성
     CandidateResult "1" *-- "1..*" RuleTrace
     CandidateResult "1" *-- "1" RecommendationIntelligence
-    RecommendationIntelligence "1" *-- "4" RecommendationSignal
 ```
 
-`CardPolicy`와 `BenefitRule`에는 기준일별 조건을 담았으며, `BenefitEngine`은 거래 당시 조건만 읽어 `CandidateResult`를 생성하도록 구성하였습니다. 추천 AI는 계산 결과만 입력으로 받아 혜택 금액을 수정하지 못하도록 분리하였습니다. 추천 설명은 카드별 계산행에 JSON 스냅샷으로 함께 저장하여 조회 시 재계산으로 달라지는 일을 차단하였습니다.
+`CardPolicy`와 `BenefitRule`은 기준일별 조건을 담고, `BenefitEngine`은 거래 당시 조건만 읽어 `CandidateResult`를 만듭니다. 추천 AI는 계산 결과를 입력으로 받을 뿐 혜택 금액을 수정하지 못합니다.
 
 ### 7.2 주요 모듈의 협업
 
@@ -468,21 +395,19 @@ flowchart LR
     Engine["혜택 계산·추천"]
     DB[("PostgreSQL + PostGIS")]
     Worker["비동기 작업"]
-    Public["한국조폐공사 가맹점 데이터"]
-    Merchant["별도 가맹점 DB<br/>지도 전용 읽기 API"]
+    Public["공공 가맹점 데이터"]
     Maps["NAVER Maps"]
-    LLM["NVIDIA Build · NIM"]
+    LLM["승인된 LLM"]
 
     Browser --> Web --> API
     Browser --> Maps
     API --> Engine --> DB
     Worker --> Engine
     Worker --> Public
-    API --> Merchant
     API -. 의도 구조화 .-> LLM
 ```
 
-웹과 API에는 같은 카드 정책과 계산 규칙을 적용하였습니다. 지도 표시가 어려운 상황에서도 가맹점 추천 목록을 별도로 확인할 수 있도록 구성하였으며, LLM이 응답하지 않으면 규칙 기반 해석기로 전환하도록 설계하였습니다.
+웹과 API는 같은 카드 정책과 계산 규칙을 사용합니다. 지도 표시가 어려운 상황에서도 가맹점 추천 목록은 별도로 확인할 수 있고, LLM이 응답하지 않으면 규칙 기반 해석기로 전환합니다.
 
 ### 7.3 결제 처리 상태
 
@@ -502,7 +427,7 @@ stateDiagram-v2
     NOTIFIED --> [*]
 ```
 
-일시 장애는 `RETRYABLE_FAILED`에서 횟수와 간격을 제한해 다시 처리하도록 구성하였습니다. 서명 위조나 필수 식별자 누락처럼 입력 자체를 복구할 수 없는 경우만 `TERMINAL_FAILED`로 격리하였습니다.
+일시 장애는 `RETRYABLE_FAILED`에서 횟수와 간격을 제한해 다시 처리합니다. 서명 위조나 필수 식별자 누락처럼 입력 자체를 복구할 수 없는 경우만 `TERMINAL_FAILED`로 격리합니다.
 
 ### 7.4 승인 이벤트 처리 순서
 
@@ -522,7 +447,7 @@ sequenceDiagram
     alt 처음 받은 이벤트
         API->>DB: 이벤트 + 현재 상태 + 계산 작업 저장
         API->>Engine: TransactionContext
-        Engine->>Engine: 검수된 혜택·한도·1년 가치 계산
+        Engine->>Engine: 30종 혜택·한도·1년 가치 계산
         Engine-->>API: 후보·근거·AI 적합도
         API->>DB: 계산 결과 + Outbox 저장 후 commit
         Outbox->>DB: 미발행 메시지 claim
@@ -533,7 +458,7 @@ sequenceDiagram
     API-->>Source: 같은 업무 결과
 ```
 
-결제 이벤트와 외부 발행 메시지는 하나의 DB 커밋에 함께 저장하도록 구성하였습니다. 워커는 실행할 행을 `PROCESSING`으로 짧게 임대한 뒤 잠금을 해제하므로 외부 호출 동안 DB 행을 점유하지 않습니다. 중단된 작업은 임대 만료 뒤 다시 가져오며, 같은 이벤트가 재전송되면 기존 업무 결과를 반환합니다.
+결제 이벤트와 외부 발행 메시지는 하나의 DB 커밋에 함께 저장합니다. 네트워크가 끊겨도 워커가 미발행 메시지를 다시 가져올 수 있고, 같은 이벤트가 재전송되면 기존 업무 결과를 반환합니다.
 
 ### 7.5 혜택 계산과 발급 연결 판단
 
@@ -571,7 +496,7 @@ flowchart TD
 | 현재 상태 | `payment_transactions_current` | 원승인 기준 최신 상태 조회 |
 | 카드 상품 | `card_products` | 카드 식별자와 발급 가능 상태 |
 | 혜택 버전 | `card_policy_versions`, `benefit_rules`, `benefit_caps` | 기준일별 카드 조건 |
-| 계산 결과 | `benefit_calculation_runs`, `benefit_calculation_entries` | 실행 단위, 카드별 후보, 계산 시점 XAI 설명 스냅샷 |
+| 계산 결과 | `benefit_calculation_runs`, `benefit_calculation_entries` | 실행 단위와 카드별 후보 |
 | 추천 | `recommendation_runs`, `recommendation_candidates` | 추천 버전과 후보 |
 | 월간 분석 | `benefit_monthly_snapshots`, `cohort_benchmarks` | 월별 혜택과 공개통계 비교 그룹 |
 | 메시징 | `inbox_messages`, `outbox_messages` | 중복 방지와 안전한 이벤트 발행 |
@@ -587,8 +512,6 @@ flowchart TD
 | `GET` | `/api/v1/user/replays` | 놓친 혜택 목록 |
 | `GET` | `/api/v1/user/replays/{id}` | 거래·혜택·AI 적합도·공식 출처 상세 |
 | `GET` | `/api/v1/user/navigator` | 카드별 이번 달 실적과 다음 달 혜택 조건 |
-| `GET` | `/api/v1/user/portfolio/optimization` | 보유 카드 단독·주/보조 사용 진단 |
-| `GET` | `/api/v1/user/portfolio/kb-options` | 최근 결제에 대한 KB 카드 교체 후보 |
 | `GET` | `/api/v1/user/merchant-map/places` | GPS 주변 가맹점과 카테고리 |
 | `GET` | `/api/v1/user/merchant-map/places/{id}/recommendations` | 보유카드 가맹점 추천 |
 | `GET` | `/api/v1/public/naver-map/static` | 인증값을 서버에 보관하는 지도 이미지 폴백 |
@@ -596,10 +519,9 @@ flowchart TD
 | `GET` | `/api/v1/user/reports/monthly/{ym}` | 월간 혜택과 공개통계 추정 위치 |
 | `POST` | `/api/v1/user/recommendation-events` | 노출·열람·숨김·수락·발급 연결 이벤트 |
 | `GET` | `/api/v1/user/event-stream` | 계산 완료 SSE |
-| `POST` | `/api/v1/internal/public-data/merchant-sync` | 가맹점 공개데이터 동기화 요청 |
-| `GET` | `/api/v1/internal/public-data/merchant-sync/status` | 동기화 이력과 처리 상태 |
+| `POST` | `/api/v1/internal/public-data/card-franchises/sync` | 가맹점 공개데이터 동기화 |
 
-모든 오류 응답에는 RFC 7807 형식과 `request_id`를 포함하였습니다. 쓰기 API는 중복·지연·순서 변경을 전제로 설계하였습니다.
+모든 오류 응답은 RFC 7807 형식과 `request_id`를 포함합니다. 쓰기 API는 중복·지연·순서 변경을 전제로 설계합니다.
 
 ---
 
@@ -609,7 +531,7 @@ flowchart TD
 
 | 데이터 | 출처 | 사용 범위 |
 | --- | --- | --- |
-| KB국민카드 상품과 혜택 | [KB국민카드 공식 상품 목록](https://card.kbcard.com/CRD/DVIEW/HCAM0101) | 상품 정보, 검수된 카드 조건과 공식 링크 |
+| KB국민카드 상품과 혜택 | [KB국민카드 공식 상품 목록](https://card.kbcard.com/CRD/DVIEW/HCAM0101) | 30종 카드 조건과 공식 링크 |
 | KB CI | [KB금융그룹 CI](https://www.kbfg.com/kor/about/corporate/ci.htm) | 색상·심볼 사용 원칙 |
 | 스타프렌즈 | [KB금융그룹 스타프렌즈](https://www.kbfg.com/kor/about/corporate/character/star-friends.htm) | 캐릭터 성격과 공식 자산 |
 | 캐릭터 세계관 | [KB골든라이프 캐릭터 소개](https://omoney.kbstar.com/quics?page=C102269) | 화면별 캐릭터 역할 |
@@ -619,12 +541,10 @@ flowchart TD
 | 데이터 | 출처 | 사용 범위 |
 | --- | --- | --- |
 | 카드 가맹점 기본정보 | 한국조폐공사 `cardFranchisesV3/cardV3` | 제공기관·기준일·법정동별 가맹점 |
-| 검수 기준 가맹점 | KB Re:Turn 버전 관리 시드 | 공공데이터 미수집 구간의 지도·업종·좌표 기준값 |
-| 별도 가맹점 DB | 내부 버전 고정 지도 읽기 API | 지도 후보의 매장·업종·좌표 보강에만 사용 |
 | 지도 | [NAVER Cloud Maps](https://www.ncloud.com/product/applicationService/maps) | GPS 주변 지도와 마커 |
 | GPS 미확인 폴백 | 서울특별시 영등포구 국제금융로8길 26 | KB국민은행 본점 주변 화면 |
 
-한국조폐공사 인증키는 `KOMSCO_SERVICE_KEY` 환경변수로만 주입하도록 구성하였습니다. 대표전화는 마스킹하였으며, 사업자번호와 원 전화번호는 저장하지 않도록 제한하였습니다.
+한국조폐공사 인증키는 `KOMSCO_SERVICE_KEY` 환경변수로만 주입합니다. 대표전화는 마스킹하고 사업자번호·원 전화번호는 저장하지 않습니다.
 
 ### 공개 통계 기반 비교 그룹
 
@@ -635,7 +555,7 @@ flowchart TD
 | [여신금융협회 월별 신용카드 이용실적](https://www.crefia.or.kr/portal/infocenter/statistics/creditcardMonthResultUpdateView.xx) | 카드사별 이용금액·회원·매수 | 카드 이용규모 보정 |
 | [한국은행 2025년도 지급결제보고서](https://www.bok.or.kr/portal/bbs/P0000600/view.do?menuNo=200722&nttId=10097493) | 비현금 지급수단 이용 동향 | 전체 지급수단 보정 |
 
-> 공개데이터에는 실제 KB 회원의 혜택 순위가 포함되지 않았습니다. Re:Turn의 백분위는 공개 소비 구조에 KB카드 혜택을 적용한 **추정 결과**로 구성하였습니다.
+> 공개데이터는 실제 KB 회원의 혜택 순위를 제공하지 않습니다. Re:Turn의 백분위는 공개 소비 구조에 KB카드 혜택을 적용한 **추정 결과**입니다.
 
 ---
 
@@ -648,7 +568,7 @@ flowchart TD
 
 ### 트랜잭션 경계
 
-DB 저장과 외부 메시지 발행은 하나의 ACID 트랜잭션으로 묶을 수 없다고 판단하였습니다. 이에 업무 데이터와 Outbox 레코드를 같은 DB commit에 저장하고, 워커가 발행되지 않은 메시지를 안전하게 재처리하도록 구성하였습니다.
+DB 저장과 외부 메시지 발행은 하나의 ACID 트랜잭션으로 묶을 수 없습니다. Re:Turn은 업무 데이터와 Outbox 레코드를 같은 DB commit에 저장하고, 워커가 발행되지 않은 메시지를 안전하게 재처리합니다.
 
 ```text
 BEGIN
@@ -659,19 +579,9 @@ BEGIN
   outbox_messages INSERT
 COMMIT
 
-Worker: due outbox → 짧은 처리 임대 → 잠금 해제 → 업무 실행 → published
+Worker: unpublished outbox → claim → publish → mark published
 Consumer: idempotency key로 같은 업무 결과 한 번만 반영
 ```
-
-처리 임대는 15분 뒤 만료되며, 일시 오류는 최대 8회까지 간격을 늘려 다시 처리합니다. 허용 목록에 없는 이벤트는 성공으로 넘기지 않고 확인이 필요한 상태로 분리합니다.
-
-### DB가 직접 지키는 업무 규칙
-
-- 취소·정정에는 원승인 식별자가 반드시 존재해야 합니다.
-- 결제금액은 0원이 될 수 없고 실제 수혜액·계산 혜택·놓친 혜택은 음수가 될 수 없습니다.
-- 한 거래의 계산 실행 번호는 중복될 수 없습니다.
-- 같은 카드의 정책 유효기간은 서로 겹칠 수 없습니다.
-- 추천 신뢰도와 Outbox 상태·재처리 횟수는 허용 범위를 벗어날 수 없습니다.
 
 ### 주요 보안 통제
 
@@ -734,15 +644,15 @@ Consumer: idempotency key로 같은 업무 결과 한 번만 반영
 | Pytest | 백엔드 테스트 | MIT | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
 | Ruff | Python 정적 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
 
-lockfile을 기준으로 사용 중인 패키지와 라이선스를 함께 확인하였습니다.
+lockfile을 기준으로 사용 중인 패키지와 라이선스를 함께 확인합니다.
 
 ### KBFG 전용 폰트
 
-화면에는 제공받은 `KBFGText-Light`와 `KBFGText-Medium` 웹폰트를 사용하였습니다. 폰트 파일은 저장소에 포함하지 않도록 구성하였습니다.
+화면에는 제공받은 `KBFGText-Light`와 `KBFGText-Medium` 웹폰트를 사용했습니다. 폰트 파일은 저장소에 포함하지 않습니다.
 
 ### CI·캐릭터·카드 이미지
 
-KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 범위에서 사용하였습니다. 공식 자산은 임의로 변형하지 않았으며, 상품 혜택과 발급 가능 여부는 공식 KB국민카드 안내를 우선하도록 구성하였습니다.
+KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 범위에서 사용합니다. 공식 자산은 임의로 변형하지 않으며, 상품 혜택과 발급 가능 여부는 공식 KB국민카드 안내를 우선합니다.
 
 ---
 
@@ -756,6 +666,6 @@ KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 
 ---
 
 <p align="center">
-  <strong>KB Re:Turn · KB AI Challenge 2026</strong><br/>
-  고객의 잃어버린 혜택도, 흩어진 결제액도 KB로 Re:Turn.
+  <strong>KB AI Challenge 2026</strong><br/>
+  XAI(설명 가능한 AI) 기반 고객의 금융 소비를 돕는 혜택 에이전트
 </p>
