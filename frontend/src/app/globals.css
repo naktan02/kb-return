@@ -5607,6 +5607,7 @@ a {
   display: grid;
   margin: 0;
   padding: 0 0 12px;
+  overflow: hidden;
   gap: 7px;
 }
 
@@ -5728,6 +5729,7 @@ a {
 }
 
 .coachResponseViewport {
+  grid-row: 3;
   min-height: 0;
   padding: 0 2px;
   overflow-y: auto;
@@ -6092,6 +6094,65 @@ a {
   display: inline-flex;
   min-height: 36px;
   margin-top: 7px;
+  align-items: center;
+  gap: 5px;
+  color: #775100;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.coachBenefitGuides {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--kb-line);
+  border-top: 0;
+  background: var(--kb-white);
+  list-style: none;
+}
+
+.coachBenefitGuides li {
+  display: flex;
+  min-height: 0;
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--kb-line);
+}
+
+.coachBenefitGuides li:last-child {
+  border-bottom: 0;
+}
+
+.coachBenefitGuides small {
+  color: var(--kb-warm-gray);
+  font-size: 13px;
+}
+
+.coachBenefitGuides strong {
+  margin-top: 4px;
+  color: var(--kb-charcoal);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.coachBenefitGuides b {
+  margin-top: 9px;
+  color: #8d6000;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.coachBenefitGuides p {
+  margin: 6px 0 0;
+  color: var(--kb-gray);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.coachBenefitGuides a {
+  display: inline-flex;
+  min-height: 36px;
+  margin-top: 8px;
   align-items: center;
   gap: 5px;
   color: #775100;

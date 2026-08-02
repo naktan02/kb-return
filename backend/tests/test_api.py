@@ -87,13 +87,10 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert all(item["code"].startswith("KB-") for item in card_items)
     assert all(item["search_terms"] for item in card_items)
     assert any(
-        "스타벅스" in item["search_terms"]
-        for item in card_items
-        if item["calculation_ready"]
+        "스타벅스" in item["search_terms"] for item in card_items if item["calculation_ready"]
     )
     assert all(
-        item["official_product_code"] is not None
-        and "cooperationcode=" in item["application_url"]
+        item["official_product_code"] is not None and "cooperationcode=" in item["application_url"]
         for item in card_items
         if item["calculation_ready"]
     )
@@ -121,8 +118,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert all("performance_tiers" in card for card in navigator_cards)
     assert any(len(card["performance_tiers"]) >= 2 for card in navigator_cards)
     assert all(
-        card["next_tier_spend_krw"] is None
-        or card["remaining_to_tier_krw"] >= 0
+        card["next_tier_spend_krw"] is None or card["remaining_to_tier_krw"] >= 0
         for card in navigator_cards
     )
     assert all(
@@ -176,9 +172,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     )
     assert all(item["merchant_category"] != "local" for item in places.json()["items"])
     assert all(item["benefit_name"] for item in places.json()["items"])
-    matched_places = [
-        item for item in places.json()["items"] if item["estimated_benefit_krw"] > 0
-    ]
+    matched_places = [item for item in places.json()["items"] if item["estimated_benefit_krw"] > 0]
     assert matched_places
     assert all(
         item["reason"] == "지금 가진 카드 중 여기서 가장 잘 맞는 카드를 골라 봤어요."
@@ -268,14 +262,20 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
     )
     assert coupang.status_code == 200
     assert coupang.json()["owned_card_only"] is True
-    assert all(
-        item["card_code"] in owned_card_codes
-        for item in coupang.json()["allocations"]
+    assert all(item["card_code"] in owned_card_codes for item in coupang.json()["allocations"])
+    assert all(item["card_code"] != "KB-COUPANG-WOW" for item in coupang.json()["allocations"])
+
+    guide = await client.post(
+        "/api/v1/user/coach/plans",
+        json={"prompt": "쿠팡에서 혜택받는 카드 추천해줘"},
+        headers=headers,
     )
-    assert all(
-        item["card_code"] != "KB-COUPANG-WOW"
-        for item in coupang.json()["allocations"]
-    )
+    assert guide.status_code == 200
+    assert guide.json()["response_mode"] == "BENEFIT_GUIDE"
+    assert "interpreted_budget_krw" not in guide.json()
+    assert "total_expected_benefit_krw" not in guide.json()
+    assert "allocations" not in guide.json()
+    assert all(item["card_code"] in owned_card_codes for item in guide.json()["benefit_guides"])
 
     tax = await client.post(
         "/api/v1/user/coach/plans",
@@ -323,7 +323,7 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
                 )
             )
         ).all()
-    assert len(audit_rows) == 5
+    assert len(audit_rows) == 6
     assert all(len(row.details["prompt_sha256"]) == 64 for row in audit_rows)
     assert all("prompt" not in row.details for row in audit_rows)
     assert all(row.details["prompt_version"] for row in audit_rows)

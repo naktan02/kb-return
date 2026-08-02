@@ -105,3 +105,28 @@ def test_coach_recommends_only_cards_owned_by_the_customer() -> None:
     assert plan["owned_card_only"] is True
     assert all(item["card_code"] in owned_cards for item in plan["allocations"])
     assert all(item["card_code"] != "KB-COUPANG-WOW" for item in plan["allocations"])
+
+
+def test_coach_without_amount_returns_policy_benefit_without_invented_price() -> None:
+    owned_cards = (
+        "KB-NORI2-KBPAY",
+        "KB-MY-WISH",
+        "KB-KPASS-CHECK",
+        "KB-NORI2-PLAY",
+    )
+
+    plan = build_coach_plan(
+        CoachPlanRequest(prompt="쿠팡에서 혜택받는 카드 추천해줘"),
+        hint_codes=("COUPANG",),
+        owned_card_codes=owned_cards,
+    )
+
+    assert plan["in_scope"] is True
+    assert plan["response_mode"] == "BENEFIT_GUIDE"
+    assert plan["owned_card_only"] is True
+    assert "interpreted_budget_krw" not in plan
+    assert "total_expected_benefit_krw" not in plan
+    assert "allocations" not in plan
+    assert plan["benefit_guides"]
+    assert all(item["card_code"] in owned_cards for item in plan["benefit_guides"])
+    assert all("expected_benefit_krw" not in item for item in plan["benefit_guides"])

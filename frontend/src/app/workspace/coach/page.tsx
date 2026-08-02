@@ -14,12 +14,12 @@ import { won } from "@/lib/format";
 
 type CoachRecommendation = {
   in_scope: true;
-  response_mode?: "BENEFIT_PLAN" | "POLICY_CHECK";
+  response_mode?: "BENEFIT_PLAN" | "BENEFIT_GUIDE" | "POLICY_CHECK";
   headline?: string;
   summary?: string;
-  interpreted_budget_krw: number;
-  total_expected_benefit_krw: number;
-  allocations: Array<{
+  interpreted_budget_krw?: number;
+  total_expected_benefit_krw?: number;
+  allocations?: Array<{
     category: string;
     planned_amount_krw: number;
     card_name: string;
@@ -34,6 +34,14 @@ type CoachRecommendation = {
     projected_tier_spend_krw: number;
     next_tier_benefit_labels: string[];
     reason: string;
+  }>;
+  benefit_guides?: Array<{
+    category: string;
+    card_name: string;
+    card_code: string;
+    benefit_label: string;
+    condition: string;
+    source_url: string;
   }>;
   policy_checks?: Array<{
     card_code: string;
@@ -164,39 +172,53 @@ export default function CoachPage() {
               </motion.div>
             </div>
 
-            <motion.div
-              className="promptChips"
-              initial="hidden"
-              animate="visible"
-              variants={{
-                hidden: {},
-                visible: { transition: { staggerChildren: 0.055, delayChildren: 0.12 } },
-              }}
-            >
-              {promptExamples.map((example) => (
-                <motion.button
-                  type="button"
-                  key={example.prompt}
-                  aria-label={example.prompt}
-                  aria-pressed={prompt === example.prompt}
-                  onClick={() => {
-                    setPrompt(example.prompt);
-                    setSubmittedPrompt(null);
-                    setPlan(null);
-                    setError(null);
-                  }}
-                  disabled={loading}
+            <AnimatePresence initial={false}>
+              {!submittedPrompt && (
+                <motion.div
+                  key="coach-prompt-examples"
+                  className="promptChips"
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0, y: -8, height: 0, paddingBottom: 0 }}
                   variants={{
                     hidden: { opacity: 0, y: 8 },
-                    visible: { opacity: 1, y: 0 },
+                    visible: {
+                      opacity: 1,
+                      y: 0,
+                      transition: {
+                        staggerChildren: 0.055,
+                        delayChildren: 0.12,
+                      },
+                    },
                   }}
-                  transition={{ duration: 0.28, ease: "easeOut" }}
-                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.24, ease: "easeOut" }}
                 >
-                  {example.label}
-                </motion.button>
-              ))}
-            </motion.div>
+                  {promptExamples.map((example) => (
+                    <motion.button
+                      type="button"
+                      key={example.prompt}
+                      aria-label={example.prompt}
+                      aria-pressed={prompt === example.prompt}
+                      onClick={() => {
+                        setPrompt(example.prompt);
+                        setSubmittedPrompt(null);
+                        setPlan(null);
+                        setError(null);
+                      }}
+                      disabled={loading}
+                      variants={{
+                        hidden: { opacity: 0, y: 8 },
+                        visible: { opacity: 1, y: 0 },
+                      }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                      whileTap={{ scale: 0.985 }}
+                    >
+                      {example.label}
+                    </motion.button>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="coachResponseViewport" aria-live="polite">
               <AnimatePresence mode="wait">
@@ -302,14 +324,16 @@ export default function CoachPage() {
                       className="coachPlanFriend"
                     />
                     <h2>
-                      {plan.response_mode === "POLICY_CHECK"
+                      {plan.response_mode === "POLICY_CHECK" ||
+                      plan.response_mode === "BENEFIT_GUIDE"
                         ? plan.headline
-                        : `${won(plan.total_expected_benefit_krw)} 받을 수 있어요`}
+                        : `${won(plan.total_expected_benefit_krw ?? 0)} 받을 수 있어요`}
                     </h2>
                     <p>
-                      {plan.response_mode === "POLICY_CHECK"
+                      {plan.response_mode === "POLICY_CHECK" ||
+                      plan.response_mode === "BENEFIT_GUIDE"
                         ? plan.summary
-                        : `${won(plan.interpreted_budget_krw)} 결제 기준`}
+                        : `${won(plan.interpreted_budget_krw ?? 0)} 결제 기준`}
                     </p>
                   </div>
                   {plan.response_mode === "POLICY_CHECK" ? (
@@ -335,9 +359,23 @@ export default function CoachPage() {
                         </li>
                       ))}
                     </ul>
+                  ) : plan.response_mode === "BENEFIT_GUIDE" ? (
+                    <ul className="coachBenefitGuides">
+                      {(plan.benefit_guides ?? []).map((guide) => (
+                        <li key={`${guide.card_code}-${guide.benefit_label}`}>
+                          <small>{guide.category}</small>
+                          <strong>{guide.card_name}</strong>
+                          <b>{guide.benefit_label}</b>
+                          <p>{guide.condition}</p>
+                          <a href={guide.source_url} target="_blank" rel="noreferrer">
+                            상품 조건 보기 <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   ) : (
                     <ol>
-                      {plan.allocations.map((allocation) => (
+                      {(plan.allocations ?? []).map((allocation) => (
                         <li key={`${allocation.card_code}-${allocation.category}`}>
                           <div>
                             <small>{allocation.category}</small>
