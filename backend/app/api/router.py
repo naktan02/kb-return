@@ -44,6 +44,7 @@ from app.domain.types import (
 )
 from app.infrastructure.db import get_session
 from app.infrastructure.models import (
+    AuditEvent,
     BenefitCalculationEntry,
     BenefitCalculationRun,
     DemoSession,
@@ -883,10 +884,12 @@ async def merchant_recommendation(place_id: str, user_id: UUID = Depends(current
 @router.post("/user/coach/plans")
 async def coach_plan(
     payload: CoachPlanRequest,
+    request: Request,
     user_id: UUID = Depends(current_user_id),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    interpretation = await interpret_coach_prompt(get_settings(), payload.prompt)
+    settings = get_settings()
+    interpretation = await interpret_coach_prompt(settings, payload.prompt)
     ai_metadata = {
         "source": interpretation.source,
         "model": interpretation.model,
@@ -895,26 +898,79 @@ async def coach_plan(
         "confidence": interpretation.confidence,
     }
     if not interpretation.in_scope:
-        return build_coach_refusal(
+        response = build_coach_refusal(
             explanation_source=interpretation.source,
             refusal_code=interpretation.refusal_code,
             ai_metadata=ai_metadata,
         )
-    demo_session = await session.scalar(
-        select(DemoSession)
-        .where(DemoSession.user_id == user_id)
-        .order_by(DemoSession.created_at.desc())
+    else:
+        demo_session = await session.scalar(
+            select(DemoSession)
+            .where(DemoSession.user_id == user_id)
+            .order_by(DemoSession.created_at.desc())
+        )
+        owned_card_codes = tuple(
+            (demo_session.persona if demo_session else {}).get("owned_cards", [])
+        )
+        response = build_coach_plan(
+            payload,
+            hint_codes=interpretation.hint_codes,
+            owned_card_codes=owned_card_codes,
+            explanation_source=interpretation.source,
+            ai_metadata=ai_metadata,
+        )
+
+    # 원문 질문은 저장하지 않는다. 대신 같은 입력 여부를 확인할 수 있는 해시와
+    # 모델·프롬프트·스키마 버전, 허용된 의도만 남겨 실행 당시의 판단 경로를 재현한다.
+    decision_id = uuid4()
+    previous_hash = (
+        await session.scalar(
+            select(AuditEvent.event_hash)
+            .where(
+                AuditEvent.actor_id == str(user_id),
+                AuditEvent.action == "COACH_INTENT_INTERPRETED",
+            )
+            .order_by(AuditEvent.created_at.desc())
+            .limit(1)
+        )
+        or "0" * 64
     )
-    owned_card_codes = tuple(
-        (demo_session.persona if demo_session else {}).get("owned_cards", [])
+    audit_details = {
+        "prompt_sha256": hashlib.sha256(payload.prompt.encode("utf-8")).hexdigest(),
+        "source": interpretation.source,
+        "model": interpretation.model,
+        "prompt_version": interpretation.prompt_version,
+        "schema_version": interpretation.schema_version,
+        "intent": interpretation.intent,
+        "hint_codes": list(interpretation.hint_codes),
+        "in_scope": interpretation.in_scope,
+        "refusal_code": interpretation.refusal_code,
+        "confidence": interpretation.confidence,
+    }
+    event_hash = hashlib.sha256(
+        json.dumps(
+            {"previous_hash": previous_hash, **audit_details},
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
+    session.add(
+        AuditEvent(
+            actor_type="USER",
+            actor_id=str(user_id),
+            action="COACH_INTENT_INTERPRETED",
+            target_type="COACH_DECISION",
+            target_id=str(decision_id),
+            request_id=request_id_of(request),
+            previous_hash=previous_hash,
+            event_hash=event_hash,
+            deployment_version=settings.app_version,
+            details=audit_details,
+        )
     )
-    return build_coach_plan(
-        payload,
-        hint_codes=interpretation.hint_codes,
-        owned_card_codes=owned_card_codes,
-        explanation_source=interpretation.source,
-        ai_metadata=ai_metadata,
-    )
+    await session.commit()
+    return response
 
 
 def _report_month_window(year_month: str) -> tuple[datetime, datetime]:

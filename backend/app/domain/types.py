@@ -171,7 +171,9 @@ class RecommendationSignal(BaseModel):
     label: str
     score: int = Field(ge=0, le=100)
     weight: int = Field(ge=0, le=100)
+    weighted_points: int = Field(ge=0, le=100)
     evidence: str
+    normalization: str
 
 
 class RecommendationIntelligence(BaseModel):
@@ -182,7 +184,9 @@ class RecommendationIntelligence(BaseModel):
     ready_for_application: bool
     summary: str
     signals: list[RecommendationSignal]
-    algorithm_version: str = "benefit-fit-2026.07.29.1"
+    algorithm_version: str = "benefit-fit-2026.08.02.2"
+    score_formula: str = "0.35L + 0.30T + 0.20H + 0.15C"
+    application_rule: str = "score >= 70 AND annual_net_benefit >= max(30000, annual_fee * 2)"
 
 
 class CandidateResult(BaseModel):
@@ -197,12 +201,17 @@ class CandidateResult(BaseModel):
     annual_net_benefit_krw: int
     annual_fee_krw: int
     confidence: int
+    confidence_evidence: str = "계산에 사용한 근거의 완결성을 확인했어요."
     policy_version: str
     source_url: str
     traces: list[RuleTrace]
     reason_codes: list[str]
     accent: str
     tags: list[str]
+    intelligence_snapshot: RecommendationIntelligence | None = Field(
+        default=None,
+        exclude=True,
+    )
 
     @computed_field
     @property
@@ -212,6 +221,9 @@ class CandidateResult(BaseModel):
         가중치는 화면과 문서에서 확인할 수 있도록 고정한다. 이 점수는 발급 이동을
         보류하거나 적합도를 설명할 수 있지만 정책 엔진이 만든 금액에는 관여하지 않는다.
         """
+
+        if self.intelligence_snapshot is not None:
+            return self.intelligence_snapshot
 
         annual_value_score = min(100, self.annual_net_benefit_krw * 100 // 60_000)
         transaction_fit_score = min(100, self.expected_benefit_krw * 100 // 2_000)
@@ -228,12 +240,52 @@ class CandidateResult(BaseModel):
         else:
             headroom_score = 85 if self.expected_benefit_krw > 0 else 0
         confidence_score = max(0, min(100, self.confidence))
-        score = round(
-            annual_value_score * 0.35
-            + transaction_fit_score * 0.30
-            + headroom_score * 0.20
-            + confidence_score * 0.15
+        signal_specs = [
+            (
+                "ANNUAL_CUSTOMER_VALUE",
+                "1년 혜택",
+                annual_value_score,
+                35,
+                f"연회비를 뺀 예상 혜택 {self.annual_net_benefit_krw:,}원",
+                "연간 순혜택 60,000원 이상을 100점으로 환산",
+            ),
+            (
+                "TRANSACTION_FIT",
+                "이번 결제 혜택",
+                transaction_fit_score,
+                30,
+                f"이번 결제에서 받을 수 있는 혜택 {self.expected_benefit_krw:,}원",
+                "건별 혜택 2,000원 이상을 100점으로 환산",
+            ),
+            (
+                "BENEFIT_HEADROOM",
+                "남은 혜택 여유",
+                headroom_score,
+                20,
+                f"적용 혜택의 한도 잔여 비율 {headroom_score}%",
+                "적용된 규칙별 월 한도 잔여 비율의 평균",
+            ),
+            (
+                "CALCULATION_CONFIDENCE",
+                "계산 근거 확인",
+                confidence_score,
+                15,
+                self.confidence_evidence,
+                "정책 출처·거래·실적·한도·실제 수혜액 확인 비율",
+            ),
+        ]
+        weighted_raw = [signal_score * weight for _, _, signal_score, weight, _, _ in signal_specs]
+        score = (sum(weighted_raw) + 50) // 100
+        weighted_points = [value // 100 for value in weighted_raw]
+        # 신호별 정수 기여점수의 합이 최종 점수와 정확히 일치하도록 소수점 잔여가
+        # 큰 신호부터 1점씩 배분한다. 동률이면 선언 순서를 유지해 결과가 재현된다.
+        remainder_order = sorted(
+            range(len(weighted_raw)),
+            key=lambda index: (weighted_raw[index] % 100, -index),
+            reverse=True,
         )
+        for index in remainder_order[: score - sum(weighted_points)]:
+            weighted_points[index] += 1
         if score >= 85:
             grade = "아주 잘 맞아요"
         elif score >= 70:
@@ -261,33 +313,22 @@ class CandidateResult(BaseModel):
             summary=summary,
             signals=[
                 RecommendationSignal(
-                    code="ANNUAL_CUSTOMER_VALUE",
-                    label="1년 혜택",
-                    score=annual_value_score,
-                    weight=35,
-                    evidence=f"연회비를 뺀 예상 혜택 {self.annual_net_benefit_krw:,}원",
-                ),
-                RecommendationSignal(
-                    code="TRANSACTION_FIT",
-                    label="이번 결제 혜택",
-                    score=transaction_fit_score,
-                    weight=30,
-                    evidence=f"이번 결제에서 받을 수 있는 혜택 {self.expected_benefit_krw:,}원",
-                ),
-                RecommendationSignal(
-                    code="BENEFIT_HEADROOM",
-                    label="남은 혜택 여유",
-                    score=headroom_score,
-                    weight=20,
-                    evidence="이번 달에 더 받을 수 있는 혜택을 확인했어요.",
-                ),
-                RecommendationSignal(
-                    code="CALCULATION_CONFIDENCE",
-                    label="혜택 정보 확인",
-                    score=confidence_score,
-                    weight=15,
-                    evidence="카드에 안내된 혜택과 지난 결제를 함께 살펴봤어요.",
-                ),
+                    code=code,
+                    label=label,
+                    score=signal_score,
+                    weight=weight,
+                    weighted_points=weighted_points[index],
+                    evidence=evidence,
+                    normalization=normalization,
+                )
+                for index, (
+                    code,
+                    label,
+                    signal_score,
+                    weight,
+                    evidence,
+                    normalization,
+                ) in enumerate(signal_specs)
             ],
         )
 

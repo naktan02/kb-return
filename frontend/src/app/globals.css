@@ -3715,9 +3715,36 @@ a {
 }
 
 .aiSignalList small {
+  display: block;
   color: #817b6a;
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.45;
+}
+
+.aiSignalList .signalNormalization {
+  margin-top: 3px;
+  color: #9a9481;
+  font-weight: 600;
+}
+
+.aiModelStamp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(96, 81, 41, 0.12);
+  gap: 12px;
+  color: #847d69;
+  font-size: 12px;
+}
+
+.aiModelStamp strong {
+  overflow-wrap: anywhere;
+  color: #5d5745;
+  font-size: 12px;
+  text-align: right;
 }
 
 .calculationProof {

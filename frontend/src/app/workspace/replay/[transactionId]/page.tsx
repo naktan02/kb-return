@@ -145,11 +145,13 @@ export default function ReplayPage() {
             </div>
             <p>{data.candidates[0].intelligence.summary}</p>
             <div className="aiSignalList">
-              {data.candidates[0].intelligence.signals.slice(0, 3).map((signal) => (
+              {data.candidates[0].intelligence.signals.map((signal, index) => (
                 <div key={signal.code}>
                   <span>
                     <strong>{signal.label}</strong>
-                    <em>{signal.score}점</em>
+                    <em>
+                      비중 {signal.weight}% · +{signal.weighted_points}점
+                    </em>
                   </span>
                   <i>
                     <motion.b
@@ -157,14 +159,21 @@ export default function ReplayPage() {
                       animate={{ scaleX: signal.score / 100 }}
                       transition={{
                         duration: 0.72,
-                        delay: 0.18,
+                        delay: 0.12 + index * 0.1,
                         ease: [0.16, 1, 0.3, 1],
                       }}
                     />
                   </i>
                   <small>{signal.evidence}</small>
+                  <small className="signalNormalization">
+                    {signal.score}점 기준 · {signal.normalization}
+                  </small>
                 </div>
               ))}
+            </div>
+            <div className="aiModelStamp">
+              <span>설명 가능한 추천</span>
+              <strong>{data.candidates[0].intelligence.algorithm_version}</strong>
             </div>
           </section>
 
@@ -268,6 +277,14 @@ export default function ReplayPage() {
                 <div>
                   <dt>원 결제수단</dt>
                   <dd>{data.transaction.origin_card.display_name}</dd>
+                </div>
+                <div>
+                  <dt>추천 설명 기준</dt>
+                  <dd>{data.candidates[0].intelligence.algorithm_version}</dd>
+                </div>
+                <div>
+                  <dt>추천 점수 구성</dt>
+                  <dd>{data.candidates[0].intelligence.score_formula}</dd>
                 </div>
               </dl>
               <p className="auditScopeNote">

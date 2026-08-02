@@ -133,7 +133,9 @@ export type RecommendationSignal = {
   label: string;
   score: number;
   weight: number;
+  weighted_points: number;
   evidence: string;
+  normalization: string;
 };
 
 export type RecommendationIntelligence = {
@@ -143,6 +145,8 @@ export type RecommendationIntelligence = {
   summary: string;
   signals: RecommendationSignal[];
   algorithm_version: string;
+  score_formula: string;
+  application_rule: string;
 };
 
 export type Candidate = {

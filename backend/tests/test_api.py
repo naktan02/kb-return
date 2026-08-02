@@ -10,7 +10,10 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from sqlalchemy import select
 
+from app.infrastructure.db import SessionLocal
+from app.infrastructure.models import AuditEvent
 from app.main import app
 
 
@@ -44,6 +47,12 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
     assert all("cap_before_krw" in trace for trace in detail.json()["candidates"][0]["traces"])
     assert detail.json()["transaction"]["origin_card"]["product_name"]
     assert detail.json()["transaction"]["origin_card"]["benefits_inferred"] is False
+    intelligence = detail.json()["candidates"][0]["intelligence"]
+    assert intelligence["algorithm_version"] == "benefit-fit-2026.08.02.2"
+    assert len(intelligence["signals"]) == 4
+    assert (
+        sum(item["weighted_points"] for item in intelligence["signals"]) == (intelligence["score"])
+    )
 
     selected_month = replay_list.json()["selected_month"]
     report = await client.get(
@@ -284,6 +293,20 @@ async def test_coach_api_calculates_card_benefits_and_refuses_unrelated_prompts(
     assert injection.status_code == 200
     assert injection.json()["in_scope"] is False
     assert injection.json()["refusal_code"] == "PROMPT_INJECTION"
+
+    async with SessionLocal() as session:
+        audit_rows = (
+            await session.scalars(
+                select(AuditEvent).where(
+                    AuditEvent.actor_id == demo.json()["user"]["id"],
+                    AuditEvent.action == "COACH_INTENT_INTERPRETED",
+                )
+            )
+        ).all()
+    assert len(audit_rows) == 4
+    assert all(len(row.details["prompt_sha256"]) == 64 for row in audit_rows)
+    assert all("prompt" not in row.details for row in audit_rows)
+    assert all(row.details["prompt_version"] for row in audit_rows)
 
 
 @pytest.mark.asyncio

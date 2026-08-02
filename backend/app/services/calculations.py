@@ -22,6 +22,7 @@ from app.domain.types import (
     CandidateResult,
     EventType,
     PaymentEventIn,
+    RecommendationIntelligence,
     RuleTrace,
     TransactionContext,
 )
@@ -36,6 +37,18 @@ from app.infrastructure.models import (
 )
 
 KOREA_TIMEZONE = ZoneInfo("Asia/Seoul")
+
+
+def _restore_intelligence_snapshot(
+    payload: dict | None,
+) -> RecommendationIntelligence | None:
+    """저장된 XAI 근거가 있는 계산만 당시 스냅샷으로 복원한다.
+
+    마이그레이션 이전의 계산은 빈 객체이므로 기존 결정론적 계산으로 안전하게
+    대체한다. 새 계산은 이 경로에서 재산출하지 않아 알고리즘 변경의 영향을 받지 않는다.
+    """
+
+    return RecommendationIntelligence.model_validate(payload) if payload else None
 
 
 def month_window(occurred_at: datetime) -> tuple[datetime, datetime]:
@@ -245,6 +258,7 @@ async def ingest_and_calculate(
                 annual_net_benefit_krw=row.annual_net_benefit_krw,
                 annual_fee_krw=catalog.by_code[row.card_code].annual_fee_krw,
                 confidence=row.confidence,
+                intelligence_snapshot=_restore_intelligence_snapshot(row.intelligence_snapshot),
                 policy_version=catalog.by_code[row.card_code].policy_version,
                 source_url=catalog.by_code[row.card_code].source_url,
                 traces=row.traces,
@@ -439,6 +453,7 @@ async def ingest_and_calculate(
                 confidence=candidate.confidence,
                 traces=[trace.model_dump(mode="json") for trace in candidate.traces],
                 reason_codes=candidate.reason_codes,
+                intelligence_snapshot=candidate.intelligence.model_dump(mode="json"),
             )
         )
 
@@ -553,6 +568,7 @@ async def get_replay_detail(
             annual_net_benefit_krw=entry.annual_net_benefit_krw,
             annual_fee_krw=catalog.by_code[entry.card_code].annual_fee_krw,
             confidence=entry.confidence,
+            intelligence_snapshot=_restore_intelligence_snapshot(entry.intelligence_snapshot),
             policy_version=catalog.by_code[entry.card_code].policy_version,
             source_url=catalog.by_code[entry.card_code].source_url,
             traces=entry.traces,

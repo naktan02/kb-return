@@ -251,6 +251,9 @@ class BenefitCalculationEntry(Base):
     confidence: Mapped[int] = mapped_column(Integer)
     traces: Mapped[list] = mapped_column(JSON)
     reason_codes: Mapped[list] = mapped_column(JSON)
+    # 추천 설명을 조회 때 다시 계산하지 않고 계산 시점 그대로 보존한다. 알고리즘이
+    # 바뀐 뒤에도 당시 점수, 가중치, 기여도와 근거 문장을 동일하게 재현할 수 있다.
+    intelligence_snapshot: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

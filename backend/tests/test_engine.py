@@ -139,6 +139,47 @@ def test_annual_projection_is_capped_and_application_gate_requires_long_term_val
     assert result.intelligence.score >= 70
     assert result.intelligence.ready_for_application is True
     assert sum(signal.weight for signal in result.intelligence.signals) == 100
+    assert len(result.intelligence.signals) == 4
+    assert sum(signal.weighted_points for signal in result.intelligence.signals) == (
+        result.intelligence.score
+    )
+    assert all(signal.normalization for signal in result.intelligence.signals)
+
+
+def test_calculation_confidence_measures_available_evidence() -> None:
+    engine = BenefitEngine(get_catalog())
+    card = get_catalog().by_code["KB-NORI2-KBPAY"]
+
+    complete = engine.evaluate_card(card, cafe_transaction(actual_reward_krw=0))
+    missing_reward = engine.evaluate_card(
+        card,
+        cafe_transaction(actual_reward_krw=None),
+    )
+
+    assert complete.confidence == 100
+    assert "실제 받은 혜택" in complete.confidence_evidence
+    assert "미확인" not in complete.confidence_evidence
+    assert missing_reward.confidence == 80
+    assert "미확인: 실제 받은 혜택" in missing_reward.confidence_evidence
+
+
+def test_persisted_intelligence_snapshot_does_not_drift() -> None:
+    result = BenefitEngine(get_catalog()).evaluate_card(
+        get_catalog().by_code["KB-NORI2-KBPAY"],
+        cafe_transaction(),
+    )
+    snapshot = result.intelligence
+    restored = result.model_copy(
+        update={
+            "annual_net_benefit_krw": 0,
+            "expected_benefit_krw": 0,
+            "confidence": 0,
+            "intelligence_snapshot": snapshot,
+        }
+    )
+
+    assert restored.intelligence == snapshot
+    assert restored.intelligence.algorithm_version == "benefit-fit-2026.08.02.2"
 
 
 def test_explainable_score_never_changes_the_calculated_amount() -> None:

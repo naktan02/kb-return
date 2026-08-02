@@ -57,6 +57,50 @@ class BenefitEngine:
         self.catalog = catalog
 
     @staticmethod
+    def _calculation_confidence(
+        card: CardPolicy,
+        tx: TransactionContext,
+    ) -> tuple[int, str]:
+        """계산에 사용한 근거의 완결성을 점수와 문장으로 함께 반환한다.
+
+        이 값은 AI 모델의 확률이 아니다. 정책 출처, 거래 식별정보, 실제 수혜액,
+        전월 실적, 월 한도 사용액을 계산 시점에 확인했는지를 고정 가중치로 평가한다.
+        누락된 근거는 점수에서 제외하므로 화면에서도 같은 이유를 재현할 수 있다.
+        """
+
+        checks = (
+            (
+                30,
+                bool(
+                    card.policy_version
+                    and card.source_url.startswith("https://")
+                    and len(card.source_sha256) == 64
+                ),
+                "정책 출처",
+            ),
+            (
+                25,
+                bool(
+                    tx.merchant_name
+                    and tx.merchant_category
+                    and tx.amount_krw >= 0
+                    and tx.payment_method
+                ),
+                "거래 정보",
+            ),
+            (20, tx.actual_reward_krw is not None, "실제 받은 혜택"),
+            (15, tx.previous_month_spend_krw >= 0, "전월 실적"),
+            (10, tx.cap_used_by_rule is not None, "월 한도 사용액"),
+        )
+        confirmed = [label for weight, passed, label in checks if passed]
+        missing = [label for weight, passed, label in checks if not passed]
+        score = sum(weight for weight, passed, label in checks if passed)
+        evidence = f"확인: {', '.join(confirmed)}"
+        if missing:
+            evidence += f" · 미확인: {', '.join(missing)}"
+        return score, evidence
+
+    @staticmethod
     def _matches(rule: BenefitRule, tx: TransactionContext) -> tuple[bool, str]:
         """금액을 계산하기 전에 정책 조건을 빠른 실패 순서로 판정한다.
 
@@ -117,9 +161,9 @@ class BenefitEngine:
 
         # rate_bps는 1% = 100으로 저장한다. Decimal로 곱한 뒤 원 단위에서
         # 내림하여 실행 환경에 따른 반올림 차이를 없앤다.
-        variable = (
-            Decimal(tx.amount_krw) * Decimal(rule.rate_bps) / Decimal(10_000)
-        ).quantize(Decimal("1"), rounding=ROUND_DOWN)
+        variable = (Decimal(tx.amount_krw) * Decimal(rule.rate_bps) / Decimal(10_000)).quantize(
+            Decimal("1"), rounding=ROUND_DOWN
+        )
         raw_benefit = int(variable) + rule.fixed_krw
         applied = min(raw_benefit, cap_before) if rule.monthly_cap_krw else raw_benefit
         return Evaluation(
@@ -203,6 +247,7 @@ class BenefitEngine:
             0,
             projected_monthly_benefit * 12 - card.annual_fee_krw,
         )
+        confidence, confidence_evidence = self._calculation_confidence(card, tx)
 
         reason_codes: list[str] = []
         if expected:
@@ -227,7 +272,8 @@ class BenefitEngine:
             missed_benefit_krw=missed,
             annual_net_benefit_krw=annual_net,
             annual_fee_krw=card.annual_fee_krw,
-            confidence=98 if expected else 74,
+            confidence=confidence,
+            confidence_evidence=confidence_evidence,
             policy_version=card.policy_version,
             source_url=card.source_url,
             traces=traces,

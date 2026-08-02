@@ -59,3 +59,10 @@ def test_constraint_types_are_explicit() -> None:
         and item.name == "ck_calculation_run_number_positive"
         for item in run_constraints
     )
+
+
+def test_calculation_entry_requires_an_xai_snapshot_container() -> None:
+    snapshot = BenefitCalculationEntry.__table__.c.intelligence_snapshot
+
+    assert snapshot.nullable is False
+    assert snapshot.default is not None
