@@ -255,7 +255,7 @@ export function MerchantMap({
             ? "내 위치"
             : locationKind === "map"
               ? "이곳에서 찾기"
-              : "KB 본점"}
+              : "KB국민은행"}
         </span>
       </div>
       {mapError && (
