@@ -161,9 +161,17 @@ export default function CoachPage() {
               </motion.div>
             </div>
 
-            <div className="promptChips">
+            <motion.div
+              className="promptChips"
+              initial="hidden"
+              animate="visible"
+              variants={{
+                hidden: {},
+                visible: { transition: { staggerChildren: 0.055, delayChildren: 0.12 } },
+              }}
+            >
               {promptExamples.map((example) => (
-                <button
+                <motion.button
                   type="button"
                   key={example.prompt}
                   aria-label={example.prompt}
@@ -174,11 +182,17 @@ export default function CoachPage() {
                     setError(null);
                   }}
                   disabled={loading}
+                  variants={{
+                    hidden: { opacity: 0, x: 12 },
+                    visible: { opacity: 1, x: 0 },
+                  }}
+                  transition={{ duration: 0.28, ease: "easeOut" }}
+                  whileTap={{ scale: 0.985 }}
                 >
                   {example.label}
-                </button>
+                </motion.button>
               ))}
-            </div>
+            </motion.div>
 
             <div className="coachResponseViewport" aria-live="polite">
               <AnimatePresence>

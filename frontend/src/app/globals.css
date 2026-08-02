@@ -5527,7 +5527,7 @@ a {
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
   margin: 0 calc(-1 * var(--app-gutter));
-  padding: 0 var(--app-gutter) 12px;
+  padding: 0 var(--app-gutter) 10px;
   overflow: hidden;
   color: var(--kb-charcoal);
   background: var(--kb-white);
@@ -5558,33 +5558,34 @@ a {
 .coachIntro {
   position: relative;
   display: block;
-  min-height: 148px;
-  padding: 12px 2px 6px;
+  min-height: 0;
+  padding: 14px 3px 17px;
 }
 
 .coachIntroCopy {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 55px minmax(0, 1fr);
   width: 100%;
-  align-items: end;
+  align-items: center;
 }
 
 .coachIntroCopy > span {
   grid-column: 2;
   color: #9a6800;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 900;
-  letter-spacing: 0.07em;
+  line-height: 1.25;
+  letter-spacing: 0.055em;
 }
 
 .coachIntroCopy h1 {
   grid-column: 1 / -1;
   max-width: none;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   color: var(--kb-charcoal);
-  font-size: clamp(18px, 4.65vw, 20px);
+  font-size: clamp(20px, 4.7vw, 22px);
   font-weight: 900;
-  line-height: 1.2;
+  line-height: 1.18;
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
@@ -5592,67 +5593,77 @@ a {
 .coachIntroCopy p {
   grid-column: 1 / -1;
   max-width: none;
-  margin: 7px 0 0;
+  margin: 8px 0 0;
   color: var(--kb-gray);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .coachAvatar {
   position: absolute;
-  top: 4px;
-  left: 4px;
+  top: 7px;
+  left: 3px;
   display: grid;
-  width: 48px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   place-items: center;
 }
 
 .coachAvatar .starCoach {
-  width: 42px;
+  width: 40px;
   filter: drop-shadow(0 6px 7px rgb(63 52 26 / 14%));
 }
 
 .promptChips {
   display: flex;
   margin: 0 calc(-1 * var(--app-gutter));
-  padding: 0 var(--app-gutter) 6px;
-  gap: 7px;
+  padding: 0 var(--app-gutter) 12px;
+  gap: 8px;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--app-gutter);
+  scroll-snap-type: inline proximity;
   scrollbar-width: none;
 }
 
 .promptChips button {
   min-width: max-content;
   min-height: var(--tap-target);
-  padding: 0 13px;
+  padding: 0 14px;
+  scroll-snap-align: start;
   border: 1px solid var(--kb-line);
   border-radius: 999px;
   color: var(--kb-gray);
   background: var(--kb-white);
-  font-size: 13px;
-  backdrop-filter: blur(12px);
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.35;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .promptChips button:hover,
 .promptChips button:focus-visible,
 .promptChips button[aria-pressed="true"] {
-  border-color: rgb(255 188 0 / 72%);
+  border-color: rgb(255 188 0 / 82%);
   color: var(--kb-charcoal);
   background: var(--kb-yellow-pale);
+  box-shadow: 0 5px 14px rgb(154 104 0 / 8%);
 }
 
 .coachComposer {
   position: relative;
-  margin-top: 6px;
-  padding: 10px 12px 9px;
+  margin-top: 8px;
+  padding: 12px 12px 10px;
   overflow: hidden;
   border: 1px solid #d9d6ce;
-  border-radius: 22px;
+  border-radius: 21px;
   background: var(--kb-white);
   box-shadow:
-    0 14px 34px rgb(48 43 31 / 10%),
+    0 12px 30px rgb(48 43 31 / 9%),
     0 1px 0 rgb(255 255 255 / 90%) inset;
   transition:
     border-color 0.25s ease,
@@ -5663,7 +5674,7 @@ a {
 .coachAiDeck.isThinking .coachComposer {
   border-color: #d69d00;
   box-shadow:
-    0 15px 36px rgb(48 43 31 / 12%),
+    0 14px 32px rgb(48 43 31 / 11%),
     0 0 0 3px rgb(255 188 0 / 12%);
 }
 
@@ -5675,9 +5686,9 @@ a {
 
 .coachComposer textarea {
   width: 100%;
-  min-height: 52px;
-  max-height: 78px;
-  padding: 2px 2px 6px;
+  min-height: 50px;
+  max-height: 88px;
+  padding: 1px 3px 7px;
   resize: none;
   border: 0;
   outline: 0;
@@ -5686,7 +5697,7 @@ a {
   caret-color: var(--kb-yellow);
   font-size: 16px;
   font-weight: 650;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .coachComposer textarea::placeholder {
@@ -5700,14 +5711,14 @@ a {
 .coachComposerActions button {
   display: inline-flex;
   min-height: var(--tap-target);
-  padding: 0 16px;
+  padding: 0 17px;
   align-items: center;
   gap: 7px;
   border: 0;
   border-radius: 999px;
   color: var(--kb-dark);
   background: var(--kb-yellow);
-  box-shadow: 0 8px 22px rgb(255 188 0 / 18%);
+  box-shadow: 0 7px 18px rgb(255 188 0 / 17%);
   font-size: 14px;
   font-weight: 900;
 }
@@ -5733,8 +5744,10 @@ a {
 
 .coachResponseViewport {
   min-height: 0;
+  padding: 0 2px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: 12px;
   scrollbar-width: thin;
   scrollbar-color: rgb(255 188 0 / 32%) transparent;
 }
@@ -6071,6 +6084,52 @@ a {
   color: #775100;
   font-size: 13px;
   font-weight: 850;
+}
+
+@media (max-width: 430px) {
+  .coachAiDeck {
+    padding-right: 16px;
+    padding-bottom: 8px;
+    padding-left: 16px;
+  }
+
+  .coachIntro {
+    padding-top: 12px;
+    padding-bottom: 15px;
+  }
+
+  .coachIntroCopy {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .coachIntroCopy h1 {
+    font-size: 20px;
+  }
+
+  .coachAvatar {
+    top: 6px;
+    left: 1px;
+  }
+
+  .promptChips {
+    margin-right: -16px;
+    margin-left: -16px;
+    padding-right: 16px;
+    padding-bottom: 10px;
+    padding-left: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .promptChips button {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .coachComposer {
+    margin-top: 7px;
+    padding: 11px 11px 9px;
+    border-radius: 20px;
+  }
 }
 
 /* 월간 리포트 세부 선택자 */
