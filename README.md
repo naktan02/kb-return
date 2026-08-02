@@ -1,8 +1,8 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero.svg" />
-    <img src="docs/assets/readme-hero.svg" width="100%" alt="KB Re:Turn — 놓친 혜택을 확인하고 다음 결제부터 더 챙겨요." />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero.png" />
+    <img src="docs/assets/readme-hero.png" width="100%" alt="KB Re:Turn — 놓친 혜택을 확인하고 다음 결제부터 더 챙겨요." />
   </picture>
 </p>
 
@@ -53,8 +53,8 @@
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-01-dark.svg">
-  <img src="./docs/assets/readme-part-01.svg" width="100%" alt="PART 01 제품과 고객 가치 — 문제 정의, 핵심 기능, 기대 효과">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-01-dark.png">
+  <img src="./docs/assets/readme-part-01.png" width="100%" alt="PART 01 제품과 고객 가치 — 문제 정의, 핵심 기능, 기대 효과">
 </picture>
 
 ## 1. 한눈에 이해하기
@@ -147,8 +147,8 @@
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-02-dark.svg">
-  <img src="./docs/assets/readme-part-02.svg" width="100%" alt="PART 02 AI 추천과 판단 구조 — 추천 알고리즘, 공개통계, 생성형 AI">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-02-dark.png">
+  <img src="./docs/assets/readme-part-02.png" width="100%" alt="PART 02 AI 추천과 판단 구조 — 추천 알고리즘, 공개통계, 생성형 AI">
 </picture>
 
 ## 4. AI가 하는 일
@@ -295,8 +295,8 @@ KB Re:Turn은 금융 서비스가 요구하는 **데이터 무결성**과 고객
 ---
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-03-dark.svg">
-  <img src="./docs/assets/readme-part-03.svg" width="100%" alt="PART 03 시스템 설계와 처리 흐름 — 데이터 모델과 처리 상태">
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/assets/readme-part-03-dark.png">
+  <img src="./docs/assets/readme-part-03.png" width="100%" alt="PART 03 시스템 설계와 처리 흐름 — 데이터 모델과 처리 상태">
 </picture>
 
 ## 7. 시스템 설계와 핵심 흐름
