@@ -4779,14 +4779,16 @@ a {
  * 관계없이 핵심 정보를 읽을 수 있게 한다.
  */
 .mapPage {
-  position: relative;
-  height: 100%;
+  position: absolute;
+  inset: 0;
+  height: auto;
   min-height: 0;
   overflow: hidden;
   background: #e6e2d7;
 }
 
 .appMain:has(.mapPage) {
+  position: relative;
   height: calc(100svh - 136px - var(--safe-bottom));
   min-height: 0;
   overflow: hidden;
