@@ -68,6 +68,24 @@ describe("search catalog", () => {
     expect(findCardCandidates(cards, "cgv").map((card) => card.code)).toContain("movie");
   });
 
+  it("connects a merchant branch name to cards indexed only by industry", () => {
+    const industryOnlyCard: CardSummary = {
+      ...common,
+      code: "cafe-industry",
+      name: "생활 할인 카드",
+      card_type: "CREDIT",
+      description: "일상 영역 할인",
+      tags: ["생활"],
+      search_terms: ["cafe"],
+    };
+
+    expect(
+      findCardCandidates([industryOnlyCard], "스타벅스 강남R점").map(
+        (card) => card.code,
+      ),
+    ).toEqual(["cafe-industry"]);
+  });
+
   it("builds related searches without repeating the current query", () => {
     expect(relatedSearchTerms(cards, "커피")).toContain("KB Pay");
     expect(relatedSearchTerms(cards, "커피")).not.toContain("커피");

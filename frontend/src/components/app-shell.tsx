@@ -106,6 +106,8 @@ export function AppShell({
   const [searchCards, setSearchCards] = useState<CardSummary[]>([]);
   const [searchCardsLoading, setSearchCardsLoading] = useState(false);
   const [searchCardsLoaded, setSearchCardsLoaded] = useState(false);
+  const [searchCardsError, setSearchCardsError] = useState(false);
+  const [searchReloadToken, setSearchReloadToken] = useState(0);
   const [recentSearches, setRecentSearches] = useState(
     DEFAULT_RECENT_SEARCHES,
   );
@@ -187,12 +189,18 @@ export function AppShell({
     endpoints
       .cards()
       .then((response) => {
-        if (active) setSearchCards(response.items);
+        if (active) {
+          setSearchCards(response.items);
+          setSearchCardsError(false);
+        }
       })
       .catch(() => {
         // 검색 화면 자체는 메뉴 바로가기와 추천 검색어로 계속 사용할 수 있다.
         // 상품 목록만 조용히 비워 네트워크 오류가 전체 탐색을 막지 않게 한다.
-        if (active) setSearchCards([]);
+        if (active) {
+          setSearchCards([]);
+          setSearchCardsError(true);
+        }
       })
       .finally(() => {
         if (active) {
@@ -204,7 +212,7 @@ export function AppShell({
     return () => {
       active = false;
     };
-  }, [searchCardsLoaded, searchOpen]);
+  }, [searchCardsLoaded, searchOpen, searchReloadToken]);
 
   const normalizedSearchQuery = normalizeSearchTerm(searchQuery);
   const cardCandidates = findCardCandidates(
@@ -225,6 +233,17 @@ export function AppShell({
   const closeSearch = () => {
     setSearchOpen(false);
     setSearchQuery("");
+  };
+
+  const retrySearchCards = () => {
+    setSearchCardsError(false);
+    setSearchCardsLoaded(false);
+    setSearchReloadToken((current) => current + 1);
+  };
+
+  const chooseSearchTerm = (term: string) => {
+    setSearchQuery(term);
+    if (searchCardsError) retrySearchCards();
   };
 
   const moveFromSearch = (href: string) => {
@@ -321,7 +340,10 @@ export function AppShell({
             <button
               className="headerIconButton"
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                if (searchCardsError) retrySearchCards();
+                setSearchOpen(true);
+              }}
               aria-label="카드 검색"
             >
               <Search size={19} aria-hidden="true" />
@@ -411,7 +433,7 @@ export function AppShell({
                     <button
                       type="button"
                       key={term}
-                      onClick={() => setSearchQuery(term)}
+                      onClick={() => chooseSearchTerm(term)}
                     >
                       {term}
                     </button>
@@ -438,7 +460,7 @@ export function AppShell({
                           <button
                             type="button"
                             key={term}
-                            onClick={() => setSearchQuery(term)}
+                            onClick={() => chooseSearchTerm(term)}
                           >
                             <Clock3 size={16} />
                             <span>{term}</span>

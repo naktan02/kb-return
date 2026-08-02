@@ -182,7 +182,7 @@ export default function NavigatorPage() {
                     imageUrl={card.image_url}
                     size="small"
                   />
-                  <div>
+                  <div className="navigatorCardIdentity">
                     <span>보유 카드</span>
                     <h2>{card.card_name}</h2>
                   </div>
