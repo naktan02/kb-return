@@ -172,8 +172,10 @@ export default function ReplayPage() {
               ))}
             </div>
             <div className="aiModelStamp">
-              <span>설명 가능한 추천</span>
-              <strong>{data.candidates[0].intelligence.algorithm_version}</strong>
+              <span>추천 근거 4가지</span>
+              <strong>
+                기여점수 합계 {data.candidates[0].intelligence.score}점
+              </strong>
             </div>
           </section>
 
@@ -256,6 +258,7 @@ export default function ReplayPage() {
             type="button"
             onClick={() => setShowAudit((value) => !value)}
             aria-expanded={showAudit}
+            aria-label="혜택 조건 자세히 보기"
           >
             <span>
               <Fingerprint size={18} />
