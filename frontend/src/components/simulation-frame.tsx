@@ -13,9 +13,25 @@ let deviceFrameHasEntered = false;
  */
 export function SimulationFrame({ children }: { children: React.ReactNode }) {
   const [showEntrance] = useState(() => !deviceFrameHasEntered);
+  const [deviceTime, setDeviceTime] = useState("--:--");
 
   useEffect(() => {
     deviceFrameHasEntered = true;
+  }, []);
+
+  useEffect(() => {
+    // 시연 기기의 시각은 접속한 브라우저의 현재 시각을 사용한다. 분이 바뀐 뒤
+    // 오래된 값이 남지 않도록 짧은 주기로 확인하되 초 단위 렌더링은 만들지 않는다.
+    const updateDeviceTime = () => {
+      const now = new Date();
+      setDeviceTime(
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+      );
+    };
+
+    updateDeviceTime();
+    const timer = window.setInterval(updateDeviceTime, 15_000);
+    return () => window.clearInterval(timer);
   }, []);
 
   return (
@@ -26,7 +42,9 @@ export function SimulationFrame({ children }: { children: React.ReactNode }) {
       >
         <div className="simulationScreen">
           <div className="simulationStatusBar" aria-hidden="true">
-            <time>9:41</time>
+            <time dateTime={deviceTime === "--:--" ? undefined : deviceTime}>
+              {deviceTime}
+            </time>
             <span>KB Re:Turn</span>
             <span className="simulationStatusIcons">
               <Signal size={13} strokeWidth={2.2} />
