@@ -204,7 +204,7 @@ KB Re:Turn은 금융의 핵심인 **무결성**을 지키기 위해 모든 판�
 | **Data·State** | PostgreSQL 16, SQLAlchemy 2, Alembic | 거래·정책의 ACID 보존과 스키마 이력 관리 |
 | **AI·Integration** | NVIDIA NIM, HTTPX, KOMSCO Open API | 구조화된 LLM 호출과 공공 데이터 연계 |
 | **Event·Runtime** | Transactional Outbox, Docker Compose, Nginx | 후속 작업 재처리와 서비스 계층 분리 |
-| **Quality** | Pytest, Vitest, Playwright, Zod | 금융 규칙·API 계약·UI 흐름 자동 검증 |
+| **Quality** | Pytest, Vitest, Ruff, TypeScript | 금융 규칙·API 계약·정적 타입 자동 검증 |
 
 ### 6.2 디렉터리 구조
 
@@ -223,7 +223,7 @@ KB Re:Turn은 금융의 핵심인 **무결성**을 지키기 위해 모든 판�
 │  │  ├─ app/, components/    # App Router 화면·공통 UI
 │  │  └─ hooks/, lib/         # API 훅·클라이언트 유틸리티
 │  └─ public/                 # KB·스타프렌즈 웹 자산과 카드 이미지 폴백
-└─ docs/                      # ADR과 README 이미지 자산
+└─ docs/                      # README 이미지 자산
 ```
 
 ---
@@ -505,7 +505,6 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 | React | 사용자 화면 렌더링 | MIT | [facebook/react](https://github.com/facebook/react) |
 | Motion | 화면 전환과 데이터 애니메이션 | MIT | [motiondivision/motion](https://github.com/motiondivision/motion) |
 | Lucide | 벡터 기반 UI 아이콘 | ISC | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) |
-| Zod | 프론트엔드 데이터 스키마 검증 | MIT | [colinhacks/zod](https://github.com/colinhacks/zod) |
 | Tailwind CSS | 디자인 토큰과 스타일 빌드 | MIT | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) |
 | FastAPI | 비동기 API 프레임워크 | MIT | [fastapi/fastapi](https://github.com/fastapi/fastapi) |
 | Pydantic | 요청·응답 데이터 모델 검증 | MIT | [pydantic/pydantic](https://github.com/pydantic/pydantic) |
@@ -516,7 +515,6 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
 | PostgreSQL | 트랜잭션 기반 관계형 데이터베이스 | PostgreSQL License | [postgres/postgres](https://github.com/postgres/postgres) |
 | PostGIS | 위치 기반 공간 데이터 확장 | GPL-2.0-or-later | [postgis/postgis](https://github.com/postgis/postgis) |
 | Redis 7.4 | 배포 구성의 인메모리 데이터 저장소 | RSALv2 또는 SSPLv1 | [Redis 라이선스 안내](https://redis.io/legal/licenses/) |
-| Playwright | 브라우저 기반 E2E 검증 | Apache-2.0 | [microsoft/playwright](https://github.com/microsoft/playwright) |
 | Vitest · Pytest | 프론트엔드·백엔드 단위 테스트 | MIT | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) · [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
 | Ruff | Python 정적 분석과 코드 품질 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
 

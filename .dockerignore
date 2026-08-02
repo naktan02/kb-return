@@ -1,6 +1,7 @@
 .git
 .github
 .asset-preview
+.deploy
 **/.next
 **/node_modules
 **/__pycache__
@@ -12,4 +13,3 @@
 .env
 .env.*
 artifacts
-

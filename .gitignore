@@ -5,6 +5,7 @@
 
 # Local previews and generated caches
 .asset-preview/
+.deploy/
 .next/
 node_modules/
 coverage/
