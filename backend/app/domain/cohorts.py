@@ -45,7 +45,7 @@ PUBLIC_SOURCE_LEDGER = (
     {
         "id": "BOK_PAYMENT_REPORT_2025",
         "label": "한국은행 2025년도 지급결제보고서",
-        "url": "https://www.bok.or.kr/portal/bbs/P0000600/view.do?menuNo=200722&nttId=10097493",
+        "url": "https://www.bok.or.kr/portal/bbs/P0000600/view.do?menuNo=200072&nttId=10097493",
         "use": "비현금 지급수단 이용 동향 보정",
         "checked_at": "2026-07-29",
         "published_row_count": None,
