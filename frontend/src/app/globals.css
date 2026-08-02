@@ -5502,11 +5502,8 @@ a {
   margin: 0 calc(-1 * var(--app-gutter));
   padding: 0 var(--app-gutter) 12px;
   overflow: hidden;
-  color: white;
-  background:
-    radial-gradient(circle at 88% 13%, rgb(255 188 0 / 20%), transparent 26%),
-    radial-gradient(circle at 15% 82%, rgb(88 238 218 / 9%), transparent 32%),
-    linear-gradient(145deg, #262626 0%, #111 78%);
+  color: var(--kb-charcoal);
+  background: var(--kb-white);
   isolation: isolate;
 }
 
@@ -5522,6 +5519,7 @@ a {
   padding-top: 0;
   padding-bottom: 0;
   overflow: hidden;
+  background: var(--kb-white);
 }
 
 .coachStage {
@@ -5546,7 +5544,7 @@ a {
 
 .coachIntroCopy > span {
   grid-column: 2;
-  color: var(--kb-yellow);
+  color: #9a6800;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.07em;
@@ -5556,7 +5554,7 @@ a {
   grid-column: 1 / -1;
   max-width: none;
   margin: 14px 0 0;
-  color: white;
+  color: var(--kb-charcoal);
   font-size: clamp(18px, 4.65vw, 20px);
   font-weight: 900;
   line-height: 1.2;
@@ -5568,7 +5566,7 @@ a {
   grid-column: 1 / -1;
   max-width: none;
   margin: 7px 0 0;
-  color: rgb(255 255 255 / 66%);
+  color: var(--kb-gray);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -5585,7 +5583,7 @@ a {
 
 .coachAvatar .starCoach {
   width: 42px;
-  filter: drop-shadow(0 7px 8px rgb(0 0 0 / 26%));
+  filter: drop-shadow(0 6px 7px rgb(63 52 26 / 14%));
 }
 
 .promptChips {
@@ -5602,19 +5600,20 @@ a {
   min-width: max-content;
   min-height: var(--tap-target);
   padding: 0 13px;
-  border: 1px solid rgb(255 255 255 / 14%);
+  border: 1px solid var(--kb-line);
   border-radius: 999px;
-  color: rgb(255 255 255 / 72%);
-  background: rgb(255 255 255 / 5%);
+  color: var(--kb-gray);
+  background: var(--kb-white);
   font-size: 13px;
   backdrop-filter: blur(12px);
 }
 
 .promptChips button:hover,
-.promptChips button:focus-visible {
-  border-color: rgb(255 188 0 / 52%);
-  color: white;
-  background: rgb(255 188 0 / 10%);
+.promptChips button:focus-visible,
+.promptChips button[aria-pressed="true"] {
+  border-color: rgb(255 188 0 / 72%);
+  color: var(--kb-charcoal);
+  background: var(--kb-yellow-pale);
 }
 
 .coachComposer {
@@ -5622,16 +5621,12 @@ a {
   margin-top: 6px;
   padding: 10px 12px 9px;
   overflow: hidden;
-  border: 1px solid rgb(255 188 0 / 35%);
+  border: 1px solid #d9d6ce;
   border-radius: 22px;
-  background:
-    radial-gradient(circle at 95% 0%, rgb(255 188 0 / 10%), transparent 33%),
-    rgb(8 8 8 / 76%);
+  background: var(--kb-white);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 6%),
-    0 18px 38px rgb(0 0 0 / 22%),
-    0 0 0 1px rgb(112 246 224 / 4%);
-  backdrop-filter: blur(20px);
+    0 14px 34px rgb(48 43 31 / 10%),
+    0 1px 0 rgb(255 255 255 / 90%) inset;
   transition:
     border-color 0.25s ease,
     box-shadow 0.25s ease;
@@ -5639,11 +5634,10 @@ a {
 
 .coachComposer:focus-within,
 .coachAiDeck.isThinking .coachComposer {
-  border-color: rgb(255 188 0 / 76%);
+  border-color: #d69d00;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    0 18px 44px rgb(0 0 0 / 28%),
-    0 0 26px rgb(255 188 0 / 10%);
+    0 15px 36px rgb(48 43 31 / 12%),
+    0 0 0 3px rgb(255 188 0 / 12%);
 }
 
 .coachComposerActions {
@@ -5660,7 +5654,7 @@ a {
   resize: none;
   border: 0;
   outline: 0;
-  color: white;
+  color: var(--kb-charcoal);
   background: transparent;
   caret-color: var(--kb-yellow);
   font-size: 16px;
@@ -5669,7 +5663,7 @@ a {
 }
 
 .coachComposer textarea::placeholder {
-  color: rgb(255 255 255 / 38%);
+  color: var(--kb-warm-gray);
 }
 
 .coachComposer textarea:disabled {
@@ -5693,8 +5687,8 @@ a {
 
 .coachComposerActions button:disabled {
   opacity: 1;
-  color: white;
-  background: rgb(255 255 255 / 12%);
+  color: var(--kb-gray);
+  background: #eceae4;
   box-shadow: none;
 }
 
@@ -5706,8 +5700,8 @@ a {
   margin-top: 10px;
   padding: 18px 16px;
   gap: 14px;
-  border-top: 1px solid rgb(255 255 255 / 9%);
-  background: linear-gradient(90deg, rgb(112 246 224 / 4%), transparent 70%);
+  border-top: 1px solid var(--kb-line);
+  background: #fffaf0;
 }
 
 .coachResponseViewport {
@@ -5729,8 +5723,8 @@ a {
 
 .coachResponseViewport .inlineError {
   margin: 12px 0;
-  color: #ffb8ad;
-  background: rgb(164 45 34 / 20%);
+  color: #9a3027;
+  background: #fff0ed;
 }
 
 .coachNeonOrb {
@@ -5744,10 +5738,10 @@ a {
     from 0deg,
     transparent 0 18%,
     var(--kb-yellow) 32%,
-    rgb(112 246 224) 46%,
+    #8c6b13 46%,
     transparent 61% 100%
   );
-  box-shadow: 0 0 28px rgb(112 246 224 / 12%);
+  box-shadow: 0 10px 24px rgb(91 72 22 / 10%);
   animation: coachNeonSpin 1.55s linear infinite;
 }
 
@@ -5755,10 +5749,9 @@ a {
   position: absolute;
   width: 54px;
   height: 54px;
-  border: 1px solid rgb(255 255 255 / 10%);
+  border: 1px solid #e8e2d3;
   border-radius: 50%;
-  background: #171717;
-  box-shadow: inset 0 0 20px rgb(255 188 0 / 9%);
+  background: var(--kb-white);
   content: "";
 }
 
@@ -5766,7 +5759,7 @@ a {
   position: absolute;
   width: 34px;
   height: 34px;
-  border: 1px dashed rgb(112 246 224 / 55%);
+  border: 1px dashed rgb(154 104 0 / 48%);
   border-radius: 50%;
   animation: coachNeonCounterSpin 2.2s linear infinite;
 }
@@ -5777,9 +5770,7 @@ a {
   height: 8px;
   border-radius: 50%;
   background: var(--kb-yellow);
-  box-shadow:
-    0 0 8px var(--kb-yellow),
-    0 0 20px rgb(112 246 224 / 75%);
+  box-shadow: 0 0 0 5px rgb(255 188 0 / 16%);
 }
 
 .coachThinkingCopy {
@@ -5789,7 +5780,7 @@ a {
 }
 
 .coachThinkingCopy small {
-  color: rgb(112 246 224 / 74%);
+  color: #8d6000;
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.08em;
@@ -5798,7 +5789,7 @@ a {
 .coachThinkingCopy strong {
   min-height: 44px;
   margin-top: 7px;
-  color: white;
+  color: var(--kb-charcoal);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -5814,12 +5805,12 @@ a {
   height: 3px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgb(255 255 255 / 12%);
+  background: #e3e0d9;
 }
 
 .coachThinkingProgress span.active {
-  background: linear-gradient(90deg, var(--kb-yellow), rgb(112 246 224));
-  box-shadow: 0 0 8px rgb(255 188 0 / 30%);
+  background: var(--kb-yellow);
+  box-shadow: 0 2px 7px rgb(255 188 0 / 24%);
 }
 
 @keyframes coachNeonSpin {
@@ -5848,10 +5839,8 @@ a {
   gap: 14px;
   border: 1px solid rgb(255 188 0 / 30%);
   border-radius: 22px;
-  color: white;
-  background:
-    radial-gradient(circle at 8% 15%, rgb(255 188 0 / 12%), transparent 36%),
-    rgb(255 255 255 / 5%);
+  color: var(--kb-charcoal);
+  background: #fffaf0;
 }
 
 .coachRefusalVisual {
@@ -5869,7 +5858,7 @@ a {
 }
 
 .coachRefusal span {
-  color: var(--kb-yellow);
+  color: #8d6000;
   font-size: 13px;
   font-weight: 850;
 }
@@ -5883,7 +5872,7 @@ a {
 
 .coachRefusal p {
   margin: 8px 0 0;
-  color: rgb(255 255 255 / 58%);
+  color: var(--kb-gray);
   font-size: 13px;
 }
 
@@ -5896,10 +5885,10 @@ a {
 .coachRefusalSuggestions button {
   min-height: 44px;
   padding: 10px 13px;
-  border: 1px solid rgb(255 255 255 / 12%);
+  border: 1px solid var(--kb-line);
   border-radius: 13px;
-  color: rgb(255 255 255 / 88%);
-  background: rgb(255 255 255 / 6%);
+  color: var(--kb-charcoal);
+  background: var(--kb-white);
   font-size: 13px;
   font-weight: 750;
   text-align: left;
@@ -5910,8 +5899,9 @@ a {
   padding: 19px;
   padding-right: 88px;
   border-radius: 24px 24px 0 0;
-  color: white;
-  background: var(--kb-charcoal);
+  border: 1px solid #eadba9;
+  color: var(--kb-charcoal);
+  background: #fff7d9;
 }
 
 .coachPlanFriend {
@@ -5929,7 +5919,7 @@ a {
 
 .coachPlanHead p {
   margin: 6px 0 0;
-  color: rgb(255 255 255 / 62%);
+  color: var(--kb-gray);
   font-size: 13px;
 }
 

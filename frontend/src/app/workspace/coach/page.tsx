@@ -167,6 +167,7 @@ export default function CoachPage() {
                   type="button"
                   key={example.prompt}
                   aria-label={example.prompt}
+                  aria-pressed={prompt === example.prompt}
                   onClick={() => {
                     setPrompt(example.prompt);
                     setPlan(null);
