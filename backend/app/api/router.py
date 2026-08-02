@@ -1130,7 +1130,6 @@ async def monthly_report(
             "name": "스타프렌즈 코치",
             "mood": "PROUD" if capture_rate >= 60 else "ENCOURAGING",
             "message": character_message,
-            "unlocked_item": "옐로 러닝 재킷",
         },
         "category_rows": summary["category_rows"],
         "privacy": "내 정보는 다른 사람에게 보이지 않아요.",

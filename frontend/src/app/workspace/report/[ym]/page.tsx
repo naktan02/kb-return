@@ -54,7 +54,6 @@ type Report = {
     name: string;
     mood: string;
     message: string;
-    unlocked_item: string;
   };
   category_rows: Array<{
     category: string;
@@ -230,17 +229,6 @@ export default function ReportPage() {
                 </div>
               );
             })}
-          </section>
-
-          <section className="unlockedReward">
-            <div className="rewardVisual">
-              <span>KB</span>
-            </div>
-            <div>
-              <span>이번 달 습관 보상</span>
-              <h2>{data.character.unlocked_item}</h2>
-              <p>혜택을 60% 넘게 챙겨 코치 아이템이 열렸어요.</p>
-            </div>
           </section>
 
           <button

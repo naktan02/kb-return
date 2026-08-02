@@ -78,6 +78,7 @@ async def test_demo_session_replay_and_card_catalog(client: httpx.AsyncClient) -
         == (report_payload["potential_benefit_krw"])
     )
     assert replay_list.json()["summary"]["benefit_capture_rate"] == (report_payload["capture_rate"])
+    assert "unlocked_item" not in report_payload["character"]
 
     cards = await client.get("/api/v1/user/cards", headers=headers)
     assert cards.status_code == 200

@@ -6570,52 +6570,6 @@ a {
   color: var(--kb-warm-gray);
 }
 
-.unlockedReward {
-  display: grid;
-  grid-template-columns: 90px 1fr;
-  align-items: center;
-  margin-top: 30px;
-  padding: 22px;
-  gap: 18px;
-  border-radius: 22px;
-  color: white;
-  background: var(--kb-charcoal);
-}
-
-.rewardVisual {
-  display: grid;
-  width: 84px;
-  aspect-ratio: 1;
-  place-items: center;
-  border-radius: 26px;
-  color: var(--kb-charcoal);
-  background: var(--kb-yellow);
-  font-size: 20px;
-  font-weight: 900;
-  transform: rotate(-5deg);
-}
-
-.unlockedReward > div:last-child {
-  display: flex;
-  flex-direction: column;
-}
-
-.unlockedReward > div > span {
-  color: var(--kb-yellow);
-  font-size: 12px;
-}
-
-.unlockedReward h2 {
-  margin: 5px 0 0;
-  font-size: 18px;
-}
-
-.unlockedReward p {
-  margin: 6px 0 0;
-  color: rgb(255 255 255 / 60%);
-  font-size: 12px;
-}
-
 .downloadCardNews,
 .fullWidthCta {
   display: flex;
