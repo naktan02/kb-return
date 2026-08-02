@@ -22,7 +22,7 @@
   &nbsp;·&nbsp;
   <a href="#3-고객-경험">고객 경험(CX)</a>
   &nbsp;·&nbsp;
-  <a href="#7-시스템-설계와-핵심-흐름">시스템 설</a>
+  <a href="#7-시스템-설계와-핵심-흐름">시스템 설계</a>
   &nbsp;·&nbsp;
   <a href="docs/ARCHITECTURE.md">프로젝트 문서</a>
 </p>
@@ -116,7 +116,7 @@
 
 유사 고객이나 인기 순위만으로 상품을 추천할 경우, 해당 고객의 실적·월 한도·제외조건을 반영하지 못해 금융 추천의 신뢰가 낮아질 수 있다고 판단하였습니다.
 
-**판단과 구현:** 금액은 결정론적 규칙 엔진이 확정하고 AI는 장기 혜택·거래 적합도·혜택 여유·계산 신뢰도를 설명하도록 책임을 분리하였습니다. 생성형 AI가 금융 금액이나 상품 조건을 변경하지 않도록 제한하여 고객중심과 신뢰정직의 원칙을 계산 구조에 반영하였습니다.
+**판단과 구현:** 금액은 결정론적 규칙 엔진이 확정하고 설명 가능한 추천 계층은 장기 혜택·거래 적합도·혜택 여유·계산 근거 완결성을 조합하도록 책임을 분리하였습니다. 생성형 AI가 금융 금액이나 상품 조건을 변경하지 않도록 제한하여 고객중심과 신뢰정직의 원칙을 계산 구조에 반영하였습니다.
 
 ### 문제 3 — 단건 할인과 장기 이용가치의 괴리
 
@@ -185,7 +185,7 @@ KB Re:Turn은 금융 금액을 생성형 AI에 맡기지 않았습니다. 다변
   </a>
 </p>
 
-AI 코치는 [NVIDIA Build 모델 카탈로그](https://build.nvidia.com/explore/discover)에서 제공되는 [`openai/gpt-oss-20b`](https://build.nvidia.com/openai/gpt-oss-20b)를 [NVIDIA NIM의 OpenAI 호환 API](https://docs.nvidia.com/nim/large-language-models/latest/api-reference.html)로 호출합니다. 모델은 예정 소비 질문을 구조화하고 계산 결과를 쉬운 문장으로 설명하며, 카드 정책·실적 구간·혜택 금액은 결정론적 엔진만 확정합니다. 응답 지연, 스키마 오류 또는 허용 범위를 벗어난 답변은 서버의 규칙 기반 해석기로 전환합니다. API 키는 런타임 환경변수로만 주입하며 저장소에 포함하지 않습니다.
+AI 코치는 [NVIDIA Build 모델 카탈로그](https://build.nvidia.com/explore/discover)에서 제공되는 [`openai/gpt-oss-20b`](https://build.nvidia.com/openai/gpt-oss-20b)를 [NVIDIA NIM의 OpenAI 호환 API](https://docs.nvidia.com/nim/large-language-models/latest/api-reference.html)로 호출합니다. 모델은 예정 소비 질문의 의도와 허용된 소비 항목만 닫힌 스키마로 구조화합니다. 카드 선택·실적 판정·혜택 금액과 고객에게 보여주는 결과 문장은 검수된 정책을 읽는 결정론적 계층이 확정합니다. 응답 지연, 스키마 오류 또는 허용 범위를 벗어난 답변은 서버의 규칙 기반 해석기로 전환합니다. API 키는 런타임 환경변수로만 주입하며 저장소에 포함하지 않습니다.
 
 > [!NOTE]
 > NVIDIA, the NVIDIA logo, and other NVIDIA marks are trademarks or registered trademarks of NVIDIA Corporation in the United States and other countries. 로고는 NVIDIA 기술 사용을 식별하기 위해 [공식 브랜드 가이드](https://www.nvidia.com/en-us/about-nvidia/legal-info/logo-brand-usage/)에 따라 원본 그대로 표시하며, NVIDIA의 제휴·후원·보증을 의미하지 않습니다. 서비스 이용에는 [NVIDIA 이용약관](https://www.nvidia.com/en-us/about-nvidia/terms-of-service/)과 해당 모델 페이지에 명시된 별도 약관이 적용됩니다.
@@ -197,20 +197,20 @@ AI 코치는 [NVIDIA Build 모델 카탈로그](https://build.nvidia.com/explore
 | 혜택 계산 | 정수 KRW·`Decimal` 규칙 계산기 | 실적, 업종, 한도, 제외조건 적용 | **있음 — 유일한 확정 계층** |
 | 설명 가능한 추천 | 다요인 가중 점수 | 장기 이용가치와 추천 이유 평가 | 없음 |
 | 공개통계 추정 | 공개 소비 바구니 + 혜택 재계산 | 연령·성별·전체 그룹 대비 위치 추정 | 없음 |
-| 생성형 AI | NVIDIA Build · NVIDIA NIM API + strict JSON Schema | 질문의 소비 항목 해석, 쉬운 설명, 봇 활동 선택 | 없음 |
+| 생성형 AI | NVIDIA Build · NVIDIA NIM API + strict JSON Schema | 질문 의도·허용 소비 항목 구조화, 봇 활동 선택 | 없음 |
 
 ### 4.2 설명 가능한 AI 추천 점수
 
-알고리즘 버전: `benefit-fit-2026.07.29.1`
+알고리즘 버전: `benefit-fit-2026.08.02.2`
 
 > **AI 적합도** = `0.35L + 0.30T + 0.20H + 0.15C`
 
-| 기호 | 신호 | 가중치 | 고객에게 보여주는 근거 |
-| --- | --- | ---: | --- |
-| `L` | 1년 고객 혜택 | 35% | 월 한도와 연회비를 반영한 예상 혜택 |
-| `T` | 이번 결제 적합도 | 30% | 이 거래에서 실제 적용 가능한 혜택 |
-| `H` | 카드별 혜택 여유 | 20% | 해당 혜택의 월 한도 안에서 남은 이용 여유 |
-| `C` | 계산 신뢰도 | 15% | 공식 혜택 조건과 입력 정보의 완결성 |
+| 기호 | 신호 | 가중치 | 0~100점 환산 기준 | 고객에게 보여주는 근거 |
+| --- | --- | ---: | --- | --- |
+| `L` | 1년 고객 혜택 | 35% | 연회비 차감 후 60,000원 이상을 100점으로 제한 | 월 한도와 연회비를 반영한 예상 혜택 |
+| `T` | 이번 결제 적합도 | 30% | 건별 적용 혜택 2,000원 이상을 100점으로 제한 | 이 거래에서 실제 적용 가능한 혜택 |
+| `H` | 카드별 혜택 여유 | 20% | 적용 규칙별 `한도 적용 후 ÷ 적용 전`의 평균 | 해당 혜택의 월 한도 잔여 비율 |
+| `C` | 계산 근거 완결성 | 15% | 정책 출처 30·거래 25·실제 수혜액 20·전월 실적 15·월 한도 10 | 확인한 근거와 누락된 근거 |
 
 **발급 연결 기준**
 
@@ -220,7 +220,7 @@ AND
 1년 고객 혜택 ≥ max(30,000원, 연회비 × 2)
 ```
 
-점수는 발급 연결 여부와 설명에만 사용하였으며, 계산된 혜택 금액을 수정할 수 없도록 제한하였습니다.
+이 구조는 결과 뒤에서 이유를 추정하는 블랙박스 사후 설명이 아니라, 처음부터 사람이 읽을 수 있는 네 신호와 정책 규칙으로 결정을 구성하는 **내재적 해석 가능 XAI**입니다. 화면에는 네 신호의 원점수·가중치·최종 기여점수와 적용·제외 규칙을 모두 표시합니다. 계산 시점의 전체 설명은 `benefit_calculation_entries.intelligence_snapshot`에 저장하므로 이후 알고리즘이 바뀌어도 당시 판단을 그대로 재현할 수 있습니다. 점수는 발급 연결 여부와 설명에만 사용하며, 계산된 혜택 금액을 수정할 수 없습니다.
 
 ### 4.3 공개 통계 기반 추정 위치
 
@@ -249,7 +249,7 @@ AND
 - 서버가 제공하지 않은 카드 코드와 가맹점을 선택할 수 없도록 제한하였습니다.
 - 혜택 금액, 월 한도, 실적 구간을 생성하거나 수정할 수 없도록 분리하였습니다.
 - 시간 초과·스키마 오류·허용 범위 밖 응답은 로컬 해석기로 전환하도록 구성하였습니다.
-- 모델명, 프롬프트 버전, 스키마 버전, 신뢰도, 전환 여부를 실행 이력에 기록하도록 구성하였습니다.
+- 질문 원문 대신 SHA-256만 남기고 모델명, 프롬프트 버전, 스키마 버전, 의도, 허용 항목, 신뢰도와 전환 여부를 감사 이력에 기록하도록 구성하였습니다.
 
 ---
 
@@ -366,7 +366,7 @@ AND
 │  │  ├─ jobs/                # 공공데이터 동기화
 │  │  └─ services/            # 세션, 코치, 계산, Outbox, LLM
 │  ├─ alembic/                # DB 마이그레이션
-│  └─ tests/                  # 187개 백엔드 테스트
+│  └─ tests/                  # 202개 백엔드 테스트
 ├─ frontend/
 │  ├─ public/
 │  │  ├─ brand/               # 허가 범위의 KB·스타프렌즈 웹 자산
@@ -436,7 +436,16 @@ classDiagram
       +score: int
       +grade: str
       +ready_for_application: bool
+      +algorithm_version: str
+      +score_formula: str
       +signals: RecommendationSignal[]
+    }
+    class RecommendationSignal {
+      +score: int
+      +weight: int
+      +weighted_points: int
+      +evidence: str
+      +normalization: str
     }
     class RuleTrace {
       +outcome: str
@@ -452,9 +461,10 @@ classDiagram
     BenefitEngine --> CandidateResult : 생성
     CandidateResult "1" *-- "1..*" RuleTrace
     CandidateResult "1" *-- "1" RecommendationIntelligence
+    RecommendationIntelligence "1" *-- "4" RecommendationSignal
 ```
 
-`CardPolicy`와 `BenefitRule`에는 기준일별 조건을 담았으며, `BenefitEngine`은 거래 당시 조건만 읽어 `CandidateResult`를 생성하도록 구성하였습니다. 추천 AI는 계산 결과만 입력으로 받아 혜택 금액을 수정하지 못하도록 분리하였습니다.
+`CardPolicy`와 `BenefitRule`에는 기준일별 조건을 담았으며, `BenefitEngine`은 거래 당시 조건만 읽어 `CandidateResult`를 생성하도록 구성하였습니다. 추천 AI는 계산 결과만 입력으로 받아 혜택 금액을 수정하지 못하도록 분리하였습니다. 추천 설명은 카드별 계산행에 JSON 스냅샷으로 함께 저장하여 조회 시 재계산으로 달라지는 일을 차단하였습니다.
 
 ### 7.2 주요 모듈의 협업
 
@@ -569,7 +579,7 @@ flowchart TD
 | 현재 상태 | `payment_transactions_current` | 원승인 기준 최신 상태 조회 |
 | 카드 상품 | `card_products` | 카드 식별자와 발급 가능 상태 |
 | 혜택 버전 | `card_policy_versions`, `benefit_rules`, `benefit_caps` | 기준일별 카드 조건 |
-| 계산 결과 | `benefit_calculation_runs`, `benefit_calculation_entries` | 실행 단위와 카드별 후보 |
+| 계산 결과 | `benefit_calculation_runs`, `benefit_calculation_entries` | 실행 단위, 카드별 후보, 계산 시점 XAI 설명 스냅샷 |
 | 추천 | `recommendation_runs`, `recommendation_candidates` | 추천 버전과 후보 |
 | 월간 분석 | `benefit_monthly_snapshots`, `cohort_benchmarks` | 월별 혜택과 공개통계 비교 그룹 |
 | 메시징 | `inbox_messages`, `outbox_messages` | 중복 방지와 안전한 이벤트 발행 |
@@ -804,8 +814,8 @@ npm run build
 
 **현재 결과**
 
-- Backend: **187 passed**
-- Frontend: **28 passed**
+- Backend: **202 passed**
+- Frontend: **29 passed**
 - Next.js production build: **passed**
 
 ### 브라우저 인수 기준
