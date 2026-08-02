@@ -47,7 +47,7 @@
 7. [시스템 설계와 핵심 흐름](#7-시스템-설계와-핵심-흐름)
 8. [데이터 모델과 API](#8-데이터-모델과-api)
 9. [데이터 출처 및 컴플라이언스](#9-데이터-출처-및-컴플라이언스-data-sources--compliance)
-10. [오픈소스·폰트·브랜드 권리](#10-오픈소스폰트브랜드-권리)
+10. [라이선스 및 지적재산권](#10-라이선스-및-지적재산권-license--ip-rights)
 11. [프로젝트 문서](#11-프로젝트-문서)
 
 ---
@@ -550,53 +550,48 @@ KB Re:Turn은 카드 정책, 브랜드 자산, 가맹점 정보, 소비 비교 �
 
 ---
 
-## 10. 오픈소스·폰트·브랜드 권리
+## 10. 라이선스 및 지적재산권 (License & IP Rights)
 
-### 프로젝트 코드 라이선스
+KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자산과 외부 데이터의 권리 범위를 구분해 관리합니다. 재사용 조건과 자산별 유의사항은 [`LICENSE`](LICENSE)와 [`NOTICE.md`](NOTICE.md)에서 함께 확인할 수 있습니다.
 
-이 저장소의 **직접 작성한 소프트웨어 코드**는 [`LICENSE`](LICENSE)의 **MIT License**를 따릅니다. 다음 항목은 MIT License 대상이 아닙니다.
+### 10.1 프로젝트 코드 라이선스
 
-- KB금융그룹·KB국민카드 상표, CI, 카드 디자인
-- 스타프렌즈 캐릭터와 이미지
-- KBFG 전용 폰트
-- 제3자 API 데이터와 각 제공기관의 저작물
+이 저장소에서 직접 작성한 소프트웨어 코드와 문서는 **MIT License**를 따릅니다. 다음 자산은 MIT License의 적용 대상이 아니며 각 권리자의 이용조건을 따릅니다.
 
-자세한 범위는 [`NOTICE.md`](NOTICE.md)를 확인하세요.
+- KB금융그룹과 KB국민카드의 상표, CI 및 카드 상품 디자인
+- 스타프렌즈 캐릭터 이미지와 KBFG 전용 폰트
+- 제3자 API 제공 데이터, 공공기관 저작물, 상품 설명과 외부 이미지
 
-### 주요 오픈소스 출처와 라이선스
+### 10.2 브랜드 자산 활용 고지
 
-| 프로젝트 | 역할 | 라이선스 | 공식 출처 |
+프로토타입 UI에 적용된 KB금융그룹 CI, 스타프렌즈, KB국민카드 이미지와 KBFG 전용 폰트는 **제8회 Future Finance A.I. Challenge 출품 및 시연 목적**으로 활용했습니다. 각 자산의 권리는 원 권리자에게 있으며, 공식 브랜드 정체성을 훼손하지 않는 범위에서 화면에 적용했습니다.
+
+카드 상품의 혜택과 발급 조건은 KB국민카드 공식 채널의 최신 안내를 우선합니다. 출품 범위를 넘어 자산을 재사용하거나 배포할 때에는 해당 권리와 이용조건을 별도로 확인해야 합니다.
+
+### 10.3 주요 소프트웨어 및 라이선스
+
+| 프로젝트 | 아키텍처 역할 | 라이선스 | 공식 출처 |
 | --- | --- | --- | --- |
-| Next.js | 웹 프레임워크 | MIT | [vercel/next.js](https://github.com/vercel/next.js) |
-| React | UI 런타임 | MIT | [facebook/react](https://github.com/facebook/react) |
-| Motion | 애니메이션 | MIT | [motiondivision/motion](https://github.com/motiondivision/motion) |
-| Lucide | 아이콘 | ISC | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) |
-| Zod | 프론트 스키마 | MIT | [colinhacks/zod](https://github.com/colinhacks/zod) |
-| Tailwind CSS | 빌드 CSS 도구 | MIT | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) |
-| FastAPI | API 프레임워크 | MIT | [fastapi/fastapi](https://github.com/fastapi/fastapi) |
-| Pydantic | 데이터 검증 | MIT | [pydantic/pydantic](https://github.com/pydantic/pydantic) |
-| SQLAlchemy | ORM·트랜잭션 | MIT | [sqlalchemy/sqlalchemy](https://github.com/sqlalchemy/sqlalchemy) |
-| Alembic | DB 마이그레이션 | MIT | [sqlalchemy/alembic](https://github.com/sqlalchemy/alembic) |
-| HTTPX | 비동기 HTTP | BSD-3-Clause | [encode/httpx](https://github.com/encode/httpx) |
-| Structlog | 구조화 로그 | Apache-2.0 / MIT | [hynek/structlog](https://github.com/hynek/structlog) |
-| PostgreSQL | 관계형 DB | PostgreSQL License | [postgres/postgres](https://github.com/postgres/postgres) |
-| PostGIS | 공간 확장 | GPL-2.0-or-later | [postgis/postgis](https://github.com/postgis/postgis) |
-| Redis | 상태 저장 | 버전별 라이선스 확인 | [redis/redis](https://github.com/redis/redis) |
-| Nginx | Gateway | BSD-2-Clause | [nginx/nginx](https://github.com/nginx/nginx) |
-| Playwright | 브라우저 테스트 | Apache-2.0 | [microsoft/playwright](https://github.com/microsoft/playwright) |
-| Vitest | 프론트 단위 테스트 | MIT | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) |
-| Pytest | 백엔드 테스트 | MIT | [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
-| Ruff | Python 정적 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
+| Next.js | 웹 애플리케이션 프레임워크 | MIT | [vercel/next.js](https://github.com/vercel/next.js) |
+| React | 사용자 화면 렌더링 | MIT | [facebook/react](https://github.com/facebook/react) |
+| Motion | 화면 전환과 데이터 애니메이션 | MIT | [motiondivision/motion](https://github.com/motiondivision/motion) |
+| Lucide | 벡터 기반 UI 아이콘 | ISC | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) |
+| Zod | 프론트엔드 데이터 스키마 검증 | MIT | [colinhacks/zod](https://github.com/colinhacks/zod) |
+| Tailwind CSS | 디자인 토큰과 스타일 빌드 | MIT | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) |
+| FastAPI | 비동기 API 프레임워크 | MIT | [fastapi/fastapi](https://github.com/fastapi/fastapi) |
+| Pydantic | 요청·응답 데이터 모델 검증 | MIT | [pydantic/pydantic](https://github.com/pydantic/pydantic) |
+| SQLAlchemy | 관계형 데이터 접근과 트랜잭션 | MIT | [sqlalchemy/sqlalchemy](https://github.com/sqlalchemy/sqlalchemy) |
+| Alembic | 데이터베이스 스키마 변경 관리 | MIT | [sqlalchemy/alembic](https://github.com/sqlalchemy/alembic) |
+| HTTPX | 비동기 외부 API 연동 | BSD-3-Clause | [encode/httpx](https://github.com/encode/httpx) |
+| Structlog | 구조화된 애플리케이션 로그 | Apache-2.0 / MIT | [hynek/structlog](https://github.com/hynek/structlog) |
+| PostgreSQL | 트랜잭션 기반 관계형 데이터베이스 | PostgreSQL License | [postgres/postgres](https://github.com/postgres/postgres) |
+| PostGIS | 위치 기반 공간 데이터 확장 | GPL-2.0-or-later | [postgis/postgis](https://github.com/postgis/postgis) |
+| Redis 7.4 | 배포 구성의 인메모리 데이터 저장소 | RSALv2 또는 SSPLv1 | [Redis 라이선스 안내](https://redis.io/legal/licenses/) |
+| Playwright | 브라우저 기반 E2E 검증 | Apache-2.0 | [microsoft/playwright](https://github.com/microsoft/playwright) |
+| Vitest · Pytest | 프론트엔드·백엔드 단위 테스트 | MIT | [vitest-dev/vitest](https://github.com/vitest-dev/vitest) · [pytest-dev/pytest](https://github.com/pytest-dev/pytest) |
+| Ruff | Python 정적 분석과 코드 품질 검사 | MIT | [astral-sh/ruff](https://github.com/astral-sh/ruff) |
 
-lockfile을 기준으로 사용 중인 패키지와 라이선스를 함께 확인합니다.
-
-### KBFG 전용 폰트
-
-화면에는 제공받은 `KBFGText-Light`와 `KBFGText-Medium` 웹폰트를 사용했습니다. 폰트 파일은 저장소에 포함하지 않습니다.
-
-### CI·캐릭터·카드 이미지
-
-KB CI, 스타프렌즈, KB국민카드 이미지는 KB AI Challenge 2026 허가 범위에서 사용합니다. 공식 자산은 임의로 변형하지 않으며, 상품 혜택과 발급 가능 여부는 공식 KB국민카드 안내를 우선합니다.
+표에는 핵심 구성만 담았습니다. 실제 적용 버전과 전체 의존성은 [`frontend/package-lock.json`](frontend/package-lock.json), [`backend/requirements.txt`](backend/requirements.txt), [`backend/requirements-dev.txt`](backend/requirements-dev.txt), [`docker-compose.yml`](docker-compose.yml)을 기준으로 확인합니다.
 
 ---
 
