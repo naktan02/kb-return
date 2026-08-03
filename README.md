@@ -564,3 +564,4 @@ KB Re:Turn은 직접 작성한 코드, 외부 소프트웨어, KB 브랜드 자�
   <strong>KB Re:Turn</strong><br/>
   KB AI Challenge 2026
 </p>
+"# kb-return" 
