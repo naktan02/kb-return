@@ -1,8 +1,10 @@
 name: Hosted quality
 on:
   pull_request:
-  push:
-    branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
   workflow_dispatch:
 
 permissions:
